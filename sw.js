@@ -1,8 +1,8 @@
 // Offline support: app shell is cached; network first so updates land quickly.
-const CACHE = 'kujon-v2';
+const CACHE = 'kujon-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
-  './js/main.js', './js/store.js', './js/srs.js', './js/tasks.js', './js/charts.js', './js/lesson.js', './js/util.js', './js/demo.js',
+  './js/main.js', './js/store.js', './js/srs.js', './js/tasks.js', './js/charts.js', './js/lesson.js', './js/util.js', './js/demo.js', './js/ui.js', './js/class.js', './js/classroom.js', './js/profile.js', './fonts/nunito-latin-wght-normal.woff2', './fonts/nunito-latin-ext-wght-normal.woff2',
   './icons/icon.svg', './icons/icon-192.png',
 ];
 

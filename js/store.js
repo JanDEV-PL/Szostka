@@ -1,6 +1,6 @@
 // Persistent app state. Everything lives in localStorage; there is no server.
 
-import { uid, dayKey } from './util.js';
+import { uid, dayKey, addDays, weekdayIdx } from './util.js';
 
 const KEY = 'kujon.state.v1';
 const SCHEMA = 1;
@@ -15,8 +15,10 @@ function defaults() {
       sessionMinutes: 5,
       sound: true,
     },
+    profile: { id: uid() + uid(), name: '', avatar: '🦊' },
     courses: [],
     log: {}, // dayKey -> { xp, answers, correct, seconds, sessions }
+    classroom: null, // { db, code, name, seenSets: [], importedSets: { setId: courseId } }
   };
 }
 
@@ -38,6 +40,7 @@ function migrate(data) {
     ...base,
     ...data,
     settings: { ...base.settings, ...(data.settings || {}) },
+    profile: { ...base.profile, ...(data.profile || {}) },
     schema: SCHEMA,
   };
 }
@@ -126,6 +129,45 @@ export function logToday(delta) {
 }
 
 export const todayLog = () => state.log[dayKey()] || { xp: 0, answers: 0, correct: 0, seconds: 0, sessions: 0 };
+
+// ---- Profile, levels, streak ----
+
+/** XP needed to reach a level: 0, 50, 150, 300, 500, … */
+export const xpForLevel = (n) => 25 * n * (n - 1);
+
+export function levelInfo(xp) {
+  let level = 1;
+  while (xp >= xpForLevel(level + 1)) level++;
+  const from = xpForLevel(level);
+  const to = xpForLevel(level + 1);
+  return { level, from, to, progress: (xp - from) / (to - from) };
+}
+
+export function streak() {
+  const today = dayKey();
+  const did = (k) => (state.log[k]?.answers ?? 0) > 0;
+  let k = did(today) ? today : addDays(today, -1);
+  let n = 0;
+  while (did(k)) {
+    n++;
+    k = addDays(k, -1);
+  }
+  return n;
+}
+
+/** Monday of the current week identifies it. */
+export const weekId = (key = dayKey()) => addDays(key, -weekdayIdx(key));
+
+export function profileStats() {
+  const week = weekId();
+  let xp = 0;
+  let weekXp = 0;
+  for (const [k, v] of Object.entries(state.log)) {
+    xp += v.xp || 0;
+    if (k >= week) weekXp += v.xp || 0;
+  }
+  return { xp, week, weekXp, streak: streak(), level: levelInfo(xp).level };
+}
 
 // ---- Backup ----
 

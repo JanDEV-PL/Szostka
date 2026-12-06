@@ -161,16 +161,6 @@ export function bucketsBar(buckets) {
 
 // ---------------------------------------------------------------------------
 
-export function conceptBars(concepts, color, limit = 8) {
-  if (!concepts.length) return '';
-  return `<div class="concepts">${concepts.slice(0, limit).map((c) => `
-    <div class="concept" data-tip="${esc(`${c.name}: ${c.n} ${c.n === 1 ? 'zadanie' : 'zadań'}, pamięć na sprawdzianie ok. ${pct(c.recall)}`)}">
-      <span class="concept-name">${esc(c.name)}</span>
-      <span class="concept-track"><span class="concept-fill" style="width:${Math.max(2, c.recall * 100)}%;background:${color}"></span></span>
-      <span class="concept-val">${pct(c.recall)}</span>
-    </div>`).join('')}</div>`;
-}
-
 // ---------------------------------------------------------------------------
 
 /** GitHub-style activity heatmap of minutes studied per day. */

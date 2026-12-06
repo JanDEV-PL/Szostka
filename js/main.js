@@ -1,244 +1,154 @@
-// App shell: hash router, views and global UI (tooltip, toast).
+// Entry point: routes and the learning views (home, courses, lessons, progress, settings).
 
-import { state, save, getCourse, createCourse, updateCourse, deleteCourse, addItems, todayLog, exportBackup, importBackup, resetAll } from './store.js';
 import {
-  simulate, courseStatus, forgettingCurve, buildLesson, todaySummary, streak, isActive,
+  state, save, getCourse, createCourse, updateCourse, deleteCourse, addItems, todayLog,
+  exportBackup, importBackup, resetAll, profileStats, levelInfo,
+} from './store.js';
+import {
+  simulate, courseStatus, forgettingCurve, buildLesson, todaySummary, isActive,
   GRADE_THRESHOLD, GRADE_NAMES, PRIORITY_NAMES,
 } from './srs.js';
 import { buildPrompt, parseTasks, setToJson, encodeShare, decodeShare, TYPE_NAMES } from './tasks.js';
-import { ring, planChart, curveChart, bucketsBar, conceptBars, heatmap, courseColor } from './charts.js';
+import { ring, planChart, curveChart, bucketsBar, heatmap, courseColor } from './charts.js';
 import { runLesson } from './lesson.js';
 import { DEMO } from './demo.js';
+import {
+  setRoutes, route, go, render, addActions, nav, topbar, gradeChip, subjectIcon, toast,
+  getPendingImport, setPendingImport,
+} from './ui.js';
+import { profileFields, saveProfile } from './profile.js';
+import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
+import { syncSoon } from './classroom.js';
 import {
   esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural,
   WEEKDAYS_SHORT, copyText, downloadFile,
 } from './util.js';
 
-const app = $('#app');
-let actions = {};
-let pendingImport = null; // decoded shared set waiting for confirmation
 
-// ---------------------------------------------------------------------------
-// Router
-
-const routes = [
+setRoutes([
   [/^#?\/?$/, viewHome],
+  [/^#\/welcome$/, viewWelcome],
   [/^#\/new$/, () => viewCourseForm(null)],
-  [/^#\/c\/([\w-]+)$/, (id) => viewCourse(id)],
-  [/^#\/c\/([\w-]+)\/edit$/, (id) => viewCourseForm(id)],
-  [/^#\/c\/([\w-]+)\/add$/, (id) => viewAddTasks(id)],
-  [/^#\/c\/([\w-]+)\/tasks$/, (id) => viewTaskList(id)],
-  [/^#\/learn\/([\w-]+)\/(plan|extra)$/, (scope, mode) => viewLesson(scope, mode)],
+  [/^#\/c\/([\w-]+)$/, viewCourse],
+  [/^#\/c\/([\w-]+)\/edit$/, viewCourseForm],
+  [/^#\/c\/([\w-]+)\/add$/, viewAddTasks],
+  [/^#\/c\/([\w-]+)\/tasks$/, viewTaskList],
+  [/^#\/learn\/([\w-]+)\/(plan|extra|k\d+)$/, viewLesson],
   [/^#\/stats$/, viewStats],
   [/^#\/settings$/, viewSettings],
   [/^#\/import$/, viewImport],
-];
-
-async function route() {
-  const hash = location.hash;
+  ...classRoutes,
+], async (hash) => {
   if (hash.startsWith('#s=')) {
     try {
-      pendingImport = parseTasks(await decodeShare(hash.slice(3)));
+      setPendingImport(parseTasks(await decodeShare(hash.slice(3))));
       history.replaceState(null, '', '#/import');
     } catch (err) {
       toast(`Nie udało się otworzyć linku: ${err.message}`);
       history.replaceState(null, '', '#/');
     }
+  } else if (hash.startsWith('#k=')) {
+    history.replaceState(null, '', `#/join/${hash.slice(3)}`);
   }
-  actions = {};
-  for (const [re, view] of routes) {
-    const m = location.hash.match(re);
-    if (m) {
-      view(...m.slice(1));
-      window.scrollTo(0, 0);
-      return;
-    }
-  }
-  go('#/');
-}
-
-const go = (hash) => {
-  if (location.hash === hash) route();
-  else location.hash = hash;
-};
-
-function render(html, acts = {}) {
-  hideTip();
-  app.innerHTML = html;
-  actions = acts;
-}
-
-app.addEventListener('click', (e) => {
-  const el = e.target.closest('[data-act]');
-  if (!el) return;
-  const [name, arg] = el.dataset.act.split(':');
-  const fn = actions[name];
-  if (fn) {
-    // Let checkboxes/radios toggle natively; everything else is ours.
-    if (!el.matches('input')) e.preventDefault();
-    fn(arg, el, e);
-  }
-});
-app.addEventListener('submit', (e) => {
-  const fn = actions[`submit-${e.target.dataset.form}`];
-  if (fn) {
-    e.preventDefault();
-    fn(new FormData(e.target), e.target);
-  }
-});
-
-addEventListener('hashchange', route);
-// Coming back to the app (e.g. the next morning): refresh the plan, but never mid-lesson.
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && !location.hash.startsWith('#/learn')) route();
 });
 
 // ---------------------------------------------------------------------------
-// Shared bits
+// Welcome: name + avatar (needed for the class leaderboard, nice anyway)
 
-const nav = (active) => `
-  <nav class="tabbar">
-    <a href="#/" class="${active === 'home' ? 'on' : ''}"><span aria-hidden="true">🏠</span>Start</a>
-    <a href="#/stats" class="${active === 'stats' ? 'on' : ''}"><span aria-hidden="true">📊</span>Statystyki</a>
-    <a href="#/settings" class="${active === 'settings' ? 'on' : ''}"><span aria-hidden="true">⚙️</span>Ustawienia</a>
-  </nav>`;
-
-const topbar = (title, back = '#/') => `
-  <header class="topbar">
-    <a class="icon-btn" href="${back}" aria-label="Wróć">←</a>
-    <h1>${title}</h1>
-  </header>`;
-
-const gradeChip = (g, extra = '') => `<span class="grade g${g}" ${extra}>${g}</span>`;
-
-function toast(msg) {
-  document.querySelectorAll('.toast').forEach((old) => old.remove());
-  const t = Object.assign(document.createElement('div'), { className: 'toast', textContent: msg, role: 'status' });
-  document.body.append(t);
-  requestAnimationFrame(() => t.classList.add('in'));
-  setTimeout(() => {
-    t.classList.remove('in');
-    setTimeout(() => t.remove(), 300);
-  }, 2600);
+function viewWelcome() {
+  render(`
+    <main class="page welcome">
+      <div class="welcome-hero">
+        <div class="welcome-logo" aria-hidden="true">📚</div>
+        <h1>Kujon</h1>
+        <p>Ucz się na sprawdzian po kilka minut dziennie. Aplikacja pilnuje, żebyś w dniu testu pamiętał jak najwięcej.</p>
+      </div>
+      <form class="form card-box" data-form="welcome">
+        ${profileFields()}
+        <button class="btn btn-primary btn-wide btn-big">Zaczynamy!</button>
+      </form>
+    </main>`, {
+    'submit-welcome': (fd) => {
+      saveProfile(fd);
+      go('#/');
+    },
+  });
 }
-
-// Tooltip shared by every [data-tip] element (hover on desktop, tap on touch).
-const tip = Object.assign(document.createElement('div'), { className: 'tooltip', role: 'tooltip' });
-document.body.append(tip);
-function showTip(el, x, y) {
-  tip.textContent = el.dataset.tip;
-  tip.classList.add('in');
-  const r = tip.getBoundingClientRect();
-  const left = Math.min(window.innerWidth - r.width - 8, Math.max(8, x - r.width / 2));
-  const top = y - r.height - 14 < 8 ? y + 18 : y - r.height - 14;
-  tip.style.transform = `translate(${left}px, ${top}px)`;
-}
-function hideTip() {
-  tip.classList.remove('in');
-}
-document.addEventListener('pointermove', (e) => {
-  if (e.pointerType !== 'mouse') return;
-  const el = e.target.closest?.('[data-tip]');
-  if (el) showTip(el, e.clientX, e.clientY);
-  else hideTip();
-});
-document.addEventListener('pointerdown', (e) => {
-  if (e.pointerType === 'mouse') return;
-  const el = e.target.closest?.('[data-tip]');
-  if (el) showTip(el, e.clientX, e.clientY);
-  else hideTip();
-});
-addEventListener('scroll', hideTip, { passive: true });
 
 // ---------------------------------------------------------------------------
 // Home
 
 function viewHome() {
+  if (!state.profile.name) return go('#/welcome');
   const today = dayKey();
-  const active = state.courses.filter((c) => isActive(c, today));
+  const active = state.courses.filter((c) => isActive(c, today)).sort((a, b) => a.testDate.localeCompare(b.testDate));
   const testToday = state.courses.filter((c) => c.testDate === today && c.items.length);
   const past = state.courses.filter((c) => !isActive(c, today) && !testToday.includes(c));
   const plan = simulate();
   const sum = todaySummary(plan);
   const done = todayLog();
-  const s = streak();
+  const stats = profileStats();
+  const lvl = levelInfo(stats.xp);
   const doneMin = done.seconds / 60;
   const leftMin = sum.seconds / 60;
   const progress = doneMin + leftMin > 0 ? doneMin / (doneMin + leftMin) : 0;
   const todayMinutes = state.settings.minutesByDay[(new Date().getDay() + 6) % 7];
   const hasTasks = active.some((c) => c.items.length);
 
-  let todayCard;
+  let hero;
   if (!state.courses.length) {
-    todayCard = `
-      <section class="card-box hero">
-        <h2>Cześć! 👋</h2>
-        <p>Kujon układa ci naukę tak, żebyś na sprawdzianie pamiętał jak najwięcej, i to w czasie, który masz.</p>
+    hero = `
+      <section class="hero-card">
+        <h2>Pierwszy krok 👋</h2>
         <ol class="steps">
           <li>Dodaj sprawdzian: datę i ocenę, na którą celujesz.</li>
           <li>Skopiuj gotowe polecenie do ChatGPT, Claude'a albo Gemini razem ze swoimi notatkami.</li>
-          <li>Wklej odpowiedź czatu z powrotem tutaj i ucz się kilka minut dziennie.</li>
+          <li>Wklej odpowiedź czatu z powrotem i ucz się kilka minut dziennie.</li>
         </ol>
-        <a class="btn btn-primary btn-wide" href="#/new">Dodaj pierwszy sprawdzian</a>
-        <button class="btn btn-ghost btn-wide" data-act="demo">Najpierw wypróbuj na przykładzie</button>
+        <a class="btn btn-light btn-wide btn-big" href="#/new">Dodaj sprawdzian</a>
+        <button class="btn btn-outline-light btn-wide" data-act="demo">Wypróbuj na przykładzie</button>
       </section>`;
-  } else if (!active.length) {
-    todayCard = `
-      <section class="card-box">
+  } else if (!active.length && !testToday.length) {
+    hero = `
+      <section class="hero-card">
         <h2>Brak nadchodzących sprawdzianów</h2>
-        <p class="muted">Dodaj kolejny, gdy tylko nauczyciel go zapowie. Im wcześniej, tym mniej nauki dziennie.</p>
-        <a class="btn btn-primary btn-wide" href="#/new">Dodaj sprawdzian</a>
+        <p>Dodaj kolejny, gdy tylko nauczyciel go zapowie. Im wcześniej, tym mniej nauki dziennie.</p>
+        <a class="btn btn-light btn-wide" href="#/new">Dodaj sprawdzian</a>
       </section>`;
+  } else if (testToday.length && !active.length) {
+    hero = '';
   } else if (!hasTasks) {
     const c = active.find((x) => !x.items.length);
-    todayCard = `
-      <section class="card-box">
+    hero = `
+      <section class="hero-card">
         <h2>Brakuje zadań</h2>
-        <p class="muted">Dodaj zadania do sprawdzianu, żeby zacząć naukę.</p>
-        <a class="btn btn-primary btn-wide" href="#/c/${c.id}/add">Dodaj zadania: ${esc(c.subject)}</a>
+        <p>Dodaj zadania do sprawdzianu, żeby zacząć naukę.</p>
+        <a class="btn btn-light btn-wide" href="#/c/${c.id}/add">Dodaj zadania: ${esc(c.subject)}</a>
       </section>`;
   } else {
     const finished = sum.tasks === 0;
     const headline = finished
-      ? done.answers ? 'Plan na dziś zrobiony! 🎉' : todayMinutes ? 'Na dziś nic nie zostało' : 'Dziś masz wolne'
-      : `Dziś jeszcze ok. ${formatMinutes(Math.max(1, leftMin))}`;
+      ? done.answers ? 'Plan na dziś zrobiony!' : todayMinutes ? 'Na dziś nic nie zostało' : 'Dziś masz wolne'
+      : `Dziś jeszcze ${formatMinutes(Math.max(1, leftMin))}`;
     const subline = finished
-      ? 'Możesz zrobić dodatkową powtórkę najsłabszych rzeczy.'
-      : `${sum.tasks} ${plural(sum.tasks, 'zadanie', 'zadania', 'zadań')} · ${Object.keys(plan.today).filter((id) => plan.today[id].seconds > 0).length > 1 ? 'kilka przedmiotów' : 'jeden przedmiot'}`;
-    todayCard = `
-      <section class="card-box today">
-        <div class="today-row">
-          ${ring(progress, { size: 84, stroke: 9, label: `${Math.round(doneMin)}`, sub: 'min dziś', tip: `Dziś: ${formatMinutes(doneMin)} nauki, ${done.answers} odpowiedzi` })}
+      ? 'Możesz powtórzyć najsłabsze rzeczy albo odpocząć.'
+      : `${sum.tasks} ${plural(sum.tasks, 'zadanie', 'zadania', 'zadań')} w planie`;
+    hero = `
+      <section class="hero-card ${finished ? 'hero-done' : ''}">
+        <div class="hero-row">
           <div>
+            <p class="hero-kicker">${finished && done.answers ? '🎉 Brawo' : 'Dzisiejszy plan'}</p>
             <h2>${headline}</h2>
-            <p class="muted">${subline}</p>
+            <p>${subline}</p>
           </div>
+          ${ring(progress, { size: 86, stroke: 9, color: '#fff', label: `${Math.round(progress * 100)}%`, sub: 'dziś', tip: `Dziś: ${formatMinutes(doneMin)} nauki, ${done.answers} odpowiedzi` })}
         </div>
-        ${sum.short ? `<p class="warn">⚠️ Twój czas na dziś nie wystarczy na wszystko. Plan bierze najpilniejsze rzeczy, ale warto dodać trochę minut w ustawieniach.</p>` : ''}
+        ${sum.short ? `<p class="hero-warn">⚠️ Czas na dziś nie wystarczy na wszystko. Plan bierze najpilniejsze rzeczy, a w ustawieniach możesz dodać minut.</p>` : ''}
         ${finished
-          ? `<a class="btn btn-ghost btn-wide" href="#/learn/all/extra">Dodatkowa powtórka</a>`
-          : `<a class="btn btn-primary btn-wide btn-big" href="#/learn/all/plan">Zacznij lekcję</a>`}
+          ? `<a class="btn btn-outline-light btn-wide" href="#/learn/all/extra">Dodatkowa powtórka</a>`
+          : `<a class="btn btn-light btn-wide btn-big" href="#/learn/all/plan">▶ Zacznij lekcję</a>`}
       </section>`;
   }
-
-  const courseCard = (c) => {
-    const st = courseStatus(c);
-    const out = plan.outlook[c.id];
-    const d = daysBetween(today, c.testDate);
-    const readiness = c.items.length ? st.score / GRADE_THRESHOLD[c.targetGrade] : 0;
-    const gradeInfo = c.items.length
-      ? `<span class="predict" data-tip="Teraz: co wynika z tego, co już umiesz. Z planem: jeśli będziesz robić codzienny plan.">teraz ${gradeChip(st.grade)} → z planem ${gradeChip(out?.grade ?? st.grade)}</span>`
-      : `<span class="muted">brak zadań, dodaj je</span>`;
-    return `
-      <a class="course" href="#/c/${c.id}" style="--cc:${courseColor(c)}">
-        ${ring(readiness, { size: 58, stroke: 7, color: courseColor(c), label: `${Math.min(100, Math.round(readiness * 100))}%`, tip: `Gotowość do oceny ${c.targetGrade}` })}
-        <div class="course-main">
-          <div class="course-title">${esc(c.subject)} <span class="muted">· ${esc(c.topic)}</span></div>
-          <div class="course-sub">${daysLabel(d) === 'jutro' ? '<b>Sprawdzian jutro!</b>' : `Sprawdzian ${daysLabel(d)} · ${formatDay(c.testDate)}`}</div>
-          <div class="course-sub">cel ${gradeChip(c.targetGrade)} · ${gradeInfo}</div>
-        </div>
-      </a>`;
-  };
 
   const testTodayCard = testToday.length ? `
     <section class="card-box luck">
@@ -250,28 +160,39 @@ function viewHome() {
   const chartCourses = active.filter((c) => c.items.length);
   render(`
     <header class="appbar">
-      <div class="brand"><span class="logo" aria-hidden="true">📚</span> Kujon</div>
+      <a class="me" href="#/stats" aria-label="Twoje postępy">
+        <span class="me-avatar">${esc(state.profile.avatar)}</span>
+        <span class="me-text">
+          <b>Cześć, ${esc(state.profile.name)}!</b>
+          <span class="me-level"><span>Poziom ${lvl.level}</span><span class="mini-bar"><i style="width:${Math.round(lvl.progress * 100)}%"></i></span></span>
+        </span>
+      </a>
       <div class="appbar-stats">
-        <span data-tip="Dni nauki z rzędu">🔥 ${s}</span>
-        <span data-tip="XP zdobyte dzisiaj">⚡ ${done.xp}</span>
+        <span class="pill pill-fire" data-tip="Dni nauki z rzędu">🔥 ${stats.streak}</span>
+        <span class="pill pill-xp" data-tip="XP w tym tygodniu">⚡ ${stats.weekXp}</span>
       </div>
     </header>
     <main class="page">
       ${testTodayCard}
-      ${testToday.length && !active.length ? '' : todayCard}
-      ${active.length ? `<h2 class="section">Twoje sprawdziany</h2><div class="courses">${active.sort((a, b) => a.testDate.localeCompare(b.testDate)).map(courseCard).join('')}</div>` : ''}
+      ${hero}
+      <div id="class-news"></div>
+      ${active.length ? `<h2 class="section">Twoje sprawdziany</h2><div class="courses">${active.map((c) => courseCard(c, plan, today)).join('')}</div>` : ''}
       ${chartCourses.length && plan.days.length > 1 ? `
-        <h2 class="section">Plan nauki na kolejne dni</h2>
+        <h2 class="section">Plan na kolejne dni</h2>
         <section class="card-box">
-          <p class="muted small">Minuty nauki zaplanowane na każdy dzień. Kreska to czas, który masz w danym dniu, kropka to dzień przed sprawdzianem.</p>
+          <p class="muted small">Minuty nauki na każdy dzień. Kreska to czas, który masz, kropka to dzień przed sprawdzianem.</p>
           ${planChart(plan.days.slice(0, 28), chartCourses)}
         </section>` : ''}
       ${past.length ? `
         <details class="past"><summary>Po sprawdzianie (${past.length})</summary>
-          ${past.map((c) => `<a class="course course-past" href="#/c/${c.id}" style="--cc:${courseColor(c)}"><div class="course-main"><div class="course-title">${esc(c.subject)} <span class="muted">· ${esc(c.topic)}</span></div><div class="course-sub">${formatDay(c.testDate)}</div></div></a>`).join('')}
+          <div class="courses">${past.map((c) => `
+            <a class="course course-past" href="#/c/${c.id}" style="--cc:${courseColor(c)}">
+              <span class="course-icon">${subjectIcon(c.subject)}</span>
+              <div class="course-main"><div class="course-title">${esc(c.subject)}</div><div class="course-sub">${esc(c.topic)} · ${formatDay(c.testDate)}</div></div>
+            </a>`).join('')}</div>
         </details>` : ''}
     </main>
-    <a class="fab" href="#/new" aria-label="Dodaj sprawdzian">＋ Sprawdzian</a>
+    <a class="fab" href="#/new" aria-label="Dodaj sprawdzian">＋</a>
     ${nav('home')}
   `, {
     demo: () => {
@@ -280,6 +201,33 @@ function viewHome() {
       go('#/learn/all/plan');
     },
   });
+  syncSoon();
+  homeClassNews($('#class-news'));
+}
+
+function courseCard(c, plan, today) {
+  const st = courseStatus(c);
+  const out = plan.outlook[c.id];
+  const d = daysBetween(today, c.testDate);
+  const readiness = c.items.length ? Math.min(1, st.score / GRADE_THRESHOLD[c.targetGrade]) : 0;
+  const when = d === 1 ? '<b class="soon">Jutro!</b>' : d <= 3 ? `<b class="soon">${daysLabel(d)}</b>` : daysLabel(d);
+  return `
+    <a class="course" href="#/c/${c.id}" style="--cc:${courseColor(c)}">
+      <span class="course-icon">${subjectIcon(c.subject)}</span>
+      <div class="course-main">
+        <div class="course-title">${esc(c.subject)}</div>
+        <div class="course-sub">${esc(c.topic)}</div>
+        <div class="course-sub">${when} · ${formatDay(c.testDate)}</div>
+        ${c.items.length
+          ? `<div class="course-bar" data-tip="Gotowość do oceny ${c.targetGrade}: ${Math.round(readiness * 100)}%"><i style="width:${Math.max(2, readiness * 100)}%"></i></div>`
+          : '<div class="course-sub muted">Brak zadań, dodaj je</div>'}
+      </div>
+      ${c.items.length ? `
+        <div class="course-grades" data-tip="Przewidywana ocena teraz i jeśli będziesz robić plan. Cel: ${c.targetGrade}.">
+          <span class="muted small">teraz</span>${gradeChip(st.grade)}
+          <span class="muted small">z planem</span>${gradeChip(out?.grade ?? st.grade)}
+        </div>` : ''}
+    </a>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -289,7 +237,7 @@ function viewCourseForm(id) {
   const c = id ? getCourse(id) : null;
   if (id && !c) return go('#/');
   const v = c || { subject: '', topic: '', testDate: addDays(dayKey(), 7), targetGrade: 5, priority: 2 };
-  const choice = (name, values, current, label) => `
+  const choice = (name, values, current) => `
     <div class="seg-control" role="radiogroup">
       ${values.map(([val, text, title]) => `
         <label ${title ? `title="${esc(title)}"` : ''}><input type="radio" name="${name}" value="${val}" ${String(val) === String(current) ? 'checked' : ''}><span>${text}</span></label>`).join('')}
@@ -299,7 +247,7 @@ function viewCourseForm(id) {
     <main class="page">
       <form class="form card-box" data-form="course">
         <label>Przedmiot<input name="subject" required maxlength="40" value="${esc(v.subject)}" placeholder="np. Biologia" list="subjects"></label>
-        <datalist id="subjects">${['Biologia', 'Chemia', 'Fizyka', 'Matematyka', 'Historia', 'Geografia', 'Język polski', 'Język angielski', 'Język niemiecki', 'WOS'].map((s) => `<option value="${s}">`).join('')}</datalist>
+        <datalist id="subjects">${['Biologia', 'Chemia', 'Fizyka', 'Matematyka', 'Historia', 'Geografia', 'Język polski', 'Język angielski', 'Język niemiecki', 'WOS', 'Informatyka'].map((s) => `<option value="${s}">`).join('')}</datalist>
         <label>Temat / zakres<input name="topic" required maxlength="80" value="${esc(v.topic)}" placeholder="np. Układ krwionośny"></label>
         <label>Data sprawdzianu<input name="testDate" type="date" required min="${addDays(dayKey(), 1)}" value="${esc(v.testDate)}"></label>
         <fieldset><legend>Na jaką ocenę celujesz?</legend>
@@ -323,8 +271,7 @@ function viewCourseForm(id) {
         toast('Zapisano. Plan przeliczony od nowa.');
         go(`#/c/${c.id}`);
       } else {
-        const created = createCourse(data);
-        go(`#/c/${created.id}/add`);
+        go(`#/c/${createCourse(data).id}/add`);
       }
     },
     delete: () => {
@@ -344,24 +291,24 @@ function viewAddTasks(id) {
   if (!c) return go('#/');
   const prompt = buildPrompt(c);
   render(`
-    ${topbar(`Zadania: ${esc(c.subject)}`, `#/c/${c.id}`)}
+    ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}: zadania`, `#/c/${c.id}`)}
     <main class="page">
-      <section class="card-box">
+      <section class="card-box step-card">
         <h2><span class="step">1</span> Skopiuj polecenie</h2>
         <p class="muted">Jest już dopasowane do tematu i oceny, na którą celujesz.</p>
         <details class="prompt-preview"><summary>Podgląd polecenia</summary><pre>${esc(prompt)}</pre></details>
         <button class="btn btn-primary btn-wide" data-act="copy">📋 Kopiuj polecenie</button>
       </section>
-      <section class="card-box">
+      <section class="card-box step-card">
         <h2><span class="step">2</span> Wklej je do czatu AI</h2>
-        <p class="muted">Otwórz ChatGPT, Claude'a albo Gemini. Wklej polecenie, a w miejscu <b>[WKLEJ TUTAJ…]</b> wstaw swoje notatki, zakres z podręcznika albo dołącz zdjęcia zeszytu.</p>
+        <p class="muted">Wklej polecenie, a w miejscu <b>[WKLEJ TUTAJ…]</b> wstaw swoje notatki, zakres z podręcznika albo dołącz zdjęcia zeszytu.</p>
         <div class="row-links">
           <a class="btn btn-ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
           <a class="btn btn-ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
           <a class="btn btn-ghost" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>
         </div>
       </section>
-      <section class="card-box">
+      <section class="card-box step-card">
         <h2><span class="step">3</span> Wklej odpowiedź czatu</h2>
         <textarea class="paste" rows="7" placeholder='Wklej tutaj całą odpowiedź, która zaczyna się od { "tasks": …' aria-label="Odpowiedź czatu"></textarea>
         <div class="parse-result" aria-live="polite"></div>
@@ -370,7 +317,6 @@ function viewAddTasks(id) {
     </main>`, {
     copy: async () => toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.'),
     parse: () => {
-      const out = $('.parse-result');
       try {
         const { tasks, errors } = parseTasks($('.paste').value);
         if (!tasks.length) throw new Error(`Żadne zadanie nie jest poprawne. ${errors.slice(0, 3).join('; ')}`);
@@ -379,7 +325,7 @@ function viewAddTasks(id) {
         if (errors.length) console.warn('Pominięte zadania:', errors);
         go(`#/c/${c.id}`);
       } catch (err) {
-        out.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+        $('.parse-result').innerHTML = `<p class="error">${esc(err.message)}</p>`;
       }
     },
   });
@@ -387,6 +333,34 @@ function viewAddTasks(id) {
 
 // ---------------------------------------------------------------------------
 // Course detail
+
+/** Concepts in the order the material introduces them, with mastery. */
+function conceptPath(course) {
+  const st = courseStatus(course);
+  const byName = new Map(st.concepts.map((c) => [c.name, c]));
+  const order = [];
+  for (const it of course.items) {
+    const name = it.concept || 'Ogólne';
+    if (!order.includes(name)) order.push(name);
+  }
+  return order.map((name) => ({ ...byName.get(name), seen: course.items.some((it) => (it.concept || 'Ogólne') === name && it.srs) }));
+}
+
+function pathView(course, color) {
+  const nodes = conceptPath(course);
+  const offsets = [0, 42, 64, 42, 0, -42, -64, -42];
+  return `<div class="path" style="--cc:${color}">${nodes.map((n, i) => {
+    const pct = Math.round(n.recall * 100);
+    const state = !n.seen ? 'new' : n.recall >= 0.85 ? 'gold' : 'progress';
+    const icon = state === 'gold' ? '👑' : state === 'new' ? '★' : `${pct}%`;
+    return `
+      <a class="node node-${state}" href="#/learn/${course.id}/k${i}" style="--x:${offsets[i % offsets.length]}px;--p:${pct}"
+         data-tip="${esc(`${n.name}: ${n.n} ${plural(n.n, 'zadanie', 'zadania', 'zadań')}, pamięć na sprawdzianie ok. ${pct}%`)}">
+        <span class="node-btn">${icon}</span>
+        <span class="node-label">${esc(n.name)}</span>
+      </a>`;
+  }).join('')}</div>`;
+}
 
 function viewCourse(id) {
   const c = getCourse(id);
@@ -398,7 +372,7 @@ function viewCourse(id) {
 
   if (!c.items.length) {
     return render(`
-      ${topbar(esc(c.subject))}
+      ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}`)}
       <main class="page">
         <section class="card-box">
           <h2>${esc(c.topic)}</h2>
@@ -419,28 +393,34 @@ function viewCourse(id) {
   const readiness = st.score / threshold;
 
   render(`
-    ${topbar(esc(c.subject))}
+    ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}`)}
     <main class="page" style="--cc:${color}">
-      <section class="card-box">
+      <section class="card-box course-hero">
         <div class="course-head">
-          ${ring(readiness, { size: 92, stroke: 10, color, label: `${Math.min(100, Math.round(readiness * 100))}%`, sub: 'gotowości', tip: `Umiesz ok. ${Math.round(st.score * 100)}% materiału (licząc trudniejsze zadania mocniej). Na ${c.targetGrade} potrzeba ok. ${Math.round(threshold * 100)}%.` })}
+          ${ring(readiness, { size: 96, stroke: 10, color, label: `${Math.min(100, Math.round(readiness * 100))}%`, sub: 'gotowości', tip: `Umiesz ok. ${Math.round(st.score * 100)}% materiału (trudniejsze zadania liczą się mocniej). Na ${c.targetGrade} potrzeba ok. ${Math.round(threshold * 100)}%.` })}
           <div>
             <h2>${esc(c.topic)}</h2>
             <p class="muted">${active || d === 0 ? `Sprawdzian ${daysLabel(d)} · ${formatDay(c.testDate)}` : `Sprawdzian był ${formatDay(c.testDate)}`}</p>
-            <p>Cel ${gradeChip(c.targetGrade)} · priorytet ${PRIORITY_NAMES[c.priority].toLowerCase()}</p>
+            <p class="muted">Cel ${gradeChip(c.targetGrade)} · priorytet ${PRIORITY_NAMES[c.priority].toLowerCase()}</p>
           </div>
         </div>
         ${active ? `
           <div class="predict-row">
-            <div class="stat" data-tip="Ocena, jaką prawdopodobnie byś dostał, gdybyś przestał się teraz uczyć."><span>Gdyby sprawdzian był bez dalszej nauki</span><b>${gradeChip(st.grade)}</b></div>
-            <div class="stat" data-tip="Ocena, jeśli będziesz codziennie robić plan w czasie z ustawień."><span>Jeśli będziesz robić plan</span><b>${gradeChip(out?.grade ?? st.grade)}</b></div>
+            <div class="stat" data-tip="Ocena, jaką prawdopodobnie byś dostał, gdybyś przestał się teraz uczyć."><span>Bez dalszej nauki</span><b>${gradeChip(st.grade)}</b></div>
+            <div class="stat" data-tip="Ocena, jeśli będziesz codziennie robić plan w czasie z ustawień."><span>Jeśli zrobisz plan</span><b>${gradeChip(out?.grade ?? st.grade)}</b></div>
           </div>
           ${out?.missing ? `<p class="warn">⚠️ Przy obecnym czasie nauki nie zdążysz poznać ${out.missing} ${plural(out.missing, 'zadania', 'zadań', 'zadań')}. Dodaj minut w <a href="#/settings">ustawieniach</a> albo podnieś priorytet.</p>` : ''}
           ${out && out.grade < c.targetGrade && !out.missing ? `<p class="warn">⚠️ Plan może nie wystarczyć na ${c.targetGrade}. Ucz się dodatkowo albo daj więcej czasu.</p>` : ''}
-          <a class="btn btn-primary btn-wide btn-big" href="#/learn/${c.id}/${planned ? 'plan' : 'extra'}">${planned ? `Ucz się (${planned} na dziś)` : 'Dodatkowa powtórka'}</a>
+          <a class="btn btn-primary btn-wide btn-big" href="#/learn/${c.id}/${planned ? 'plan' : 'extra'}">${planned ? `▶ Ucz się (${planned} na dziś)` : 'Dodatkowa powtórka'}</a>
         ` : d === 0
           ? `<p><b>Sprawdzian dziś. Powodzenia! 🍀</b></p><a class="btn btn-primary btn-wide" href="#/learn/${c.id}/extra">Szybka powtórka</a>`
           : `<p class="muted">Ten sprawdzian już był. Jeśli będzie poprawka, zmień datę w edycji.</p>`}
+      </section>
+
+      <h2 class="section">Ścieżka zagadnień</h2>
+      <section class="card-box">
+        <p class="muted small">Stuknij zagadnienie, żeby przećwiczyć tylko je. 👑 to zagadnienie, które umiesz pewnie.</p>
+        ${pathView(c, color)}
       </section>
 
       <h2 class="section">Co umiesz</h2>
@@ -452,41 +432,41 @@ function viewCourse(id) {
       ${active && c.items.some((it) => it.srs) ? `
         <h2 class="section">Krzywa zapominania</h2>
         <section class="card-box">
-          <p class="muted small">Tyle zapamiętanego materiału zostałoby ci w głowie, gdybyś od dziś przestał się uczyć. Powtórki podnoszą tę krzywą.</p>
+          <p class="muted small">Tyle materiału zostałoby ci w głowie, gdybyś od dziś przestał się uczyć. Powtórki podnoszą tę krzywą.</p>
           ${curveChart(forgettingCurve(c), threshold, String(c.targetGrade), color)}
         </section>` : ''}
-
-      <h2 class="section">Najsłabsze zagadnienia</h2>
-      <section class="card-box">${conceptBars(st.concepts, color)}</section>
 
       <section class="actions">
         <a class="btn btn-ghost" href="#/c/${c.id}/add">➕ Więcej zadań</a>
         <a class="btn btn-ghost" href="#/c/${c.id}/tasks">📄 Zadania (${c.items.length})</a>
-        <button class="btn btn-ghost" data-act="share">🔗 Udostępnij klasie</button>
+        ${state.classroom ? `<button class="btn btn-ghost" data-act="toClass">🏆 Wyślij do klasy</button>` : ''}
+        <button class="btn btn-ghost" data-act="share">🔗 Link do zestawu</button>
         <a class="btn btn-ghost" href="#/c/${c.id}/edit">✏️ Edytuj</a>
       </section>
       <div class="share-box"></div>
     </main>`, {
+    toClass: sendToClassAction(c),
     share: async () => {
       const box = $('.share-box');
-      const code = await encodeShare(setToJson(c));
-      const url = `${location.origin}${location.pathname}#s=${code}`;
+      const url = `${location.origin}${location.pathname}#s=${await encodeShare(setToJson(c))}`;
       box.innerHTML = `
         <section class="card-box">
-          <h2>Udostępnij zestaw</h2>
-          <p class="muted small">Link zawiera wszystkie zadania (bez twoich postępów). Każdy, kto go otworzy, doda sobie ten sprawdzian i będzie się uczył po swojemu.</p>
+          <h2>Link do zestawu</h2>
+          <p class="muted small">Link zawiera wszystkie zadania, ale bez twoich postępów. Każdy, kto go otworzy, doda sobie ten sprawdzian i będzie się uczył po swojemu.</p>
           <input class="share-url" readonly value="${esc(url)}" aria-label="Link do zestawu">
           <div class="row-links">
             <button class="btn btn-primary" data-act="copyLink">Kopiuj link</button>
             ${navigator.share ? '<button class="btn btn-ghost" data-act="nativeShare">Wyślij…</button>' : ''}
             <button class="btn btn-ghost" data-act="download">Pobierz plik</button>
           </div>
-          ${url.length > 8000 ? '<p class="muted small">Link jest długi. Gdyby komunikator go uciął, wyślij plik i niech każdy wklei jego treść w kroku 3 dodawania zadań.</p>' : ''}
+          ${url.length > 8000 ? '<p class="muted small">Link jest długi. Gdyby komunikator go uciął, wyślij plik, a odbiorca wklei jego treść w kroku 3 dodawania zadań.</p>' : ''}
         </section>`;
       box.scrollIntoView({ behavior: 'smooth' });
-      actions.copyLink = async () => toast((await copyText(url)) ? 'Link skopiowany!' : 'Skopiuj link ręcznie.');
-      actions.nativeShare = () => navigator.share({ title: `${c.subject}: ${c.topic}`, text: `Zadania na sprawdzian z ${c.subject} (${c.topic})`, url }).catch(() => {});
-      actions.download = () => downloadFile(`${c.subject}-${c.topic}.json`.replace(/[^\p{L}\p{N}.-]+/gu, '_'), setToJson(c));
+      addActions({
+        copyLink: async () => toast((await copyText(url)) ? 'Link skopiowany!' : 'Skopiuj link ręcznie.'),
+        nativeShare: () => navigator.share({ title: `${c.subject}: ${c.topic}`, text: `Zadania na sprawdzian: ${c.subject} (${c.topic})`, url }).catch(() => {}),
+        download: () => downloadFile(`${c.subject}-${c.topic}.json`.replace(/[^\p{L}\p{N}.-]+/gu, '_'), setToJson(c)),
+      });
     },
   });
 }
@@ -497,20 +477,18 @@ function viewCourse(id) {
 function viewTaskList(id) {
   const c = getCourse(id);
   if (!c) return go('#/');
-  const summary = (it) => {
-    switch (it.type) {
-      case 'flashcard': return it.answer;
-      case 'choice': return it.options[it.answer];
-      case 'truefalse': return it.answer ? 'Prawda' : 'Fałsz';
-      case 'cloze': return it.accept.join(' / ');
-      case 'match': return it.pairs.map((p) => p.join(' → ')).join('; ');
-      case 'order': return it.sequence.join(' → ');
-      default: return '';
-    }
-  };
+  const summary = (it) => ({
+    flashcard: () => it.answer,
+    choice: () => it.options[it.answer],
+    truefalse: () => (it.answer ? 'Prawda' : 'Fałsz'),
+    cloze: () => it.accept.join(' / '),
+    match: () => it.pairs.map((p) => p.join(' → ')).join('; '),
+    order: () => it.sequence.join(' → '),
+  }[it.type]?.() ?? '');
   render(`
-    ${topbar(`Zadania: ${esc(c.subject)}`, `#/c/${c.id}`)}
+    ${topbar(`${esc(c.subject)}: zadania`, `#/c/${c.id}`)}
     <main class="page">
+      <p class="muted small">Jeśli czat AI napisał coś błędnego, usuń takie zadanie.</p>
       <ul class="task-list">
         ${c.items.map((it) => `
           <li>
@@ -522,7 +500,7 @@ function viewTaskList(id) {
       </ul>
     </main>`, {
     del: (itemId) => {
-      if (!confirm('Usunąć to zadanie? Przydaje się, gdy czat AI napisał coś błędnego.')) return;
+      if (!confirm('Usunąć to zadanie?')) return;
       c.items = c.items.filter((it) => it.id !== itemId);
       save();
       route();
@@ -531,19 +509,20 @@ function viewTaskList(id) {
 }
 
 // ---------------------------------------------------------------------------
-// Import from a shared link
+// Import from a shared link or a set sent to the class
 
 function viewImport() {
-  if (!pendingImport) return go('#/');
-  const { tasks, meta } = pendingImport;
+  const pending = getPendingImport();
+  if (!pending) return go('#/');
+  const { tasks, meta, from, onImported } = pending;
   const testDate = meta.testDate && meta.testDate > dayKey() ? meta.testDate : addDays(dayKey(), 7);
   render(`
-    ${topbar('Zestaw od kolegi / koleżanki')}
+    ${topbar(from ? `Zestaw od: ${esc(from)}` : 'Zestaw z linku', from ? '#/class' : '#/')}
     <main class="page">
       <form class="form card-box" data-form="import">
-        <p>Ten link zawiera <b>${tasks.length} ${plural(tasks.length, 'zadanie', 'zadania', 'zadań')}</b>. Sprawdź dane i ustaw swój cel.</p>
-        <label>Przedmiot<input name="subject" required value="${esc(meta.subject || '')}"></label>
-        <label>Temat<input name="topic" required value="${esc(meta.topic || '')}"></label>
+        <p>Ten zestaw ma <b>${tasks.length} ${plural(tasks.length, 'zadanie', 'zadania', 'zadań')}</b>. Sprawdź dane i ustaw swój cel.</p>
+        <label>Przedmiot<input name="subject" required maxlength="40" value="${esc(meta.subject || '')}"></label>
+        <label>Temat<input name="topic" required maxlength="80" value="${esc(meta.topic || '')}"></label>
         <label>Data sprawdzianu<input name="testDate" type="date" required min="${addDays(dayKey(), 1)}" value="${testDate}"></label>
         <fieldset><legend>Twoja docelowa ocena</legend>
           <div class="seg-control">${[2, 3, 4, 5, 6].map((g) => `<label><input type="radio" name="targetGrade" value="${g}" ${g === 5 ? 'checked' : ''}><span>${g}</span></label>`).join('')}</div>
@@ -557,7 +536,8 @@ function viewImport() {
     'submit-import': (fd) => {
       const course = createCourse(Object.fromEntries(fd));
       addItems(course.id, tasks);
-      pendingImport = null;
+      onImported?.(course);
+      setPendingImport(null);
       toast('Dodano! Powodzenia 💪');
       go(`#/c/${course.id}`);
     },
@@ -569,54 +549,69 @@ function viewImport() {
 
 function viewLesson(scope, mode) {
   const ids = scope === 'all' ? state.courses.map((c) => c.id) : [scope];
-  const plan = simulate();
-  const entries = buildLesson(ids, mode, plan, state.settings.sessionMinutes * 60);
+  let concept = null;
+  if (mode.startsWith('k')) {
+    const course = getCourse(scope);
+    concept = course && conceptPath(course)[Number(mode.slice(1))]?.name;
+    if (!concept) return go('#/');
+  }
+  const entries = buildLesson(ids, concept ? 'extra' : mode, simulate(), state.settings.sessionMinutes * 60, concept);
+  const back = scope === 'all' ? '#/' : `#/c/${scope}`;
   if (!entries.length) {
     if (mode === 'plan') return go(`#/learn/${scope}/extra`);
     toast('Nie ma teraz nic do powtórki. Dodaj więcej zadań!');
-    return go(scope === 'all' ? '#/' : `#/c/${scope}`);
+    return go(back);
   }
   render('');
-  runLesson(app, entries, {
-    onExit: () => go(scope === 'all' ? '#/' : `#/c/${scope}`),
+  runLesson(document.querySelector('#app'), entries, {
+    onExit: () => go(back),
     onAgain: () => {
       // Continue the plan if anything is left, otherwise extra practice.
-      const left = todaySummary(simulate()).tasks;
-      const next = `#/learn/${scope}/${left ? 'plan' : 'extra'}`;
+      const next = concept ? `#/learn/${scope}/${mode}` : `#/learn/${scope}/${todaySummary(simulate()).tasks ? 'plan' : 'extra'}`;
       location.hash === next ? route() : go(next);
     },
   });
 }
 
 // ---------------------------------------------------------------------------
-// Stats
+// Progress
 
 function viewStats() {
   const days = Object.values(state.log);
-  const totalXp = days.reduce((s, d) => s + d.xp, 0);
   const totalMin = days.reduce((s, d) => s + d.seconds, 0) / 60;
   const answers = days.reduce((s, d) => s + d.answers, 0);
   const correct = days.reduce((s, d) => s + d.correct, 0);
+  const stats = profileStats();
+  const lvl = levelInfo(stats.xp);
   const active = state.courses.filter((c) => isActive(c) && c.items.length);
   const plan = simulate();
   render(`
-    <header class="appbar"><div class="brand">📊 Statystyki</div></header>
+    <header class="appbar"><div class="brand">📊 Postępy</div></header>
     <main class="page">
+      <section class="card-box profile-card">
+        <span class="profile-avatar">${esc(state.profile.avatar)}</span>
+        <div class="profile-main">
+          <h2>${esc(state.profile.name)}</h2>
+          <p class="muted">Poziom ${lvl.level} · ${stats.xp} XP</p>
+          <div class="level-bar" data-tip="${lvl.to - stats.xp} XP do poziomu ${lvl.level + 1}"><i style="width:${Math.round(lvl.progress * 100)}%"></i></div>
+          <p class="muted small">${lvl.to - stats.xp} XP do poziomu ${lvl.level + 1}</p>
+        </div>
+      </section>
       <section class="stat-grid">
-        <div class="stat"><span>Seria</span><b>🔥 ${streak()}</b></div>
-        <div class="stat"><span>XP razem</span><b>${totalXp}</b></div>
+        <div class="stat"><span>Seria</span><b>🔥 ${stats.streak}</b></div>
+        <div class="stat"><span>XP w tym tygodniu</span><b>⚡ ${stats.weekXp}</b></div>
         <div class="stat"><span>Czas nauki</span><b>${formatMinutes(totalMin)}</b></div>
         <div class="stat"><span>Poprawne odpowiedzi</span><b>${answers ? Math.round((correct / answers) * 100) : 0}%</b></div>
       </section>
       <h2 class="section">Aktywność</h2>
       <section class="card-box">${heatmap(state.log)}</section>
       ${active.length ? `
-        <h2 class="section">Prognozy</h2>
+        <h2 class="section">Prognozy ocen</h2>
         <section class="card-box">
           <table class="forecast">
             <tr><th>Sprawdzian</th><th>Kiedy</th><th>Cel</th><th>Teraz</th><th>Z planem</th></tr>
             ${active.map((c) => `<tr>
-              <td><i class="dot" style="background:${courseColor(c)}"></i>${esc(c.subject)}</td>
+              <td>${subjectIcon(c.subject)} ${esc(c.subject)}</td>
               <td>${formatDay(c.testDate)}</td>
               <td>${gradeChip(c.targetGrade)}</td>
               <td>${gradeChip(courseStatus(c).grade)}</td>
@@ -637,9 +632,15 @@ function viewSettings() {
   render(`
     <header class="appbar"><div class="brand">⚙️ Ustawienia</div></header>
     <main class="page">
+      <h2 class="section">Profil</h2>
+      <form class="form card-box" data-form="profile">
+        ${profileFields()}
+        <button class="btn btn-ghost btn-wide">Zapisz profil</button>
+      </form>
+
       <h2 class="section">Ile masz czasu na naukę?</h2>
       <section class="card-box">
-        <p class="muted small">Minuty dziennie na wszystkie przedmioty razem. Plan nigdy nie przekroczy tego czasu, a jak czasu brakuje, ostrzeże cię.</p>
+        <p class="muted small">Minuty dziennie na wszystkie przedmioty razem. Plan nigdy nie przekroczy tego czasu, a gdy czasu zabraknie, ostrzeże cię.</p>
         <div class="days">
           ${st.minutesByDay.map((m, i) => `
             <div class="day-row">
@@ -649,7 +650,7 @@ function viewSettings() {
               <button class="icon-btn" data-act="plus:${i}" aria-label="Więcej">+</button>
             </div>`).join('')}
         </div>
-        <p class="muted small">Razem ${formatMinutes(weekly)} tygodniowo. Szybko ustaw wszystkie dni:</p>
+        <p class="muted small">Razem ${formatMinutes(weekly)} tygodniowo. Ustaw wszystkie dni naraz:</p>
         <div class="row-links">${presets.map(([v, l]) => `<button class="btn btn-ghost btn-sm" data-act="all:${v}">${l}${v ? ' min' : ''}</button>`).join('')}</div>
       </section>
 
@@ -662,7 +663,7 @@ function viewSettings() {
 
       <h2 class="section">Twoje dane</h2>
       <section class="card-box">
-        <p class="muted small">Wszystko jest zapisane tylko w tej przeglądarce na tym telefonie. Zrób kopię przed zmianą telefonu albo czyszczeniem danych przeglądarki.</p>
+        <p class="muted small">Postępy są zapisane tylko na tym telefonie. Zrób kopię przed zmianą telefonu albo czyszczeniem danych przeglądarki.</p>
         <div class="row-links">
           <button class="btn btn-ghost" data-act="backup">💾 Zapisz kopię</button>
           <label class="btn btn-ghost">📂 Wczytaj kopię<input type="file" accept=".json,application/json" hidden data-restore></label>
@@ -672,12 +673,16 @@ function viewSettings() {
 
       <h2 class="section">Jak zainstalować</h2>
       <section class="card-box small">
-        <p><b>Android (Chrome):</b> menu ⋮ → „Dodaj do ekranu głównego” / „Zainstaluj aplikację”.</p>
+        <p><b>Android (Chrome):</b> menu ⋮ → „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”.</p>
         <p><b>iPhone (Safari):</b> przycisk Udostępnij → „Do ekranu początkowego”.</p>
-        <p class="muted">Po instalacji Kujon działa też bez internetu.</p>
+        <p class="muted">Po instalacji Kujon działa też bez internetu (ranking klasy potrzebuje internetu).</p>
       </section>
     </main>
     ${nav('settings')}`, {
+    'submit-profile': (fd) => {
+      saveProfile(fd);
+      toast('Zapisano profil.');
+    },
     minus: (i) => setDay(i, -5),
     plus: (i) => setDay(i, +5),
     all: (v) => {

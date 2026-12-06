@@ -3,7 +3,8 @@
 
 import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes } from './util.js';
 import { applyReview, taskCost, streak } from './srs.js';
-import { state, logToday, save } from './store.js';
+import { state, logToday, save, profileStats, levelInfo } from './store.js';
+import { syncSoon } from './classroom.js';
 import { courseColor } from './charts.js';
 
 const RETRY_GAP = 3;
@@ -173,9 +174,14 @@ export function runLesson(root, entries, { onExit, onAgain }) {
   function finish() {
     const answered = firstResult.size;
     const right = [...firstResult.values()].filter(Boolean).length;
+    const before = levelInfo(profileStats().xp);
     const bonus = answered ? 10 : 0;
     xp += bonus;
     logToday({ xp: bonus, sessions: answered ? 1 : 0 });
+    syncSoon();
+    const total = profileStats().xp;
+    const lvl = levelInfo(total);
+    const levelUp = lvl.level > before.level;
     const minutes = (Date.now() - lessonStart) / 60000;
     const accuracy = answered ? right / answered : 0;
     const s = streak();
@@ -184,14 +190,20 @@ export function runLesson(root, entries, { onExit, onAgain }) {
     body.innerHTML = `
       <div class="done">
         <div class="done-burst" aria-hidden="true">${confetti(16)}</div>
-        <h2>Lekcja ukończona!</h2>
+        <div class="done-trophy" aria-hidden="true">${levelUp ? '🎖️' : accuracy >= 0.9 ? '🏆' : accuracy >= 0.6 ? '⭐' : '💪'}</div>
+        <h2>${levelUp ? `Nowy poziom: ${lvl.level}!` : accuracy >= 0.9 ? 'Perfekcyjnie!' : 'Lekcja ukończona!'}</h2>
         <div class="done-stats">
-          <div class="stat"><span>XP</span><b>+${xp}</b></div>
-          <div class="stat"><span>Za pierwszym razem</span><b>${Math.round(accuracy * 100)}%</b></div>
-          <div class="stat"><span>Czas</span><b>${formatMinutes(Math.max(1, minutes))}</b></div>
+          <div class="stat stat-xp"><span>XP</span><b>+<span class="count" data-to="${xp}">0</span></b></div>
+          <div class="stat stat-acc"><span>Celność</span><b>${Math.round(accuracy * 100)}%</b></div>
+          <div class="stat stat-time"><span>Czas</span><b>${formatMinutes(Math.max(1, minutes))}</b></div>
+        </div>
+        <div class="done-level">
+          <div class="done-level-row"><b>Poziom ${lvl.level}</b><span class="muted small">${total - lvl.from} / ${lvl.to - lvl.from} XP</span></div>
+          <div class="level-bar"><i style="width:${Math.round((levelUp ? 0 : before.progress) * 100)}%" data-to="${Math.round(lvl.progress * 100)}"></i></div>
         </div>
         <p class="done-streak">🔥 ${s} ${s === 1 ? 'dzień' : 'dni'} z rzędu</p>
       </div>`;
+    animateDone(body);
     foot.className = 'lesson-foot';
     foot.innerHTML = `
       <button class="btn btn-ghost" data-l="again">Jeszcze jedna</button>
@@ -484,4 +496,21 @@ function confetti(n) {
     const dist = 90 + Math.random() * 70;
     return `<i style="--dx:${Math.round(Math.cos(angle) * dist)}px;--dy:${Math.round(Math.sin(angle) * dist)}px"></i>`;
   }).join('');
+}
+
+/** XP count-up and level bar fill on the summary screen. */
+function animateDone(root) {
+  const counter = root.querySelector('.count');
+  const target = Number(counter.dataset.to);
+  const start = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - start) / 700);
+    counter.textContent = String(Math.round(target * (1 - (1 - k) ** 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+  const bar = root.querySelector('.level-bar i');
+  setTimeout(() => {
+    bar.style.width = `${bar.dataset.to}%`;
+  }, 250);
 }

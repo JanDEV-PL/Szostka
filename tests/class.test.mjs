@@ -1,0 +1,98 @@
+// Class features against a local Firebase imitation: create, invite, join, leaderboard, send a set.
+import { chromium, phone, welcome, playLesson, BASE, OUT } from './lib.mjs';
+const DB = process.env.DB || 'http://localhost:9876';
+const out = OUT;
+const errors = [];
+const b = await chromium.launch();
+const A = await phone(b, errors, 'A');
+await A.goto(BASE);
+await welcome(A, 'Janek', 3);
+await A.screenshot({ path: `${out}/c01-home-empty.png`, fullPage: true });
+await A.click('text=Wypróbuj na przykładzie');
+await playLesson(A, 1, 1);
+await A.screenshot({ path: `${out}/c02-done.png` });
+await A.click('[data-l="home"]');
+await A.waitForSelector('.hero-card');
+await A.screenshot({ path: `${out}/c03-home.png`, fullPage: true });
+// create class
+await A.click('.tabbar >> text=Klasa');
+await A.waitForSelector('text=Załóż klasę');
+await A.screenshot({ path: `${out}/c04-noclass.png`, fullPage: true });
+await A.click('a:has-text("Załóż klasę")');
+await A.fill('input[name=db]', 'https://zla-baza.example.com');
+await A.fill('input[name=name]', '7b');
+await A.click('button:has-text("Utwórz klasę")');
+await A.waitForSelector('.form-result .error');
+console.log('bad url msg:', await A.textContent('.form-result'));
+await A.fill('input[name=db]', DB);
+await A.click('button:has-text("Utwórz klasę")');
+await A.waitForSelector('.invite .share-url', { timeout: 15000 });
+const invite = await A.$eval('.invite .share-url', (i) => i.value);
+console.log('invite', invite);
+await A.screenshot({ path: `${out}/c05-class-alone.png`, fullPage: true });
+
+// B joins (fresh phone, straight from the link)
+const B = await phone(b, errors, 'B');
+await B.goto(invite);
+await B.waitForSelector('form[data-form=join]');
+await B.screenshot({ path: `${out}/c06-join.png`, fullPage: true });
+await B.fill('input[name=name]', 'Ola');
+await B.click('.avatars label >> nth=1');
+await B.click('button:has-text("Dołącz")');
+await B.waitForSelector('.ranking', { timeout: 15000 });
+// B studies a lot
+await B.goto(BASE + '#/');
+await B.click('text=Wypróbuj na przykładzie');
+await playLesson(B, 0.9, 3); await B.click('[data-l="again"]'); await B.waitForSelector('.ex'); await playLesson(B, 0.9, 4); await B.click('[data-l="home"]');
+// C joins, studies a little
+const C = await phone(b, errors, 'C', { colorScheme: 'dark' });
+await C.goto(invite);
+await C.fill('input[name=name]', 'Kuba');
+await C.click('.avatars label >> nth=6');
+await C.click('button:has-text("Dołącz")');
+await C.waitForSelector('.ranking', { timeout: 15000 });
+await C.goto(BASE + '#/'); await C.click('text=Wypróbuj na przykładzie'); await playLesson(C, 0.5, 9); await C.click('[data-l="home"]');
+await new Promise((r) => setTimeout(r, 1500)); // let debounced syncs land
+
+// A sends its course to the class
+const cid = await A.evaluate(() => JSON.parse(localStorage.getItem('kujon.state.v1')).courses[0].id);
+await A.goto(BASE + '#/c/' + cid);
+await A.waitForSelector('.path');
+await A.screenshot({ path: `${out}/c07-course.png`, fullPage: true });
+A.once('dialog', (d) => d.accept());
+await A.click('button:has-text("Wyślij do klasy")');
+await A.waitForSelector('.toast:has-text("Wysłano")');
+// A looks at the board
+await A.goto(BASE + '?r#/class');
+await A.waitForSelector('.podium');
+await A.waitForTimeout(800);
+await A.screenshot({ path: `${out}/c08-board.png`, fullPage: true });
+const order = await A.$$eval('.ranking li', (li) => li.map((l) => l.querySelector('.r-main b').textContent + '=' + l.querySelector('.r-xp').textContent));
+console.log('board', order);
+
+// B sees the news on home, imports
+await B.goto(BASE + '?r#/');
+await B.waitForSelector('.news', { timeout: 10000 });
+await B.screenshot({ path: `${out}/c09-news.png`, fullPage: true });
+await B.click('.news');
+await B.waitForSelector('button[data-act^="importSet"]');
+await B.screenshot({ path: `${out}/c10-class-sets.png`, fullPage: true });
+await B.click('button[data-act^="importSet"]');
+await B.waitForSelector('form[data-form=import]');
+await B.click('text=Dodaj do moich');
+await B.waitForSelector('.course-hero');
+const nCourses = await B.evaluate(() => JSON.parse(localStorage.getItem('kujon.state.v1')).courses.length);
+await B.goto(BASE + '?q#/class'); await B.waitForSelector('.sets a:has-text("Otwórz")');
+console.log('B courses', nCourses, 'set marked imported ok');
+// concept lesson from path on C (dark)
+const cc = await C.evaluate(() => JSON.parse(localStorage.getItem('kujon.state.v1')).courses[0].id);
+await C.goto(BASE + '#/c/' + cc); await C.waitForSelector('.path');
+await C.screenshot({ path: `${out}/c11-course-dark.png`, fullPage: true });
+await C.click('.node >> nth=2'); await C.waitForSelector('.ex');
+const chips = await C.$eval('.ex', (e) => e.dataset.type);
+console.log('concept lesson started with', chips);
+await C.goto(BASE + '?z#/class'); await C.waitForSelector('.podium'); await C.waitForTimeout(800);
+await C.screenshot({ path: `${out}/c12-board-dark.png`, fullPage: true });
+await C.goto(BASE + '#/stats'); await C.screenshot({ path: `${out}/c13-stats-dark.png`, fullPage: true });
+console.log('errors', JSON.stringify(errors));
+await b.close();

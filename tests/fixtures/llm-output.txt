@@ -1,0 +1,20 @@
+Oto zestaw zadań:
+```json
+{
+  "tasks": [
+    { "type": "flashcard", "q": "Co to jest serce?", "answer": "Mięśniowy narząd pompujący krew.", "difficulty": 1, "concept": "Budowa serca", "explain": "Serce to pompa." },
+    { "type": "choice", "q": "Która komora serca tłoczy krew do aorty?", "options": ["Prawa komora", "Lewa komora", "Prawy przedsionek", "Lewy przedsionek"], "answer": 1, "difficulty": 1, "concept": "Budowa serca", "explain": "Lewa komora ma najgrubszą ścianę." },
+    { "type": "truefalse", "q": "Żyły zawsze transportują krew odtlenowaną.", "answer": false, "difficulty": 2, "concept": "Naczynia krwionośne", "explain": "Żyły płucne niosą krew natlenowaną." },
+    { "type": "cloze", "q": "Najmniejsze naczynia krwionośne to ___.", "accept": ["naczynia włosowate", "kapilary"], "difficulty": 1, "concept": "Naczynia krwionośne", "explain": "Tu zachodzi wymiana gazowa." },
+    { "type": "match", "q": "Połącz składnik krwi z funkcją", "pairs": [["Erytrocyty", "Transport tlenu"], ["Leukocyty", "Odporność"], ["Trombocyty", "Krzepnięcie"]], "difficulty": 2, "concept": "Składniki krwi", "explain": "" },
+    { "type": "order", "q": "Ułóż drogę krwi w małym obiegu", "sequence": ["Prawa komora", "Pień płucny", "Płuca", "Żyły płucne", "Lewy przedsionek"], "difficulty": 3, "concept": "Obiegi krwi", "explain": "Mały obieg = płucny." },
+    { "type": "choice", "q": "Co transportuje hemoglobina?", "options": ["Glukozę", "Tlen", "Hormony", "Witaminy"], "answer": "Tlen", "difficulty": 1, "concept": "Składniki krwi", "explain": "" },
+    { "type": "flashcard", "q": "Co to jest tętno?", "answer": "Rytmiczne rozszerzanie się tętnic pod wpływem skurczów serca.", "difficulty": 2, "concept": "Praca serca", "explain": "" },
+    { "type": "cloze", "q": "Zastawka między lewym przedsionkiem a lewą komorą to zastawka ___.", "accept": ["dwudzielna", "mitralna"], "difficulty": 2, "concept": "Budowa serca", "explain": "" },
+    { "type": "truefalse", "q": "Osocze stanowi ok. 55% objętości krwi.", "answer": "prawda", "difficulty": 2, "concept": "Składniki krwi", "explain": "" },
+    { "type": "choice", "q": "Grupa krwi 0 Rh- to:", "options": ["Uniwersalny biorca", "Uniwersalny dawca", "Najrzadsza grupa", "Grupa bez osocza"], "answer": "B", "difficulty": 3, "concept": "Grupy krwi", "explain": "" },
+    { "type": "bogus", "q": "x" },
+  ]
+}
+```
+Powodzenia!

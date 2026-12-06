@@ -1,0 +1,338 @@
+// Class views: create/join a class, leaderboard, sets shared with the class.
+
+import { state } from './store.js';
+import {
+  normalizeDbUrl, createClass, joinClass, leaveClass, classInfo, parseInvite, inviteLink,
+  syncMe, fetchBoard, fetchSets, sendSet, markSetsSeen, markImported, RULES,
+} from './classroom.js';
+import { encodeShare, decodeShare, parseTasks, setToJson } from './tasks.js';
+import { render, addActions, go, nav, topbar, toast, spinner, subjectIcon, setPendingImport } from './ui.js';
+import { profileFields, saveProfile } from './profile.js';
+import { esc, $, copyText, formatDay, plural } from './util.js';
+
+export const classRoutes = [
+  [/^#\/class$/, viewClass],
+  [/^#\/class\/setup$/, viewSetup],
+  [/^#\/join\/([\w-]+)$/, viewJoin],
+];
+
+let boardMode = 'week';
+
+// ---------------------------------------------------------------------------
+// Class tab
+
+async function viewClass() {
+  const c = state.classroom;
+  if (!c) return viewNoClass();
+  render(`
+    <header class="appbar"><div class="brand">🏆 ${esc(c.name)}</div>
+      <button class="btn btn-ghost btn-sm" data-act="invite">＋ Zaproś</button>
+    </header>
+    <main class="page">
+      <div class="invite-box"></div>
+      <div class="seg-control board-toggle" role="radiogroup" aria-label="Zakres rankingu">
+        <label><input type="radio" name="bm" value="week" data-act="mode:week" ${boardMode === 'week' ? 'checked' : ''}><span>Ten tydzień</span></label>
+        <label><input type="radio" name="bm" value="all" data-act="mode:all" ${boardMode === 'all' ? 'checked' : ''}><span>Od początku</span></label>
+      </div>
+      <div class="board">${spinner('Ładuję ranking…')}</div>
+      <h2 class="section">Zestawy od klasy</h2>
+      <div class="sets">${spinner()}</div>
+      <details class="class-more">
+        <summary>Więcej</summary>
+        <p class="muted small">Kod klasy: <b>${esc(c.code)}</b></p>
+        <button class="btn btn-danger btn-wide" data-act="leave">Opuść klasę</button>
+      </details>
+    </main>
+    ${nav('class')}`, {
+    invite: () => showInvite(),
+    mode: (m) => {
+      boardMode = m;
+      loadBoard();
+    },
+    leave: async () => {
+      if (!confirm(`Opuścić klasę „${c.name}”? Znikniesz z rankingu.`)) return;
+      await leaveClass();
+      go('#/class');
+    },
+    importSet: (id) => importClassSet(id),
+  });
+
+  let board = null;
+  const loadBoard = () => {
+    if (board) $('.board').innerHTML = boardHtml(board);
+  };
+  try {
+    await syncMe();
+    board = await fetchBoard();
+    loadBoard();
+  } catch (err) {
+    $('.board') && ($('.board').innerHTML = `<p class="error">${esc(err.message)}</p>`);
+  }
+  try {
+    const sets = await fetchSets();
+    cachedSets = sets;
+    const el = $('.sets');
+    if (el) el.innerHTML = setsHtml(sets);
+    markSetsSeen(sets.map((s) => s.id));
+  } catch (err) {
+    $('.sets') && ($('.sets').innerHTML = `<p class="error">${esc(err.message)}</p>`);
+  }
+}
+
+function boardHtml(members) {
+  const key = boardMode === 'week' ? 'weekXp' : 'xp';
+  const sorted = [...members].sort((a, b) => b[key] - a[key] || b.streak - a.streak || a.name.localeCompare(b.name));
+  if (sorted.length < 2) {
+    return `
+      <section class="card-box empty-board">
+        <div class="big-emoji" aria-hidden="true">👥</div>
+        <p><b>Na razie nikogo tu nie ma oprócz ciebie.</b></p>
+        <p class="muted">Wyślij klasie link zaproszenia, żeby zacząć rywalizację.</p>
+        <button class="btn btn-primary" data-act="invite">Zaproś klasę</button>
+      </section>`;
+  }
+  const podium = sorted.slice(0, 3);
+  const order = [podium[1], podium[0], podium[2]].filter(Boolean); // 2nd, 1st, 3rd
+  const place = (m) => sorted.indexOf(m) + 1;
+  const medal = ['', '🥇', '🥈', '🥉'];
+  return `
+    <section class="podium">
+      ${order.map((m) => `
+        <div class="podium-col p${place(m)} ${m.me ? 'me' : ''}">
+          <span class="podium-avatar">${esc(m.avatar)}</span>
+          <span class="podium-name">${esc(m.name)}</span>
+          <span class="podium-xp">${m[key]} XP</span>
+          <div class="podium-block"><span>${medal[place(m)]}</span></div>
+        </div>`).join('')}
+    </section>
+    <ol class="ranking">
+      ${sorted.map((m, i) => `
+        <li class="${m.me ? 'me' : ''}">
+          <span class="rank">${i + 1}</span>
+          <span class="r-avatar">${esc(m.avatar)}</span>
+          <span class="r-main"><b>${esc(m.name)}${m.me ? ' (ty)' : ''}</b><span class="muted small">Poziom ${m.level}${m.streak ? ` · 🔥 ${m.streak}` : ''}</span></span>
+          <span class="r-xp">${m[key]}<small> XP</small></span>
+        </li>`).join('')}
+    </ol>
+    <p class="muted small center">Punkty XP za odpowiedzi. Ranking tygodniowy zaczyna się od zera w poniedziałek.</p>`;
+}
+
+let cachedSets = [];
+
+function setsHtml(sets) {
+  if (!sets.length) {
+    return `<section class="card-box"><p class="muted">Jeszcze nikt nic nie wysłał. Na stronie swojego sprawdzianu kliknij „🏆 Wyślij do klasy”, a wszyscy dostaną te same zadania.</p></section>`;
+  }
+  const imported = state.classroom.importedSets || {};
+  return sets.map((s) => `
+    <section class="card-box set-card">
+      <span class="course-icon">${subjectIcon(s.subject || '')}</span>
+      <div class="set-main">
+        <b>${esc(s.subject)}: ${esc(s.topic)}</b>
+        <span class="muted small">${esc(s.avatar || '')} ${esc(s.by || '')} · ${Number(s.count) || '?'} zadań${s.testDate ? ` · sprawdzian ${formatDay(s.testDate)}` : ''}</span>
+      </div>
+      ${imported[s.id] && state.courses.some((c) => c.id === imported[s.id])
+        ? `<a class="btn btn-sm btn-ghost" href="#/c/${imported[s.id]}">Otwórz</a>`
+        : `<button class="btn btn-sm btn-primary" data-act="importSet:${esc(s.id)}">Dodaj</button>`}
+    </section>`).join('');
+}
+
+async function importClassSet(id) {
+  const set = cachedSets.find((s) => s.id === id);
+  if (!set) return;
+  try {
+    const parsed = parseTasks(await decodeShare(set.data));
+    setPendingImport({ ...parsed, from: set.by, onImported: (course) => markImported(id, course.id) });
+    go('#/import');
+  } catch (err) {
+    toast(`Nie udało się otworzyć zestawu: ${err.message}`);
+  }
+}
+
+function showInvite() {
+  const url = inviteLink();
+  const box = $('.invite-box');
+  box.innerHTML = `
+    <section class="card-box invite">
+      <h2>Zaproś klasę</h2>
+      <p class="muted small">Wyślij ten link na grupę klasy. Kto go otworzy, dołączy do rankingu i będzie dostawać wysłane zestawy.</p>
+      <input class="share-url" readonly value="${esc(url)}" aria-label="Link zaproszenia">
+      <div class="row-links">
+        <button class="btn btn-primary" data-act="copyInvite">Kopiuj link</button>
+        ${navigator.share ? '<button class="btn btn-ghost" data-act="shareInvite">Wyślij…</button>' : ''}
+      </div>
+    </section>`;
+  addActions({
+    copyInvite: async () => toast((await copyText(url)) ? 'Link skopiowany! Wklej go na grupę klasy.' : 'Skopiuj link ręcznie.'),
+    shareInvite: () => navigator.share({ title: 'Kujon: dołącz do klasy', text: `Dołącz do klasy „${state.classroom.name}” w Kujonie i ucz się na sprawdziany:`, url }).catch(() => {}),
+  });
+  box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------------------------------------------------------------------------
+// No class yet
+
+function viewNoClass() {
+  render(`
+    <header class="appbar"><div class="brand">🏆 Klasa</div></header>
+    <main class="page">
+      <section class="hero-card">
+        <h2>Uczcie się razem</h2>
+        <ul class="perks">
+          <li>🏆 Ranking klasy: kto zdobył najwięcej XP w tym tygodniu.</li>
+          <li>📬 Jeden zestaw zadań dla wszystkich, wysłany jednym kliknięciem.</li>
+          <li>🔥 Widać, kto trzyma serię.</li>
+        </ul>
+      </section>
+      <section class="card-box">
+        <h2>Masz link od kogoś z klasy?</h2>
+        <p class="muted">Po prostu go otwórz, a Kujon sam zapyta, czy dołączyć.</p>
+      </section>
+      <section class="card-box">
+        <h2>Zakładasz klasę?</h2>
+        <p class="muted">Robi to jedna osoba, raz. Potrzebna jest darmowa baza Firebase od Google: około 5 minut, bez karty płatniczej. Pozostali tylko klikają link.</p>
+        <a class="btn btn-primary btn-wide" href="#/class/setup">Załóż klasę</a>
+      </section>
+    </main>
+    ${nav('class')}`);
+}
+
+function viewSetup() {
+  render(`
+    ${topbar('Załóż klasę', '#/class')}
+    <main class="page">
+      <section class="card-box guide">
+        <h2>1. Utwórz darmową bazę</h2>
+        <ol>
+          <li>Wejdź na <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> i zaloguj się kontem Google.</li>
+          <li>Kliknij <b>Utwórz projekt</b> (np. „kujon-klasa”). Google Analytics możesz wyłączyć.</li>
+          <li>W menu po lewej: <b>Kompilacja → Realtime Database → Utwórz bazę danych</b>. Lokalizacja: Europa (europe-west1). Tryb: <b>zablokowany</b>.</li>
+          <li>Otwórz kartę <b>Reguły</b>, usuń wszystko, wklej poniższe reguły i kliknij <b>Opublikuj</b>.</li>
+        </ol>
+        <details class="prompt-preview"><summary>Pokaż reguły</summary><pre>${esc(RULES)}</pre></details>
+        <button class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły</button>
+        <p class="muted small">Reguły pozwalają czytać i zapisywać tylko dane klas, a do tego trzeba znać kod klasy z linku.</p>
+      </section>
+      <form class="form card-box" data-form="create">
+        <h2>2. Połącz Kujona z bazą</h2>
+        <label>Adres bazy (z karty „Dane”, zaczyna się od https://)
+          <input name="db" required inputmode="url" autocomplete="off" placeholder="https://kujon-klasa-default-rtdb.europe-west1.firebasedatabase.app">
+        </label>
+        <label>Nazwa klasy<input name="name" required maxlength="40" placeholder="np. 7b"></label>
+        ${state.profile.name ? '' : profileFields()}
+        <div class="form-result" aria-live="polite"></div>
+        <button class="btn btn-primary btn-wide">Utwórz klasę</button>
+      </form>
+    </main>`, {
+    copyRules: async () => toast((await copyText(RULES)) ? 'Reguły skopiowane.' : 'Zaznacz reguły ręcznie.'),
+    'submit-create': async (fd, form) => {
+      const out = $('.form-result');
+      const btn = form.querySelector('button.btn-primary');
+      try {
+        normalizeDbUrl(fd.get('db'));
+        if (fd.has('avatar')) saveProfile(fd);
+        btn.disabled = true;
+        out.innerHTML = spinner('Łączę z bazą…');
+        await createClass(fd.get('db'), String(fd.get('name')));
+        toast('Klasa gotowa! Teraz zaproś resztę.');
+        await go('#/class');
+        setTimeout(() => document.querySelector('[data-act="invite"]')?.click(), 300);
+      } catch (err) {
+        out.innerHTML = `<p class="error">${esc(err.message)}</p>`;
+        btn.disabled = false;
+      }
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Joining via invite link
+
+async function viewJoin(token) {
+  let invite;
+  try {
+    invite = parseInvite(token);
+  } catch (err) {
+    toast(err.message);
+    return go('#/');
+  }
+  if (state.classroom?.code === invite.code) return go('#/class');
+  render(`<main class="page">${spinner('Sprawdzam zaproszenie…')}</main>`);
+  let info;
+  try {
+    info = await classInfo(invite.db, invite.code);
+  } catch (err) {
+    return render(`
+      ${topbar('Zaproszenie')}
+      <main class="page"><section class="card-box"><p class="error">${esc(err.message)}</p><a class="btn btn-ghost" href="#/">Wróć</a></section></main>`);
+  }
+  const switching = state.classroom && state.classroom.code !== invite.code;
+  render(`
+    <main class="page welcome">
+      <div class="welcome-hero">
+        <div class="welcome-logo" aria-hidden="true">🏆</div>
+        <h1>Dołącz do klasy<br>„${esc(info.name)}”</h1>
+        <p>Będziesz w rankingu klasy i dostaniesz zestawy zadań, które ktoś wyśle.</p>
+      </div>
+      <form class="form card-box" data-form="join">
+        ${profileFields()}
+        ${switching ? `<p class="warn">Należysz już do klasy „${esc(state.classroom.name)}”. Dołączenie tutaj zastąpi ją.</p>` : ''}
+        <div class="form-result" aria-live="polite"></div>
+        <button class="btn btn-primary btn-wide btn-big">Dołącz</button>
+      </form>
+      <a class="btn btn-ghost btn-wide" href="#/">Nie teraz</a>
+    </main>`, {
+    'submit-join': async (fd, form) => {
+      saveProfile(fd);
+      form.querySelector('button').disabled = true;
+      try {
+        if (switching) await leaveClass();
+        await joinClass(invite.db, invite.code, info.name);
+        toast(`Witaj w klasie ${info.name}! 🎉`);
+        go('#/class');
+      } catch (err) {
+        $('.form-result').innerHTML = `<p class="error">${esc(err.message)}</p>`;
+        form.querySelector('button').disabled = false;
+      }
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Hooks used by other views
+
+/** "Send to class" button handler for a course page. */
+export const sendToClassAction = (course) => async (_, btn) => {
+  if (!confirm(`Wysłać „${course.subject}: ${course.topic}” (${course.items.length} zadań) całej klasie? Każdy dostanie te same zadania, ale bez twoich postępów.`)) return;
+  btn.disabled = true;
+  try {
+    await sendSet(course, await encodeShare(setToJson(course)));
+    toast('Wysłano! Klasa zobaczy zestaw w zakładce Klasa.');
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+let lastNewsCheck = 0;
+/** Fills the home screen slot with "new set from the class" banners. */
+export async function homeClassNews(slot) {
+  if (!state.classroom || !slot) return;
+  try {
+    if (Date.now() - lastNewsCheck > 60_000) {
+      cachedSets = await fetchSets();
+      lastNewsCheck = Date.now();
+    }
+    const seen = new Set(state.classroom.seenSets || []);
+    const fresh = cachedSets.filter((s) => !seen.has(s.id) && s.by !== state.profile.name);
+    if (!fresh.length || !slot.isConnected) return;
+    slot.innerHTML = `
+      <a class="news" href="#/class">
+        <span class="news-icon" aria-hidden="true">📬</span>
+        <span><b>${fresh.length === 1 ? `${esc(fresh[0].by)} wysłał(a) zestaw` : `${fresh.length} ${plural(fresh.length, 'nowy zestaw', 'nowe zestawy', 'nowych zestawów')} od klasy`}</b>
+        <span class="muted small">${esc(fresh.slice(0, 2).map((s) => `${s.subject}: ${s.topic}`).join(', '))}</span></span>
+        <span aria-hidden="true">›</span>
+      </a>`;
+  } catch { /* offline: no news is fine */ }
+}

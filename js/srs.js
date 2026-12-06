@@ -325,7 +325,7 @@ function takeWithin(items, seconds, factor) {
  * mode 'plan'  — what today's plan asks for (due reviews, then new material);
  * mode 'extra' — beyond the plan: weakest items first, then unseen ones.
  */
-export function buildLesson(courseIds, mode, plan, lessonSeconds) {
+export function buildLesson(courseIds, mode, plan, lessonSeconds, concept = null) {
   const today = dayKey();
   const now = Date.now();
   const picked = [];
@@ -333,7 +333,9 @@ export function buildLesson(courseIds, mode, plan, lessonSeconds) {
   const byId = new Map();
   // Extra practice is still allowed on the morning of the test.
   const courses = state.courses.filter((c) => courseIds.includes(c.id) && daysBetween(today, c.testDate) >= (mode === 'extra' ? 0 : 1));
-  for (const c of courses) for (const it of c.items) byId.set(it.id, { c, it });
+  for (const c of courses) {
+    for (const it of c.items) if (!concept || (it.concept || 'Ogólne') === concept) byId.set(it.id, { c, it });
+  }
 
   const push = (entry, isNew) => {
     const cost = taskCost(entry.it) * (isNew ? NEW_COST : REVIEW_COST);
@@ -398,15 +400,4 @@ export function todaySummary(plan) {
   return { seconds, tasks, wanted, short: wanted - seconds > 60 };
 }
 
-export function streak() {
-  const today = dayKey();
-  const did = (k) => (state.log[k]?.answers ?? 0) > 0;
-  let k = did(today) ? today : addDays(today, -1);
-  let n = 0;
-  while (did(k)) {
-    n++;
-    k = addDays(k, -1);
-  }
-  return n;
-}
-
+export { streak } from './store.js';
