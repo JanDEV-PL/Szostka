@@ -1,0 +1,485 @@
+// A single lesson: one task at a time, instant feedback, wrong answers come back
+// later in the same lesson. Only the first attempt per task updates the memory model.
+
+import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes } from './util.js';
+import { applyReview, taskCost, streak } from './srs.js';
+import { state, logToday, save } from './store.js';
+import { courseColor } from './charts.js';
+
+const RETRY_GAP = 3;
+const MAX_RETRIES = 2;
+const PRAISE = ['Świetnie!', 'Dobrze!', 'Brawo!', 'Tak jest!', 'Super!', 'Idealnie!'];
+
+export function runLesson(root, entries, { onExit, onAgain }) {
+  const queue = entries.map((e) => ({ ...e, attempt: 0, intro: e.isNew && e.item.type === 'flashcard' }));
+  const total = entries.length;
+  const firstResult = new Map(); // item.id -> correct on first attempt
+  let doneCount = 0;
+  let xp = 0;
+  let pos = 0;
+  let current = null; // { entry, ex, started }
+  let phase = 'answer'; // 'answer' | 'feedback'
+  const lessonStart = Date.now();
+
+  root.innerHTML = `
+    <div class="lesson">
+      <header class="lesson-top">
+        <button class="icon-btn" data-l="exit" aria-label="Zakończ lekcję">✕</button>
+        <div class="progress"><div class="progress-fill"></div></div>
+        <span class="lesson-xp" aria-live="polite">0 XP</span>
+      </header>
+      <main class="lesson-body"></main>
+      <footer class="lesson-foot"></footer>
+    </div>`;
+  const body = root.querySelector('.lesson-body');
+  const foot = root.querySelector('.lesson-foot');
+  const fill = root.querySelector('.progress-fill');
+  const xpEl = root.querySelector('.lesson-xp');
+
+  const onClick = (e) => {
+    const act = e.target.closest('[data-l]')?.dataset.l;
+    if (!act) return;
+    if (act === 'exit') return confirmExit();
+    if (act === 'check') return check();
+    if (act === 'next') return next();
+    if (act === 'home') return finishAndLeave();
+    if (act === 'again') return onAgain();
+    if (act.startsWith('rate:')) return grade(Number(act.slice(5)), { selfGraded: true });
+  };
+  const onKey = (e) => {
+    // Buttons handle Enter natively and inputs handle their own; this covers the rest.
+    if (e.key !== 'Enter' || e.target.closest('button, input, textarea')) return;
+    const btn = foot.querySelector('.btn-primary:not([disabled])');
+    if (btn) {
+      e.preventDefault();
+      btn.click();
+    }
+  };
+  root.addEventListener('click', onClick);
+  document.addEventListener('keydown', onKey);
+  const cleanup = () => {
+    root.removeEventListener('click', onClick);
+    document.removeEventListener('keydown', onKey);
+  };
+
+  function confirmExit() {
+    if (doneCount === 0 || confirm('Zakończyć lekcję? Postęp z odpowiedzi, które już dałeś, zostanie zapisany.')) finishAndLeave();
+  }
+
+  function finishAndLeave() {
+    cleanup();
+    onExit();
+  }
+
+  function show() {
+    if (pos >= queue.length) return finish();
+    const entry = queue[pos];
+    const ex = EXERCISES[entry.intro ? 'intro' : entry.item.type];
+    phase = 'answer';
+    const tag = entry.intro ? 'Nowe' : entry.attempt ? 'Powtórka błędu' : entry.isNew ? 'Nowe' : '';
+    body.innerHTML = `
+      <div class="ex-meta">
+        <span class="chip" style="--chip:${courseColor(entry.course)}">${esc(entry.course.subject)}</span>
+        ${tag ? `<span class="chip chip-soft">${tag}</span>` : ''}
+      </div>
+      <div class="ex" data-type="${entry.item.type}">${ex.render(entry.item)}</div>`;
+    current = { entry, ex, started: Date.now(), ctl: null };
+    current.ctl = ex.bind(body.querySelector('.ex'), entry.item, {
+      ready: (ok) => {
+        const b = foot.querySelector('[data-l="check"]');
+        if (b) b.disabled = !ok;
+      },
+      submit: () => check(),
+      grade,
+    });
+    foot.className = 'lesson-foot';
+    foot.innerHTML = ex.footer ? ex.footer(entry.item) : `<button class="btn btn-primary btn-wide" data-l="check" disabled>Sprawdź</button>`;
+    body.querySelector('[autofocus]')?.focus();
+  }
+
+  function check() {
+    if (phase !== 'answer' || !current) return;
+    const verdict = current.ctl.check();
+    if (!verdict) return;
+    grade(verdict.rating, verdict);
+  }
+
+  /** Records a result. For self-graded flashcards there is no verdict object. */
+  function grade(rating, verdict = {}) {
+    if (phase !== 'answer') return;
+    const { entry, started } = current;
+    const { item, course } = entry;
+    const seconds = Math.min(90, (Date.now() - started) / 1000);
+    phase = 'feedback';
+
+    if (entry.intro) {
+      // First look at a new flashcard: not graded, asked for real a bit later.
+      queue.splice(Math.min(queue.length, pos + 1 + RETRY_GAP), 0, { ...entry, intro: false });
+      logToday({ seconds });
+      return next();
+    }
+
+    let r = rating;
+    // A correct answer that took ages is a shaky memory, not a solid one.
+    if (r === 2 && !verdict.selfGraded && seconds > Math.max(25, taskCost(item) * 3)) r = 1;
+    const correct = r > 0;
+    const first = !firstResult.has(item.id);
+    if (first) {
+      firstResult.set(item.id, correct);
+      applyReview(course, item, r);
+      save();
+    }
+    const gained = correct ? (first ? 10 : 5) : 0;
+    xp += gained;
+    xpEl.textContent = `${xp} XP`;
+    logToday({ answers: 1, correct: correct ? 1 : 0, seconds, xp: gained });
+
+    if (correct) {
+      doneCount++;
+    } else if (entry.attempt < MAX_RETRIES) {
+      queue.splice(Math.min(queue.length, pos + 1 + RETRY_GAP), 0, { ...entry, attempt: entry.attempt + 1 });
+    } else {
+      doneCount++;
+    }
+    updateProgress();
+    feedback(correct, verdict, item);
+    sound(correct);
+  }
+
+  function feedback(correct, verdict, item) {
+    if (verdict.selfGraded) return next();
+    const explain = item.explain ? `<p class="fb-explain">${esc(item.explain)}</p>` : '';
+    const note = verdict.note ? `<p class="fb-note">${esc(verdict.note)}</p>` : '';
+    foot.className = `lesson-foot fb ${correct ? 'fb-ok' : 'fb-bad'}`;
+    foot.innerHTML = `
+      <div class="fb-text" role="status">
+        <strong>${correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'Nie tym razem'}</strong>
+        ${!correct && verdict.solution ? `<p>Poprawnie: <b>${verdict.solution}</b></p>` : ''}
+        ${note}${explain}
+      </div>
+      <button class="btn btn-primary btn-wide" data-l="next">Dalej</button>`;
+    foot.querySelector('[data-l="next"]').focus({ preventScroll: true });
+  }
+
+  function next() {
+    pos++;
+    show();
+  }
+
+  function updateProgress() {
+    fill.style.width = `${(doneCount / Math.max(1, total)) * 100}%`;
+  }
+
+  function finish() {
+    const answered = firstResult.size;
+    const right = [...firstResult.values()].filter(Boolean).length;
+    const bonus = answered ? 10 : 0;
+    xp += bonus;
+    logToday({ xp: bonus, sessions: answered ? 1 : 0 });
+    const minutes = (Date.now() - lessonStart) / 60000;
+    const accuracy = answered ? right / answered : 0;
+    const s = streak();
+    fill.style.width = '100%';
+    root.querySelector('.lesson-top [data-l="exit"]').hidden = true;
+    body.innerHTML = `
+      <div class="done">
+        <div class="done-burst" aria-hidden="true">${confetti(16)}</div>
+        <h2>Lekcja ukończona!</h2>
+        <div class="done-stats">
+          <div class="stat"><span>XP</span><b>+${xp}</b></div>
+          <div class="stat"><span>Za pierwszym razem</span><b>${Math.round(accuracy * 100)}%</b></div>
+          <div class="stat"><span>Czas</span><b>${formatMinutes(Math.max(1, minutes))}</b></div>
+        </div>
+        <p class="done-streak">🔥 ${s} ${s === 1 ? 'dzień' : 'dni'} z rzędu</p>
+      </div>`;
+    foot.className = 'lesson-foot';
+    foot.innerHTML = `
+      <button class="btn btn-ghost" data-l="again">Jeszcze jedna</button>
+      <button class="btn btn-primary" data-l="home">Gotowe</button>`;
+    foot.querySelector('[data-l="home"]').focus();
+  }
+
+  function sound(ok) {
+    if (!state.settings.sound) return;
+    try {
+      const ctx = (sound.ctx ||= new AudioContext());
+      const notes = ok ? [660, 880] : [220, 180];
+      notes.forEach((f, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.frequency.value = f;
+        o.type = ok ? 'sine' : 'triangle';
+        const t = ctx.currentTime + i * 0.09;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.15, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        o.connect(g).connect(ctx.destination);
+        o.start(t);
+        o.stop(t + 0.18);
+      });
+    } catch { /* audio is optional */ }
+    if (!ok) navigator.vibrate?.(60);
+  }
+
+  updateProgress();
+  show();
+}
+
+// ---------------------------------------------------------------------------
+// Exercise types. Each: render(item) -> html, bind(el, item, api) -> { check() }.
+// check() returns { rating, solution?, note? } or null if nothing is selected.
+
+const pickable = (el, sel, api, { multi = false } = {}) => {
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest(sel);
+    if (!b || b.disabled) return;
+    if (!multi) el.querySelectorAll(sel).forEach((x) => x.classList.toggle('picked', x === b));
+    api.ready(true);
+  });
+};
+
+const EXERCISES = {
+  intro: {
+    render: (it) => `
+      <p class="ex-kicker">Nowa fiszka — zapamiętaj</p>
+      <div class="card card-intro"><div class="card-front">${esc(it.q)}</div><hr><div class="card-back">${esc(it.answer)}</div></div>
+      ${it.explain ? `<p class="hint">💡 ${esc(it.explain)}</p>` : ''}`,
+    bind: () => ({ check: () => null }),
+    footer: () => `<button class="btn btn-primary btn-wide" data-l="rate:2">Zapamiętane, dalej</button>`,
+  },
+
+  flashcard: {
+    render: (it) => `
+      <p class="ex-kicker">Przypomnij sobie odpowiedź</p>
+      <div class="card"><div class="card-front">${esc(it.q)}</div><div class="card-back" hidden>${esc(it.answer)}</div></div>`,
+    bind(el, it, api) {
+      return {
+        check() {
+          el.querySelector('.card-back').hidden = false;
+          el.querySelector('.card').classList.add('flipped');
+          const foot = el.closest('.lesson').querySelector('.lesson-foot');
+          foot.innerHTML = `
+            <div class="rate">
+              <button class="btn btn-bad" data-l="rate:0">Nie wiedziałem</button>
+              <button class="btn btn-ghost" data-l="rate:1">Z trudem</button>
+              <button class="btn btn-ok" data-l="rate:2">Wiedziałem</button>
+            </div>`;
+          return null;
+        },
+      };
+    },
+    // Self-graded: reveal first, then the rating buttons call grade() directly.
+    footer: () => `<button class="btn btn-primary btn-wide" data-l="check">Pokaż odpowiedź</button>`,
+  },
+
+  choice: {
+    render(it) {
+      return `<p class="ex-kicker">Wybierz poprawną odpowiedź</p><h3 class="ex-q">${esc(it.q)}</h3><div class="options"></div>`;
+    },
+    bind(el, it, api) {
+      const order = shuffle(it.options.map((_, i) => i));
+      el.querySelector('.options').innerHTML = order
+        .map((i, k) => `<button class="option" data-i="${i}"><kbd>${k + 1}</kbd>${esc(it.options[i])}</button>`)
+        .join('');
+      pickable(el, '.option', api);
+      keyPick(el, '.option', api);
+      return {
+        check() {
+          const picked = el.querySelector('.option.picked');
+          if (!picked) return null;
+          const ok = Number(picked.dataset.i) === it.answer;
+          lock(el, '.option', (b) => (Number(b.dataset.i) === it.answer ? 'right' : b === picked ? 'wrong' : ''));
+          return { rating: ok ? 2 : 0, solution: esc(it.options[it.answer]) };
+        },
+      };
+    },
+  },
+
+  truefalse: {
+    render: (it) => `
+      <p class="ex-kicker">Prawda czy fałsz?</p><h3 class="ex-q">${esc(it.q)}</h3>
+      <div class="options options-row">
+        <button class="option" data-v="true"><kbd>1</kbd>Prawda</button>
+        <button class="option" data-v="false"><kbd>2</kbd>Fałsz</button>
+      </div>`,
+    bind(el, it, api) {
+      pickable(el, '.option', api);
+      keyPick(el, '.option', api);
+      return {
+        check() {
+          const picked = el.querySelector('.option.picked');
+          if (!picked) return null;
+          const ok = (picked.dataset.v === 'true') === it.answer;
+          lock(el, '.option', (b) => ((b.dataset.v === 'true') === it.answer ? 'right' : b === picked ? 'wrong' : ''));
+          return { rating: ok ? 2 : 0, solution: it.answer ? 'Prawda' : 'Fałsz' };
+        },
+      };
+    },
+  },
+
+  cloze: {
+    render(it) {
+      const [before, after = ''] = it.q.split('___');
+      return `<p class="ex-kicker">Uzupełnij lukę</p>
+        <p class="cloze">${esc(before)}<input class="cloze-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Brakujące słowo" autofocus>${esc(after)}</p>`;
+    },
+    bind(el, it, api) {
+      const input = el.querySelector('input');
+      input.size = Math.max(6, ...it.accept.map((a) => a.length + 1));
+      input.addEventListener('input', () => api.ready(input.value.trim().length > 0));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && input.value.trim()) {
+          e.preventDefault();
+          e.stopPropagation();
+          api.submit();
+        }
+      });
+      return {
+        check() {
+          const given = input.value;
+          if (!given.trim()) return null;
+          const verdict = gradeTyped(given, it.accept);
+          input.disabled = true;
+          input.classList.add(verdict.rating > 0 ? 'right' : 'wrong');
+          return { ...verdict, solution: esc(it.accept[0]) };
+        },
+      };
+    },
+  },
+
+  match: {
+    render: (it) => `<p class="ex-kicker">${esc(it.q)}</p><div class="match"><div class="match-col" data-side="l"></div><div class="match-col" data-side="r"></div></div>`,
+    bind(el, it, api) {
+      const left = shuffle(it.pairs.map((p, i) => [p[0], i]));
+      const right = shuffle(it.pairs.map((p, i) => [p[1], i]));
+      el.querySelector('[data-side="l"]').innerHTML = left.map(([t, i]) => `<button class="tile" data-i="${i}">${esc(t)}</button>`).join('');
+      el.querySelector('[data-side="r"]').innerHTML = right.map(([t, i]) => `<button class="tile" data-i="${i}">${esc(t)}</button>`).join('');
+      let sel = { l: null, r: null };
+      let mistakes = 0;
+      let matched = 0;
+      el.addEventListener('click', (e) => {
+        const tile = e.target.closest('.tile');
+        if (!tile || tile.disabled) return;
+        const side = tile.parentElement.dataset.side;
+        sel[side]?.classList.remove('picked');
+        sel[side] = sel[side] === tile ? null : tile;
+        sel[side]?.classList.add('picked');
+        if (!sel.l || !sel.r) return;
+        const { l, r } = sel;
+        sel = { l: null, r: null };
+        if (l.dataset.i === r.dataset.i) {
+          for (const t of [l, r]) {
+            t.classList.remove('picked');
+            t.classList.add('right');
+            t.disabled = true;
+          }
+          if (++matched === it.pairs.length) api.submit();
+        } else {
+          mistakes++;
+          for (const t of [l, r]) {
+            t.classList.remove('picked');
+            t.classList.add('shake');
+            setTimeout(() => t.classList.remove('shake'), 400);
+          }
+          navigator.vibrate?.(40);
+        }
+      });
+      return {
+        check() {
+          if (matched < it.pairs.length) return null;
+          return {
+            rating: mistakes === 0 ? 2 : mistakes === 1 ? 1 : 0,
+            note: mistakes ? `Pomyłki: ${mistakes}` : '',
+            solution: it.pairs.map(([a, b]) => `${esc(a)} → ${esc(b)}`).join('<br>'),
+          };
+        },
+      };
+    },
+    footer: () => `<p class="foot-hint">Stuknij element po lewej, potem pasujący po prawej.</p>`,
+  },
+
+  order: {
+    render: (it) => `<p class="ex-kicker">${esc(it.q)}</p><ol class="order-answer" aria-label="Twoja kolejność"></ol><div class="order-pool"></div>`,
+    bind(el, it, api) {
+      const pool = el.querySelector('.order-pool');
+      const ans = el.querySelector('.order-answer');
+      let mixed = shuffle(it.sequence.map((t, i) => [t, i]));
+      // Never present the solution already in order.
+      if (mixed.every(([, i], k) => i === k)) mixed = [...mixed.slice(1), mixed[0]];
+      pool.innerHTML = mixed.map(([t, i]) => `<button class="tile" data-i="${i}">${esc(t)}</button>`).join('');
+      el.addEventListener('click', (e) => {
+        const tile = e.target.closest('.tile');
+        if (!tile || tile.disabled) return;
+        if (tile.parentElement === pool) {
+          const li = document.createElement('li');
+          li.append(tile);
+          ans.append(li);
+        } else {
+          const li = tile.parentElement;
+          pool.append(tile);
+          li.remove();
+        }
+        api.ready(pool.children.length === 0);
+      });
+      return {
+        check() {
+          if (pool.children.length) return null;
+          const tiles = [...ans.querySelectorAll('.tile')];
+          const ok = tiles.every((t, k) => Number(t.dataset.i) === k);
+          tiles.forEach((t, k) => {
+            t.disabled = true;
+            t.classList.add(Number(t.dataset.i) === k ? 'right' : 'wrong');
+          });
+          return { rating: ok ? 2 : 0, solution: it.sequence.map((s, k) => `${k + 1}. ${esc(s)}`).join('<br>') };
+        },
+      };
+    },
+  },
+};
+
+function lock(el, sel, cls) {
+  el.querySelectorAll(sel).forEach((b) => {
+    b.disabled = true;
+    const c = cls(b);
+    if (c) b.classList.add(c);
+  });
+}
+
+/** Number keys pick options (desktop convenience). Removed automatically with the element. */
+function keyPick(el, sel, api) {
+  const handler = (e) => {
+    if (!el.isConnected) return document.removeEventListener('keydown', handler);
+    const n = Number(e.key);
+    const opts = el.querySelectorAll(sel);
+    if (n >= 1 && n <= opts.length && !opts[n - 1].disabled) {
+      opts.forEach((o, k) => o.classList.toggle('picked', k === n - 1));
+      api.ready(true);
+    }
+  };
+  document.addEventListener('keydown', handler);
+}
+
+export function gradeTyped(given, accepted) {
+  const g = normalizeAnswer(given);
+  const gLoose = stripDiacritics(g);
+  let best = { rating: 0 };
+  for (const a of accepted) {
+    const n = normalizeAnswer(a);
+    if (g === n) return { rating: 2 };
+    if (gLoose === stripDiacritics(n)) best = { rating: 2, note: `Uważaj na polskie znaki: ${a}` };
+    else if (best.rating === 0) {
+      const dist = levenshtein(gLoose, stripDiacritics(n));
+      const allowed = n.length >= 8 ? 2 : n.length >= 4 ? 1 : 0;
+      if (dist <= allowed) best = { rating: 1, note: `Prawie! Poprawna pisownia: ${a}` };
+    }
+  }
+  return best;
+}
+
+function confetti(n) {
+  return Array.from({ length: n }, (_, i) => {
+    const angle = (i / n) * Math.PI * 2;
+    const dist = 90 + Math.random() * 70;
+    return `<i style="--dx:${Math.round(Math.cos(angle) * dist)}px;--dy:${Math.round(Math.sin(angle) * dist)}px"></i>`;
+  }).join('');
+}
