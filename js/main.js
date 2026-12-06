@@ -8,6 +8,7 @@ import {
 import { buildPrompt, parseTasks, setToJson, encodeShare, decodeShare, TYPE_NAMES } from './tasks.js';
 import { ring, planChart, curveChart, bucketsBar, conceptBars, heatmap, courseColor } from './charts.js';
 import { runLesson } from './lesson.js';
+import { DEMO } from './demo.js';
 import {
   esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural,
   WEEKDAYS_SHORT, copyText, downloadFile,
@@ -87,6 +88,10 @@ app.addEventListener('submit', (e) => {
 });
 
 addEventListener('hashchange', route);
+// Coming back to the app (e.g. the next morning): refresh the plan, but never mid-lesson.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !location.hash.startsWith('#/learn')) route();
+});
 
 // ---------------------------------------------------------------------------
 // Shared bits
@@ -151,7 +156,8 @@ addEventListener('scroll', hideTip, { passive: true });
 function viewHome() {
   const today = dayKey();
   const active = state.courses.filter((c) => isActive(c, today));
-  const past = state.courses.filter((c) => !isActive(c, today));
+  const testToday = state.courses.filter((c) => c.testDate === today && c.items.length);
+  const past = state.courses.filter((c) => !isActive(c, today) && !testToday.includes(c));
   const plan = simulate();
   const sum = todaySummary(plan);
   const done = todayLog();
@@ -174,13 +180,22 @@ function viewHome() {
           <li>Wklej odpowiedź czatu z powrotem tutaj i ucz się kilka minut dziennie.</li>
         </ol>
         <a class="btn btn-primary btn-wide" href="#/new">Dodaj pierwszy sprawdzian</a>
+        <button class="btn btn-ghost btn-wide" data-act="demo">Najpierw wypróbuj na przykładzie</button>
+      </section>`;
+  } else if (!active.length) {
+    todayCard = `
+      <section class="card-box">
+        <h2>Brak nadchodzących sprawdzianów</h2>
+        <p class="muted">Dodaj kolejny, gdy tylko nauczyciel go zapowie. Im wcześniej, tym mniej nauki dziennie.</p>
+        <a class="btn btn-primary btn-wide" href="#/new">Dodaj sprawdzian</a>
       </section>`;
   } else if (!hasTasks) {
+    const c = active.find((x) => !x.items.length);
     todayCard = `
       <section class="card-box">
         <h2>Brakuje zadań</h2>
         <p class="muted">Dodaj zadania do sprawdzianu, żeby zacząć naukę.</p>
-        ${active[0] ? `<a class="btn btn-primary btn-wide" href="#/c/${active[0].id}/add">Dodaj zadania: ${esc(active[0].subject)}</a>` : ''}
+        <a class="btn btn-primary btn-wide" href="#/c/${c.id}/add">Dodaj zadania: ${esc(c.subject)}</a>
       </section>`;
   } else {
     const finished = sum.tasks === 0;
@@ -225,6 +240,13 @@ function viewHome() {
       </a>`;
   };
 
+  const testTodayCard = testToday.length ? `
+    <section class="card-box luck">
+      <h2>Dziś sprawdzian! Powodzenia 🍀</h2>
+      <p class="muted">Wyspany mózg pamięta więcej niż zmęczony. Jeśli masz chwilę, przejrzyj najsłabsze rzeczy.</p>
+      ${testToday.map((c) => `<a class="btn btn-ghost btn-wide" href="#/learn/${c.id}/extra">Szybka powtórka: ${esc(c.subject)}</a>`).join('')}
+    </section>` : '';
+
   const chartCourses = active.filter((c) => c.items.length);
   render(`
     <header class="appbar">
@@ -235,7 +257,8 @@ function viewHome() {
       </div>
     </header>
     <main class="page">
-      ${todayCard}
+      ${testTodayCard}
+      ${testToday.length && !active.length ? '' : todayCard}
       ${active.length ? `<h2 class="section">Twoje sprawdziany</h2><div class="courses">${active.sort((a, b) => a.testDate.localeCompare(b.testDate)).map(courseCard).join('')}</div>` : ''}
       ${chartCourses.length && plan.days.length > 1 ? `
         <h2 class="section">Plan nauki na kolejne dni</h2>
@@ -250,7 +273,13 @@ function viewHome() {
     </main>
     <a class="fab" href="#/new" aria-label="Dodaj sprawdzian">＋ Sprawdzian</a>
     ${nav('home')}
-  `);
+  `, {
+    demo: () => {
+      const course = createCourse({ subject: DEMO.subject, topic: DEMO.topic, testDate: addDays(dayKey(), 7), targetGrade: 5, priority: 2 });
+      addItems(course.id, DEMO.tasks);
+      go('#/learn/all/plan');
+    },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -397,7 +426,7 @@ function viewCourse(id) {
           ${ring(readiness, { size: 92, stroke: 10, color, label: `${Math.min(100, Math.round(readiness * 100))}%`, sub: 'gotowości', tip: `Umiesz ok. ${Math.round(st.score * 100)}% materiału (licząc trudniejsze zadania mocniej). Na ${c.targetGrade} potrzeba ok. ${Math.round(threshold * 100)}%.` })}
           <div>
             <h2>${esc(c.topic)}</h2>
-            <p class="muted">${active ? `Sprawdzian ${daysLabel(d)} · ${formatDay(c.testDate)}` : `Sprawdzian był ${formatDay(c.testDate)}`}</p>
+            <p class="muted">${active || d === 0 ? `Sprawdzian ${daysLabel(d)} · ${formatDay(c.testDate)}` : `Sprawdzian był ${formatDay(c.testDate)}`}</p>
             <p>Cel ${gradeChip(c.targetGrade)} · priorytet ${PRIORITY_NAMES[c.priority].toLowerCase()}</p>
           </div>
         </div>
@@ -409,7 +438,9 @@ function viewCourse(id) {
           ${out?.missing ? `<p class="warn">⚠️ Przy obecnym czasie nauki nie zdążysz poznać ${out.missing} ${plural(out.missing, 'zadania', 'zadań', 'zadań')}. Dodaj minut w <a href="#/settings">ustawieniach</a> albo podnieś priorytet.</p>` : ''}
           ${out && out.grade < c.targetGrade && !out.missing ? `<p class="warn">⚠️ Plan może nie wystarczyć na ${c.targetGrade}. Ucz się dodatkowo albo daj więcej czasu.</p>` : ''}
           <a class="btn btn-primary btn-wide btn-big" href="#/learn/${c.id}/${planned ? 'plan' : 'extra'}">${planned ? `Ucz się (${planned} na dziś)` : 'Dodatkowa powtórka'}</a>
-        ` : `<p class="muted">Ten sprawdzian już był. Zmień datę, jeśli jest poprawka.</p>`}
+        ` : d === 0
+          ? `<p><b>Sprawdzian dziś. Powodzenia! 🍀</b></p><a class="btn btn-primary btn-wide" href="#/learn/${c.id}/extra">Szybka powtórka</a>`
+          : `<p class="muted">Ten sprawdzian już był. Jeśli będzie poprawka, zmień datę w edycji.</p>`}
       </section>
 
       <h2 class="section">Co umiesz</h2>

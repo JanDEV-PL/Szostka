@@ -6,6 +6,9 @@ Aplikacja webowa (PWA) do nauki na sprawdzian w stylu Duolingo. Działa w cało�
 2. Aplikacja generuje polecenie dla czatu AI (ChatGPT / Claude / Gemini). Uczeń wkleja je razem z notatkami.
 3. Odpowiedź czatu (JSON) wkleja się z powrotem, a Kujon układa codzienne lekcje.
 
+Na start jest przycisk „wypróbuj na przykładzie” z gotowym zestawem z biologii.
+Zestaw można udostępnić klasie linkiem, bo całe zadania są zakodowane w adresie.
+
 ## Jak planuje naukę
 
 - Każde zadanie ma model pamięci: stabilność `S` w dniach, a szansa przypomnienia po `t` dniach wynosi `R = 0.9^(t/S)`.

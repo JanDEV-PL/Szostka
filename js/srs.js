@@ -220,6 +220,7 @@ export function simulate(now = Date.now()) {
 
   for (let d = 0; d < horizon; d++) {
     const key = addDays(today, d);
+    const dayStartMs = dayStart(key).getTime();
     const dayEnd = dayStart(addDays(key, 1)).getTime();
     // Reviews happen at a nominal time of day; today's start from "now".
     const at = d === 0 ? now : dayStart(key).getTime() + 17 * 3_600_000;
@@ -235,7 +236,9 @@ export function simulate(now = Date.now()) {
         const s = sim.get(it.id);
         if (!s) {
           if (isRequired(c, it)) unseen.push(it);
-        } else if (s.due != null && s.due < dayEnd) {
+        } else if (s.due != null && s.due < dayEnd && s.last < dayStartMs) {
+          // Anything already practiced that day (including mistakes, which the
+          // lesson re-asks on the spot) waits until the next day.
           due.push(it);
         }
       }
@@ -328,7 +331,8 @@ export function buildLesson(courseIds, mode, plan, lessonSeconds) {
   const picked = [];
   let budget = lessonSeconds;
   const byId = new Map();
-  const courses = state.courses.filter((c) => courseIds.includes(c.id) && isActive(c, today));
+  // Extra practice is still allowed on the morning of the test.
+  const courses = state.courses.filter((c) => courseIds.includes(c.id) && daysBetween(today, c.testDate) >= (mode === 'extra' ? 0 : 1));
   for (const c of courses) for (const it of c.items) byId.set(it.id, { c, it });
 
   const push = (entry, isNew) => {

@@ -180,7 +180,7 @@ export function runLesson(root, entries, { onExit, onAgain }) {
     const accuracy = answered ? right / answered : 0;
     const s = streak();
     fill.style.width = '100%';
-    root.querySelector('.lesson-top [data-l="exit"]').hidden = true;
+    root.querySelector('.lesson-top [data-l="exit"]').style.visibility = 'hidden';
     body.innerHTML = `
       <div class="done">
         <div class="done-burst" aria-hidden="true">${confetti(16)}</div>
@@ -319,7 +319,9 @@ const EXERCISES = {
 
   cloze: {
     render(it) {
-      const [before, after = ''] = it.q.split('___');
+      const gap = it.q.indexOf('___');
+      const before = it.q.slice(0, gap);
+      const after = it.q.slice(gap + 3);
       return `<p class="ex-kicker">Uzupełnij lukę</p>
         <p class="cloze">${esc(before)}<input class="cloze-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Brakujące słowo" autofocus>${esc(after)}</p>`;
     },
