@@ -247,12 +247,40 @@ legend { font-weight: 600; margin-bottom: 6px; }
   border-radius: 7px; font-weight: 800; font-size: 0.85rem;
   color: #fff; background: #888;
 }
+.grade { position: relative; isolation: isolate; text-shadow: 0 1px 1px rgb(0 0 0 / 0.2); }
+/* The higher the grade, the more it shines: flat, then depth, then glow, then a living gem. */
 .grade.g1 { background: #dc3c3d; }
 .grade.g2 { background: #e76624; }
-.grade.g3 { background: #c98a00; }
-.grade.g4 { background: #257de0; }
-.grade.g5 { background: #0a9a20; }
-.grade.g6 { background: #6a4ce2; }
+.grade.g3 { background: linear-gradient(160deg, #e0a100, #b87d00); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35); }
+.grade.g4 { background: linear-gradient(160deg, #4c9bf0, #1d63c4); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 2px 6px rgb(37 125 224 / 0.35); }
+.grade.g5 {
+  overflow: hidden;
+  background: linear-gradient(160deg, #2fd05a, #078a3b);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 0 0 2px rgb(10 154 32 / 0.18), 0 3px 10px rgb(10 154 32 / 0.45);
+}
+.grade.g5::before {
+  content: ''; position: absolute; inset: -2px; z-index: -1;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.65) 50%, transparent 65%) -150% 0 / 250% 100% no-repeat;
+  animation: grade-shine 3.2s ease-in-out infinite;
+}
+.grade.g6 {
+  background: linear-gradient(120deg, #7c3aed, #db2777, #f59e0b, #7c3aed) 0 0 / 300% 100%;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), 0 0 0 2px #fde68a, 0 0 14px rgb(219 39 119 / 0.55), 0 0 26px rgb(124 58 237 / 0.4);
+  animation: grade-gem 4s linear infinite, grade-pulse 2s ease-in-out infinite;
+}
+.grade.g6::before, .grade.g6::after {
+  content: '✦'; position: absolute; z-index: 1; color: #fde047; font-size: 0.75em; line-height: 1; text-shadow: 0 0 4px #fbbf24;
+  animation: grade-twinkle 1.6s ease-in-out infinite;
+}
+.grade.g6::before { top: -0.45em; right: -0.35em; }
+.grade.g6::after { bottom: -0.35em; left: -0.4em; font-size: 0.55em; animation-delay: 0.8s; }
+@keyframes grade-shine { 0%, 55% { background-position: -150% 0; } 100% { background-position: 250% 0; } }
+@keyframes grade-gem { to { background-position: 300% 0; } }
+@keyframes grade-pulse { 50% { scale: 1.08; } }
+@keyframes grade-twinkle { 0%, 100% { opacity: 0.25; scale: 0.6; } 50% { opacity: 1; scale: 1.15; } }
+/* Bigger where the grade is the point: the course page forecast. */
+.predict-row .grade { min-width: 44px; height: 44px; border-radius: 12px; font-size: 1.4rem; }
+@media (prefers-reduced-motion: reduce) { .grade, .grade::before, .grade::after { animation: none !important; } }
 
 /* ---------- Course page ---------- */
 
