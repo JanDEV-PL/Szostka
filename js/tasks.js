@@ -102,7 +102,8 @@ export function extractJson(text) {
   }
 }
 
-function normalizeTask(raw) {
+/** Checks and cleans one task (also used by the task editor). Throws with a reason. */
+export function validateTask(raw) {
   if (!raw || typeof raw !== 'object') throw new Error('to nie jest obiekt');
   const type = TYPE_ALIASES[str(raw.type || raw.typ).toLowerCase()];
   if (!type) throw new Error(`nieznany typ „${str(raw.type || raw.typ)}”`);
@@ -183,7 +184,7 @@ export function parseTasks(text) {
   if (list.length > 500) throw new Error('Za dużo zadań naraz (maksymalnie 500).');
   list.forEach((raw, i) => {
     try {
-      tasks.push(normalizeTask(raw));
+      tasks.push(validateTask(raw));
     } catch (err) {
       errors.push(`#${i + 1}: ${err.message}`);
     }

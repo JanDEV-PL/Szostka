@@ -18,6 +18,8 @@ Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”)
 - **Przypomnienia:** wpis do Kalendarza Google (powtarzający się w dni nauki) albo plik `.ics` z osobnym wydarzeniem na każdy dzień (tematy do powtórki, alarm, sprawdziany z alarmem dzień wcześniej).
   Do tego powiadomienia z aplikacji: service worker sprawdza o ustawionej godzinie, czy plan na dziś jest zrobiony (Android z zainstalowaną aplikacją; zamkniętą aplikację budzi system, więc kalendarz jest pewniejszy).
 - XP, poziomy, seria dni i kalendarz aktywności.
+- **Edycja zadań:** poprawianie każdego zadania (pytanie, odpowiedzi, wyjaśnienie, zagadnienie, trudność), pisanie własnych i łączenie zagadnień.
+  Gdy zmienia się poprawna odpowiedź, postęp tego zadania zaczyna się od nowa.
 - Udostępnianie zestawu linkiem: zadania są zakodowane w adresie.
 - **Klasa:** ranking (tydzień / od początku) z podium i wysyłanie zestawów do całej klasy.
 

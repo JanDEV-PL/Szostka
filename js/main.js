@@ -8,7 +8,7 @@ import {
   simulate, courseStatus, forgettingCurve, buildLesson, todaySummary, isActive,
   GRADE_THRESHOLD, GRADE_NAMES, PRIORITY_NAMES,
 } from './srs.js';
-import { buildPrompt, parseTasks, setToJson, encodeShare, decodeShare, TYPE_NAMES } from './tasks.js';
+import { buildPrompt, parseTasks, setToJson, encodeShare, decodeShare } from './tasks.js';
 import { ring, planChart, curveChart, bucketsBar, heatmap, courseColor } from './charts.js';
 import { runLesson } from './lesson.js';
 import { DEMO } from './demo.js';
@@ -20,6 +20,7 @@ import { profileFields, saveProfile } from './profile.js';
 import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
 import { syncSoon } from './classroom.js';
 import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
+import { editorRoutes } from './editor.js';
 import { publishReminderData } from './reminders.js';
 import {
   esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural,
@@ -29,13 +30,13 @@ import {
 
 setRoutes([
   ...journalRoutes,
+  ...editorRoutes,
   [/^#?\/?$/, viewHome],
   [/^#\/welcome$/, viewWelcome],
   [/^#\/new$/, () => viewCourseForm(null)],
   [/^#\/c\/([\w-]+)$/, viewCourse],
   [/^#\/c\/([\w-]+)\/edit$/, viewCourseForm],
   [/^#\/c\/([\w-]+)\/add$/, viewAddTasks],
-  [/^#\/c\/([\w-]+)\/tasks$/, viewTaskList],
   [/^#\/learn\/([\w-]+)\/(plan|extra|k\d+)$/, viewLesson],
   [/^#\/stats$/, viewStats],
   [/^#\/settings$/, viewSettings],
@@ -254,7 +255,7 @@ function viewCourseForm(id) {
         <label>Przedmiot<input name="subject" required maxlength="40" value="${esc(v.subject)}" placeholder="np. Biologia" list="subjects"></label>
         <datalist id="subjects">${['Biologia', 'Chemia', 'Fizyka', 'Matematyka', 'Historia', 'Geografia', 'Język polski', 'Język angielski', 'Język niemiecki', 'WOS', 'Informatyka'].map((s) => `<option value="${s}">`).join('')}</datalist>
         <label>Temat / zakres<input name="topic" required maxlength="80" value="${esc(v.topic)}" placeholder="np. Układ krwionośny"></label>
-        <label>Data sprawdzianu<input name="testDate" type="date" required min="${addDays(dayKey(), 1)}" value="${esc(v.testDate)}"></label>
+        <label>Data sprawdzianu<input name="testDate" type="date" required ${c ? '' : `min="${addDays(dayKey(), 1)}"`} value="${esc(v.testDate)}"></label>
         <fieldset><legend>Na jaką ocenę celujesz?</legend>
           ${choice('targetGrade', [2, 3, 4, 5, 6].map((g) => [g, g, GRADE_NAMES[g]]), v.targetGrade)}
           <p class="muted small">Wyższy cel to więcej zadań, trudniejsze pytania i częstsze powtórki.</p>
@@ -447,10 +448,10 @@ function viewCourse(id) {
 
       <section class="actions">
         <a class="btn btn-ghost" href="#/c/${c.id}/add">➕ Więcej zadań</a>
-        <a class="btn btn-ghost" href="#/c/${c.id}/tasks">📄 Zadania (${c.items.length})</a>
+        <a class="btn btn-ghost" href="#/c/${c.id}/tasks">📝 Zadania (${c.items.length})</a>
         ${state.classroom ? `<button class="btn btn-ghost" data-act="toClass">🏆 Wyślij do klasy</button>` : ''}
         <button class="btn btn-ghost" data-act="share">🔗 Link do zestawu</button>
-        <a class="btn btn-ghost" href="#/c/${c.id}/edit">✏️ Edytuj</a>
+        <a class="btn btn-ghost" href="#/c/${c.id}/edit">✏️ Edytuj sprawdzian</a>
       </section>
       <div class="share-box"></div>
     </main>`, {
@@ -482,40 +483,6 @@ function viewCourse(id) {
 
 // ---------------------------------------------------------------------------
 // Task list
-
-function viewTaskList(id) {
-  const c = getCourse(id);
-  if (!c) return go('#/');
-  const summary = (it) => ({
-    flashcard: () => it.answer,
-    choice: () => it.options[it.answer],
-    truefalse: () => (it.answer ? 'Prawda' : 'Fałsz'),
-    cloze: () => it.accept.join(' / '),
-    match: () => it.pairs.map((p) => p.join(' → ')).join('; '),
-    order: () => it.sequence.join(' → '),
-  }[it.type]?.() ?? '');
-  render(`
-    ${topbar(`${esc(c.subject)}: zadania`, `#/c/${c.id}`)}
-    <main class="page">
-      <p class="muted small">Jeśli czat AI napisał coś błędnego, usuń takie zadanie.</p>
-      <ul class="task-list">
-        ${c.items.map((it) => `
-          <li>
-            <div class="task-meta"><span class="chip chip-soft">${TYPE_NAMES[it.type]}</span><span class="diff" title="Trudność">${'●'.repeat(it.difficulty)}${'○'.repeat(3 - it.difficulty)}</span>${it.concept ? `<span class="muted small">${esc(it.concept)}</span>` : ''}</div>
-            <div class="task-q">${esc(it.q)}</div>
-            <div class="task-a muted">${esc(summary(it))}</div>
-            <button class="icon-btn task-del" data-act="del:${it.id}" aria-label="Usuń zadanie">🗑</button>
-          </li>`).join('')}
-      </ul>
-    </main>`, {
-    del: (itemId) => {
-      if (!confirm('Usunąć to zadanie?')) return;
-      c.items = c.items.filter((it) => it.id !== itemId);
-      save();
-      route();
-    },
-  });
-}
 
 // ---------------------------------------------------------------------------
 // Import from a shared link or a set sent to the class

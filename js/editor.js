@@ -1,0 +1,277 @@
+// Editing a test's tasks: the list grouped by concept, renaming (and merging) concepts,
+// and a form to fix or write a single task by hand.
+
+import { save, getCourse } from './store.js';
+import { TYPE_NAMES, validateTask } from './tasks.js';
+import { render, go, route, topbar, toast } from './ui.js';
+import { esc, $, $$, uid, plural } from './util.js';
+
+export const editorRoutes = [
+  [/^#\/c\/([\w-]+)\/tasks$/, viewTaskList],
+  [/^#\/c\/([\w-]+)\/t\/([\w-]+)$/, viewTaskForm],
+];
+
+const GENERAL = 'Ogólne';
+const conceptOf = (it) => it.concept || GENERAL;
+
+/** The part of a task that decides what counts as right; changing it makes the task new again. */
+const KEY_FIELDS = { flashcard: ['answer'], choice: ['options', 'answer'], truefalse: ['answer'], cloze: ['q', 'accept'], match: ['pairs'], order: ['sequence'] };
+const answerKey = (it) => JSON.stringify([it.type, ...KEY_FIELDS[it.type].map((f) => it[f])]);
+
+function summary(it) {
+  return {
+    flashcard: () => it.answer,
+    choice: () => it.options[it.answer],
+    truefalse: () => (it.answer ? 'Prawda' : 'Fałsz'),
+    cloze: () => it.accept.join(' / '),
+    match: () => it.pairs.map((p) => p.join(' → ')).join('; '),
+    order: () => it.sequence.join(' → '),
+  }[it.type]?.() ?? '';
+}
+
+// ---------------------------------------------------------------------------
+// Task list
+
+function viewTaskList(id) {
+  const c = getCourse(id);
+  if (!c) return go('#/');
+  const groups = new Map();
+  for (const it of c.items) {
+    const k = conceptOf(it);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(it);
+  }
+  const small = [...groups.values()].filter((g) => g.length < 3).length;
+
+  render(`
+    ${topbar(`${esc(c.subject)}: zadania`, `#/c/${c.id}`)}
+    <main class="page">
+      <section class="card-box">
+        <p class="small">Stuknij zadanie, żeby je poprawić. ✏️ przy zagadnieniu zmienia jego nazwę. Wpisz nazwę innego zagadnienia, a oba się połączą.</p>
+        ${small > 3 ? `<p class="warn small">${small} ${plural(small, 'zagadnienie ma', 'zagadnienia mają', 'zagadnień ma')} mniej niż 3 zadania. Połącz podobne, a ścieżka nauki będzie krótsza i czytelniejsza.</p>` : ''}
+        <a class="btn btn-primary btn-wide" href="#/c/${c.id}/t/new">➕ Napisz własne zadanie</a>
+      </section>
+      ${[...groups].map(([name, items]) => `
+        <section class="concept-group">
+          <div class="concept-head">
+            <h2 class="section">${esc(name)} <span class="muted small">${items.length}</span></h2>
+            <button class="icon-btn" data-act="rename:${esc(name)}" aria-label="Zmień nazwę zagadnienia ${esc(name)}" title="Zmień nazwę lub połącz">✏️</button>
+          </div>
+          <ul class="task-list">
+            ${items.map((it) => `
+              <li>
+                <a class="task-open" href="#/c/${c.id}/t/${it.id}">
+                  <div class="task-meta"><span class="chip chip-soft">${TYPE_NAMES[it.type]}</span><span class="diff" title="Trudność">${'●'.repeat(it.difficulty)}${'○'.repeat(3 - it.difficulty)}</span>${it.srs ? '<span class="muted small">✓ ćwiczone</span>' : ''}</div>
+                  <div class="task-q">${esc(it.q)}</div>
+                  <div class="task-a muted">${esc(summary(it))}</div>
+                </a>
+                <button class="icon-btn task-del" data-act="del:${it.id}" aria-label="Usuń zadanie">🗑</button>
+              </li>`).join('')}
+          </ul>
+        </section>`).join('')}
+      <datalist id="concepts">${[...groups.keys()].map((k) => `<option value="${esc(k)}">`).join('')}</datalist>
+    </main>`, {
+    del: (itemId) => {
+      if (!confirm('Usunąć to zadanie razem z jego postępem?')) return;
+      c.items = c.items.filter((it) => it.id !== itemId);
+      save();
+      route();
+    },
+    rename: (name) => {
+      const next = prompt(`Nowa nazwa zagadnienia „${name}”.\nWpisz nazwę innego zagadnienia, żeby je połączyć:`, name);
+      const clean = next?.trim().slice(0, 60);
+      if (!clean || clean === name) return;
+      const merging = groups.has(clean);
+      for (const it of c.items) if (conceptOf(it) === name) it.concept = clean;
+      save();
+      toast(merging ? `Połączono z „${clean}”.` : 'Zmieniono nazwę.');
+      route();
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Single task form
+
+const BLANK = {
+  flashcard: { answer: '' },
+  choice: { options: ['', '', '', ''], answer: 0 },
+  truefalse: { answer: true },
+  cloze: { accept: [] },
+  match: { pairs: [['', ''], ['', ''], ['', '']] },
+  order: { sequence: [] },
+};
+
+const Q_LABEL = {
+  flashcard: 'Pytanie (przód fiszki)',
+  choice: 'Pytanie',
+  truefalse: 'Zdanie do oceny',
+  cloze: 'Zdanie z luką: w miejscu luki wpisz ___ (trzy podkreślniki)',
+  match: 'Polecenie',
+  order: 'Polecenie',
+};
+
+function answerFields(it) {
+  switch (it.type) {
+    case 'flashcard':
+      return `<label>Odpowiedź (tył fiszki)<textarea name="answer" rows="3" required maxlength="1000">${esc(it.answer)}</textarea></label>`;
+    case 'choice':
+      return `
+        <fieldset><legend>Odpowiedzi: zaznacz poprawną</legend>
+          <div class="rows" data-rows="options">${it.options.map((o, i) => optionRow(o, i === it.answer)).join('')}</div>
+          <button type="button" class="btn btn-ghost btn-sm" data-act="addRow:options">＋ Odpowiedź</button>
+        </fieldset>`;
+    case 'truefalse':
+      return `
+        <fieldset><legend>To zdanie jest</legend>
+          <div class="seg-control">
+            <label><input type="radio" name="answer" value="true" ${it.answer ? 'checked' : ''}><span>Prawdziwe</span></label>
+            <label><input type="radio" name="answer" value="false" ${it.answer ? '' : 'checked'}><span>Fałszywe</span></label>
+          </div>
+        </fieldset>`;
+    case 'cloze':
+      return `<label>Poprawne odpowiedzi, każda w osobnej linii<textarea name="accept" rows="3" required>${esc(it.accept.join('\n'))}</textarea>
+        <span class="muted small">Wielkość liter, polskie znaki i drobne literówki są wybaczane. Dopisz inne poprawne formy, np. „kationem” i „kation”.</span></label>`;
+    case 'match':
+      return `
+        <fieldset><legend>Pary (lewa → prawa)</legend>
+          <div class="rows" data-rows="pairs">${it.pairs.map(([l, r]) => pairRow(l, r)).join('')}</div>
+          <button type="button" class="btn btn-ghost btn-sm" data-act="addRow:pairs">＋ Para</button>
+        </fieldset>`;
+    case 'order':
+      return `<label>Elementy w POPRAWNEJ kolejności, każdy w osobnej linii<textarea name="sequence" rows="6" required>${esc(it.sequence.join('\n'))}</textarea>
+        <span class="muted small">W lekcji zostaną wymieszane.</span></label>`;
+  }
+  return '';
+}
+
+const optionRow = (text, correct) => `
+  <div class="row">
+    <input type="radio" name="correct" aria-label="Poprawna" ${correct ? 'checked' : ''}>
+    <input name="opt" maxlength="300" value="${esc(text)}" placeholder="Odpowiedź">
+    <button type="button" class="icon-btn" data-act="delRow" aria-label="Usuń">✕</button>
+  </div>`;
+
+const pairRow = (l, r) => `
+  <div class="row">
+    <input name="left" maxlength="200" value="${esc(l)}" placeholder="Lewa">
+    <span aria-hidden="true">→</span>
+    <input name="right" maxlength="200" value="${esc(r)}" placeholder="Prawa">
+    <button type="button" class="icon-btn" data-act="delRow" aria-label="Usuń">✕</button>
+  </div>`;
+
+const lines = (v) => String(v || '').split('\n').map((s) => s.trim()).filter(Boolean);
+
+/** Reads the form into the raw task shape that validateTask() understands. */
+function readForm(form, type) {
+  const fd = new FormData(form);
+  const raw = {
+    type,
+    q: fd.get('q'),
+    concept: fd.get('concept'),
+    difficulty: Number(fd.get('difficulty')),
+    explain: fd.get('explain'),
+  };
+  if (type === 'flashcard') raw.answer = fd.get('answer');
+  if (type === 'truefalse') raw.answer = fd.get('answer') === 'true';
+  if (type === 'cloze') raw.accept = lines(fd.get('accept'));
+  if (type === 'order') raw.sequence = lines(fd.get('sequence'));
+  if (type === 'choice') {
+    const rows = $$('[data-rows="options"] .row', form).filter((r) => r.querySelector('[name=opt]').value.trim());
+    raw.options = rows.map((r) => r.querySelector('[name=opt]').value);
+    raw.answer = rows.findIndex((r) => r.querySelector('[name=correct]').checked);
+  }
+  if (type === 'match') {
+    raw.pairs = $$('[data-rows="pairs"] .row', form)
+      .map((r) => [r.querySelector('[name=left]').value, r.querySelector('[name=right]').value])
+      .filter(([l, r]) => l.trim() || r.trim());
+  }
+  return raw;
+}
+
+const FRIENDLY = {
+  'zły numer poprawnej odpowiedzi': 'Zaznacz, która odpowiedź jest poprawna.',
+  'luka bez „___” lub bez odpowiedzi': 'Wpisz ___ w miejscu luki i podaj co najmniej jedną odpowiedź.',
+};
+
+function viewTaskForm(courseId, itemId) {
+  const c = getCourse(courseId);
+  if (!c) return go('#/');
+  const isNew = itemId === 'new';
+  const original = isNew ? null : c.items.find((it) => it.id === itemId);
+  if (!isNew && !original) return go(`#/c/${c.id}/tasks`);
+  const concepts = [...new Set(c.items.map(conceptOf))];
+  let type = original?.type ?? 'flashcard';
+  const draft = original ?? { type, q: '', concept: concepts[0] ?? '', difficulty: 1, explain: '', ...BLANK[type] };
+
+  render(`
+    ${topbar(isNew ? 'Nowe zadanie' : 'Edytuj zadanie', `#/c/${c.id}/tasks`)}
+    <main class="page">
+      <form class="form card-box task-form" data-form="task">
+        ${isNew ? `
+          <label>Rodzaj zadania
+            <select name="type" data-change="type">${Object.entries(TYPE_NAMES).map(([k, v]) => `<option value="${k}" ${k === type ? 'selected' : ''}>${v}</option>`).join('')}</select>
+          </label>` : `<p class="muted small">Rodzaj: <b>${TYPE_NAMES[type]}</b></p>`}
+        <label><span class="q-label">${Q_LABEL[type]}</span><textarea name="q" rows="3" maxlength="1000" ${type === 'match' || type === 'order' ? '' : 'required'}>${esc(draft.q)}</textarea></label>
+        <div class="answer-fields">${answerFields(draft)}</div>
+        <label>Wyjaśnienie (pokazuje się po odpowiedzi)<textarea name="explain" rows="2" maxlength="1000">${esc(draft.explain)}</textarea></label>
+        <label>Zagadnienie<input name="concept" maxlength="60" list="concepts" value="${esc(draft.concept)}" placeholder="np. Izotopy"></label>
+        <datalist id="concepts">${concepts.map((k) => `<option value="${esc(k)}">`).join('')}</datalist>
+        <fieldset><legend>Trudność</legend>
+          <div class="seg-control">${[[1, 'Łatwe'], [2, 'Średnie'], [3, 'Trudne']].map(([v, l]) => `<label><input type="radio" name="difficulty" value="${v}" ${draft.difficulty === v ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+        </fieldset>
+        <div class="form-result" aria-live="polite"></div>
+        <button class="btn btn-primary btn-wide">Zapisz</button>
+      </form>
+      ${isNew ? '' : '<button class="btn btn-danger btn-wide" data-act="delete">Usuń zadanie</button>'}
+    </main>`, {
+    type: (value) => {
+      // Switching type on a new task keeps the common fields and resets the answer part.
+      const form = $('.task-form');
+      type = value;
+      Object.assign(draft, { type, ...BLANK[type] });
+      $('.answer-fields', form).innerHTML = answerFields(draft);
+      $('.q-label', form).textContent = Q_LABEL[type];
+      form.q.required = type !== 'match' && type !== 'order';
+    },
+    addRow: (kind) => {
+      const box = $(`[data-rows="${kind}"]`);
+      if (box.children.length >= 6) return toast('Najwyżej 6.');
+      box.insertAdjacentHTML('beforeend', kind === 'options' ? optionRow('', false) : pairRow('', ''));
+      box.lastElementChild.querySelector('input:not([type=radio])').focus();
+    },
+    delRow: (_, btn) => {
+      const box = btn.closest('.rows');
+      if (box.children.length <= 2) return toast('Muszą zostać co najmniej 2.');
+      btn.closest('.row').remove();
+    },
+    delete: () => {
+      if (!confirm('Usunąć to zadanie razem z jego postępem?')) return;
+      c.items = c.items.filter((it) => it.id !== itemId);
+      save();
+      go(`#/c/${c.id}/tasks`);
+    },
+    'submit-task': (_, form) => {
+      let task;
+      try {
+        task = validateTask(readForm(form, type));
+      } catch (err) {
+        $('.form-result').innerHTML = `<p class="error">${esc(FRIENDLY[err.message] ?? `Popraw zadanie: ${err.message}.`)}</p>`;
+        return;
+      }
+      if (isNew) {
+        c.items.push({ ...task, id: uid(), srs: null });
+        toast('Dodano zadanie.');
+      } else {
+        // A fixed answer means the old practice was on the wrong thing: learn it afresh.
+        const reset = original.srs && answerKey(original) !== answerKey(task);
+        const { id, srs } = original;
+        for (const k of Object.keys(original)) delete original[k];
+        Object.assign(original, task, { id, srs: reset ? null : srs });
+        toast(reset ? 'Zapisano. Odpowiedź się zmieniła, więc zadanie wróci jak nowe.' : 'Zapisano.');
+      }
+      save();
+      go(`#/c/${c.id}/tasks`);
+    },
+  });
+}
