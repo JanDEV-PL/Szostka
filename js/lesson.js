@@ -12,6 +12,9 @@ const RETRY_GAP = 3;
 const MAX_RETRIES = 2;
 const REFRESH_AFTER = 2; // first-try misses in one concept before its lesson comes back
 const PRAISE = ['Świetnie!', 'Dobrze!', 'Brawo!', 'Tak jest!', 'Super!', 'Idealnie!'];
+const pickOf = (xs) => xs[Math.floor(Math.random() * xs.length)];
+// Right, but with a slip (one mistake, or too slow): praise that does not say "perfect".
+const ALMOST = ['Nieźle!', 'Blisko!', 'Całkiem dobrze!'];
 
 /**
  * Puts the short theory lessons in front of the tasks: before the first new task of a
@@ -286,7 +289,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
       doneCount++;
     }
     updateProgress();
-    feedback(correct, verdict, item);
+    feedback(correct, verdict, item, r);
     sound(correct);
   }
 
@@ -353,14 +356,14 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     foot.querySelector('[data-l="next"]').focus({ preventScroll: true });
   }
 
-  function feedback(correct, verdict, item) {
+  function feedback(correct, verdict, item, rating = correct ? 2 : 0) {
     if (verdict.selfGraded) return next();
     const explain = item.explain ? `<p class="fb-explain">${esc(item.explain)}</p>` : '';
     const note = verdict.note ? `<p class="fb-note">${esc(verdict.note)}</p>` : '';
     foot.className = `lesson-foot fb ${correct ? 'fb-ok' : 'fb-bad'}`;
     foot.innerHTML = `
       <div class="fb-text" role="status">
-        <strong>${correct ? PRAISE[Math.floor(Math.random() * PRAISE.length)] : 'Nie tym razem'}</strong>
+        <strong>${!correct ? 'Nie tym razem' : rating < 2 ? (verdict.note ? pickOf(ALMOST) : 'Dobrze, ale powoli 🐢') : verdict.note ? 'Dobrze!' : pickOf(PRAISE)}</strong>
         ${!correct && verdict.solution ? `<p>Poprawnie: <b>${verdict.solution}</b></p>` : ''}
         ${note}${explain}
       </div>
