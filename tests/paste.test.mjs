@@ -53,7 +53,8 @@ await welcome(page, 'Ola', 5);
 // The prompt asks for parts.
 await newCourse(page, 'Atom');
 const prompt = await page.textContent('.prompt-preview pre');
-check(/PODZIEL odpowiedź na kilka bloków/.test(prompt) && /najwyżej 12 zadań/.test(prompt), 'prompt asks for short parts');
+check(/podziel ją na bloki/.test(prompt) && /najwyżej 12 zadań/.test(prompt), 'prompt asks for short parts');
+check(/utwórz plik "szostka.json"/.test(prompt) && /NIE skracaj/.test(prompt) && /Napisz DALEJ/.test(prompt) && !/napisz mniej zadań/.test(prompt), 'prompt asks for a file, never a cut set, and to go on after "dalej"');
 
 // Parts pasted one by one load at once.
 for (const [i, part] of parts.entries()) {

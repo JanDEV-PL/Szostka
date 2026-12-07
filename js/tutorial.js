@@ -248,6 +248,7 @@ const VIEWS = {
     <div class="tut-end">
       <button class="btn btn-primary btn-wide btn-big" data-act="demo">▶ Wypróbuj na przykładzie</button>
       <button class="btn btn-ghost btn-wide" data-act="own">➕ Dodaj swój sprawdzian</button>
+      <a class="btn btn-ghost btn-wide" href="#/help/course">📘 Jak zrobić własny kurs (instrukcja)</a>
       <button class="btn btn-ghost btn-wide" data-act="home">Do ekranu głównego</button>
     </div>`,
 };

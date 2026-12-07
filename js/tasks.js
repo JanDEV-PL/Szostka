@@ -41,6 +41,13 @@ const EXAMPLE = `{
 /** What a lesson must hold, the same for the first request and for lessons alone. */
 const LESSON_RULES = '"concept" identyczny jak w zadaniach, "title" (krótki, chwytliwy tytuł), "text" (wyjaśnienie CAŁEGO zagadnienia prostymi zdaniami po polsku, zwykle 6–10 zdań w 2–3 akapitach oddzielonych \\n: co to jest, jak to działa i dlaczego, z nazwami, podziałami i liczbami; najważniejsze słowa w **gwiazdkach**), "points" (3–6 krótkich haseł do zapamiętania, w skrócie, a nie te same zdania co w "text"), "example" (konkretny przykład z życia, wzór albo skojarzenie, którego nie ma w "text"). Lekcja ma zawierać wszystko, o co pytają zadania z tego zagadnienia, a zadania mają sprawdzić całą lekcję.';
 
+const FILE_NAME = 'szostka.json';
+/** What the chat sends back: a file if it can make one, else whole blocks; never a cut set. */
+const OUTPUT_RULES = (n) => `- Napisz WSZYSTKIE zadania (około ${n}) i wszystkie lekcje. NIE skracaj, nie pomijaj, nie pisz „…”, „itd.”, „i tak dalej” ani „pozostałe analogicznie”, nie pytaj, czy kontynuować.
+- NAJLEPIEJ: jeśli umiesz tworzyć pliki (np. narzędziem do uruchamiania kodu albo jako plik do pobrania), od razu utwórz plik "${FILE_NAME}" z CAŁYM zestawem jako jeden JSON { "lessons": [...], "tasks": [...] } i w odpowiedzi podaj tylko link do pobrania. Nie wypisuj wtedy JSON-a w wiadomości. Sprawdź, że plik jest poprawnym JSON-em.
+- Jeśli NIE umiesz tworzyć plików: uczeń kopiuje odpowiedź na telefonie, więc podziel ją na bloki \`\`\`json: najpierw { "lessons": [...] } (najwyżej ${PART_LESSONS} lekcje w bloku), potem { "tasks": [...] } po najwyżej ${PART_TASKS} zadań. Każdy blok to osobny, kompletny i poprawny JSON. Poza blokami nie pisz żadnego tekstu.
+- Jeśli w jednej wiadomości zabraknie ci miejsca, NIE zmniejszaj liczby zadań: przerwij po ostatnim pełnym zadaniu (blok albo plik ma być zamknięty i poprawny) i napisz tylko „Napisz DALEJ”. Gdy uczeń napisze „dalej”, kontynuuj od następnego zadania tak samo (kolejny plik "szostka-2.json" albo kolejne bloki), bez powtarzania tego, co już było.`;
+
 /** Size of one copyable part of a chatbot answer: short enough for a phone's clipboard. */
 const PART_TASKS = 12;
 const PART_LESSONS = 4;
@@ -93,9 +100,7 @@ ${existingList(course)}
 - "explain": 1–2 zdania wyjaśnienia albo skojarzenie/mnemotechnika ułatwiająca zapamiętanie.
 - Wzory pisz zwykłym tekstem (np. a² + b² = c², √2, H₂O), bez LaTeX-a.
 - Trzymaj się materiału i nie wymyślaj faktów. Jeśli materiał jest skąpy, uzupełnij go standardową wiedzą szkolną.
-- Uczeń kopiuje odpowiedź na telefonie, a długiego tekstu nie da się tam skopiować naraz. Dlatego PODZIEL odpowiedź na kilka bloków \`\`\`json: pierwszy blok to { "lessons": [...] } (najwyżej ${PART_LESSONS} lekcje w bloku, więcej lekcji = kolejny taki blok), potem bloki { "tasks": [...] } po najwyżej ${PART_TASKS} zadań. Każdy blok to osobny, kompletny i poprawny JSON.
-- Odpowiedz WYŁĄCZNIE tymi blokami \`\`\`json, bez żadnego tekstu przed, pomiędzy ani po.
-- Jeśli odpowiedź byłaby za długa, napisz mniej zadań, ale zawsze dokończ każdy blok.
+${OUTPUT_RULES(n)}
 
 Dokładny format (przykład):
 ${EXAMPLE}`;
@@ -118,8 +123,9 @@ Napisz do każdego z tych zagadnień jedną lekcję, którą uczeń przeczyta pr
 - ${LESSON_RULES}
 - Lekcja z jednego zagadnienia nie powtarza tego, co jest w lekcji innego.
 - Wzory zwykłym tekstem (np. H₂O, a² + b²), bez LaTeX-a. Nie wymyślaj faktów.
-- Uczeń kopiuje odpowiedź na telefonie, więc przy więcej niż ${PART_LESSONS} lekcjach podziel je na kilka bloków \`\`\`json po najwyżej ${PART_LESSONS} lekcje, każdy jako osobny, kompletny JSON w tym samym formacie.
-- Odpowiedz WYŁĄCZNIE blokami \`\`\`json, bez tekstu przed ani po.
+- Napisz lekcje do WSZYSTKICH ${concepts.length} zagadnień: nie skracaj i nie pomijaj żadnego.
+- NAJLEPIEJ: jeśli umiesz tworzyć pliki (np. narzędziem do kodu albo jako plik do pobrania), od razu utwórz plik "${FILE_NAME}" z całością jako jeden JSON i podaj tylko link do pobrania.
+- Jeśli nie umiesz tworzyć plików: podziel lekcje na bloki \`\`\`json po najwyżej ${PART_LESSONS}, każdy jako osobny, kompletny JSON w tym samym formacie. Gdy skończy ci się miejsce, przerwij po pełnej lekcji, napisz „Napisz DALEJ” i po słowie „dalej” pisz następne. Poza plikiem albo blokami nie pisz nic.
 
 Format:
 { "lessons": [ { "concept": "...", "title": "...", "text": "...", "points": ["...", "..."], "example": "..." } ] }`;

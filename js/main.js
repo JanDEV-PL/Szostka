@@ -16,6 +16,7 @@ import { ring, planChart, curveChart, bucketsBar, heatmap, courseColor } from '.
 import { runLesson, theoryHtml } from './lesson.js';
 import { DEMO } from './demo.js';
 import { viewTutorial, tutorialSeen } from './tutorial.js';
+import { helpRoutes } from './help.js';
 import {
   setRoutes, route, go, render, addActions, nav, topbar, gradeChip, subjectIcon, toast,
   getPendingImport, setPendingImport, pickFile, filePickLost,
@@ -43,6 +44,7 @@ setRoutes([
   ...petRoutes,
   ...gameRoutes,
   [/^#\/tutorial$/, () => viewTutorial(startDemo)],
+  ...helpRoutes,
   [/^#?\/?$/, viewHome],
   [/^#\/welcome$/, viewWelcome],
   [/^#\/new$/, () => viewCourseForm(null)],
@@ -157,6 +159,7 @@ function viewHome() {
         ${state.history.length ? '' : `<a class="btn btn-gold btn-wide btn-big" href="#/tutorial">🎓 ${tutorialSeen() ? 'Samouczek jeszcze raz' : 'Jak to działa? Samouczek (2 min)'}</a>`}
         <a class="btn btn-light btn-wide btn-big" href="#/new">Dodaj sprawdzian</a>
         <button class="btn btn-outline-light btn-wide" data-act="demo">Wypróbuj na przykładzie</button>
+        <a class="hero-help" href="#/help/course">📘 Jak zrobić własny kurs? Instrukcja krok po kroku</a>
       </section>`;
   } else if (!active.length && !testToday.length) {
     hero = `
@@ -439,6 +442,9 @@ async function showReadySets() {
 // ---------------------------------------------------------------------------
 // Adding tasks: prompt -> chatbot -> paste back
 
+/** What to tell a chat that stopped half way. */
+const CONTINUE_PROMPT = 'Dalej. Kontynuuj dokładnie od następnego zadania, w tym samym formacie (kolejny plik albo kolejne bloki ```json), bez powtarzania tego, co już było i bez skracania. Gdy skończysz wszystko, napisz KONIEC.';
+
 function viewAddTasks(id, kind) {
   const c = getCourse(id);
   if (!c) return go('#/');
@@ -467,16 +473,24 @@ function viewAddTasks(id, kind) {
         </div>
       </section>
       <section class="card-box step-card">
-        <h2><span class="step">3</span> Wklej odpowiedź czatu</h2>
-        <p class="muted small">Czat odpowie kilkoma blokami. Pod każdym jest przycisk <b>Kopiuj</b>: kopiuj i wklejaj je tu po kolei, każdy wczyta się od razu.</p>
+        <h2><span class="step">3</span> Wczytaj odpowiedź czatu</h2>
+        <p class="muted small">📄 Czat dał plik <b>szostka.json</b>? Pobierz go i stuknij <b>Wczytaj z pliku</b> niżej.<br>
+        📋 Dał bloki kodu? Pod każdym jest przycisk <b>Kopiuj</b>: kopiuj i wklejaj je tu po kolei, każdy wczyta się od razu.</p>
         <textarea class="paste" rows="7" placeholder='Wklej tutaj blok z odpowiedzi czatu (zaczyna się od { "lessons": … albo { "tasks": …)' aria-label="Odpowiedź czatu"></textarea>
         <div class="parse-result" aria-live="polite"></div>
         <button class="btn btn-primary btn-wide" data-act="parse">${lessonsOnly ? 'Wczytaj lekcje' : 'Wczytaj zadania'}</button>
         <button class="btn btn-ghost btn-wide file-btn" data-act="file">📄 Wczytaj z pliku</button>
         <p class="muted small">Na Androidzie pewniej: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij <b>Udostępnij → Szóstka</b>.</p>
+        <details class="chat-stuck"><summary>Czat przerwał albo napisał „Napisz DALEJ”?</summary>
+          <p class="muted small">Wczytaj to, co już jest, a potem skopiuj prośbę o ciąg dalszy, wklej ją w tej samej rozmowie i wczytaj kolejną część.</p>
+          <button class="btn btn-ghost btn-wide" data-act="more">📋 Kopiuj „dalej”</button>
+          <a class="btn btn-ghost btn-wide" href="#/help/stuck">❓ Co jeszcze może pójść nie tak</a>
+        </details>
+        <a class="muted small help-link" href="#/help/course">📘 Instrukcja krok po kroku</a>
       </section>
     </main>`, {
     copy: async () => toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.'),
+    more: async () => toast((await copyText(CONTINUE_PROMPT)) ? 'Skopiowano! Wklej w tej samej rozmowie z czatem.' : 'Nie udało się skopiować. Napisz czatowi: dalej'),
     parse: () => load($('.paste').value),
     file: async () => {
       const file = await pickFile();
@@ -523,6 +537,7 @@ function viewAddTasks(id, kind) {
         <div class="parse-ok">
           <p><b>✅ Dodano ${got.join(' i ') || 'nic nowego (to już było)'}</b>${errors.length ? `, pominięto ${errors.length} ${plural(errors.length, 'błędne', 'błędne', 'błędnych')}` : ''}.</p>
           <p class="muted small">Razem w sprawdzianie: ${total}.${truncated ? ' Ta część była ucięta: poproś czat, żeby ją dokończył.' : ''}</p>
+          ${truncated ? '<button class="btn btn-ghost btn-wide" data-act="more">📋 Kopiuj prośbę o dokończenie</button>' : ''}
           <p class="muted small">Jest kolejny blok? Skopiuj go i wklej wyżej.</p>
         </div>
         ${doneButton()}`;
@@ -1177,6 +1192,11 @@ function viewSettings() {
         <span aria-hidden="true">›</span>
       </a>
 
+      <h2 class="section">Pomoc</h2>
+      <section class="card-box row-links">
+        <a class="btn btn-ghost" href="#/help">❓ Poradnik</a>
+        <a class="btn btn-ghost" href="#/tutorial">🎓 Samouczek</a>
+      </section>
       <h2 class="section">Twoje dane</h2>
       <section class="card-box">
         <a class="memo-card sync-row" href="#/sync">

@@ -1,0 +1,127 @@
+// #/help: step-by-step guides for the harder things (making your own test with a chat,
+// when the chat stops half way, fixing tasks, sharing, two devices, class and friends).
+
+import { render, topbar } from './ui.js';
+
+const TOPICS = {
+  course: {
+    icon: '📘',
+    title: 'Jak zrobić własny kurs',
+    lead: 'Twój sprawdzian, twoje notatki, zadania pisze czat AI. Zajmuje to ok. 5 minut.',
+    steps: [
+      ['Dodaj sprawdzian', 'Na ekranie głównym stuknij <b>Dodaj sprawdzian</b>. Wpisz <b>Przedmiot</b>, <b>Temat / zakres</b> (dokładnie, np. „Dział 2: cząsteczkowa budowa materii”), <b>datę</b> i ocenę, na którą celujesz. Stuknij <b>Dalej</b>.', 'form'],
+      ['Skopiuj polecenie', 'Stuknij <b>📋 Kopiuj polecenie</b>. Jest już dopasowane do tematu i oceny: czat wie, ile zadań napisać i jakich.', 'copy'],
+      ['Wyślij je do czatu z notatkami', 'Stuknij <b>ChatGPT</b>, <b>Claude</b> albo <b>Gemini</b>. Wklej polecenie, a w miejscu <b>[WKLEJ TUTAJ…]</b> wpisz notatki albo dołącz zdjęcia zeszytu lub podręcznika (spinacz 📎). Wyślij.', 'chat'],
+      ['Pobierz plik szostka.json', 'Czat zrobi plik <b>szostka.json</b>: stuknij go i pobierz. Niektóre czaty (np. Gemini) zamiast pliku piszą bloki kodu. To też jest dobre, patrz krok 5.', 'file'],
+      ['Wczytaj w Szóstce', 'Wróć do Szóstki i stuknij <b>📄 Wczytaj z pliku</b>. Na Androidzie pewniej: <b>Pliki → Pobrane → szostka.json → Udostępnij → Szóstka</b>. Bloki kodu: stuknij <b>Kopiuj</b> pod blokiem i wklej w pole, po kolei, każdy wczyta się sam.', 'load'],
+      ['Ucz się!', 'Zobaczysz <b>✅ Dodano … zadań</b>. Stuknij <b>Gotowe, przejdź do sprawdzianu</b>, a potem <b>▶ Ucz się</b>. Plan na każdy dzień ułoży się sam.', 'go'],
+    ],
+    tips: [
+      'Zdjęcia: wyraźne, całe strony, bez cienia. Im lepszy materiał, tym lepsze zadania.',
+      'Później możesz dołożyć zadania: na stronie sprawdzianu <b>➕ Więcej zadań</b>. Czat dostanie listę tych, które już masz, i napisze inne.',
+      'Na komputerze jest wygodniej: zrób kurs na PC, a z synchronizacją będzie też na telefonie.',
+    ],
+  },
+  stuck: {
+    icon: '🛟',
+    title: 'Czat przerwał albo coś nie działa',
+    lead: 'Najczęstsze kłopoty i co zrobić.',
+    faq: [
+      ['Czat napisał „Napisz DALEJ” albo urwał w połowie', 'Wczytaj to, co już jest (Szóstka weźmie wszystkie pełne zadania). Potem na stronie wklejania otwórz <b>Czat przerwał…?</b> → <b>📋 Kopiuj „dalej”</b>, wklej w tej samej rozmowie i wczytaj kolejną część.'],
+      ['Zadań jest mniej, niż chciałem', 'Na stronie sprawdzianu stuknij <b>➕ Więcej zadań</b>. Nowe polecenie zawiera listę tego, co już masz, więc nie będzie powtórek.'],
+      ['„Nic tu nie jest poprawne”', 'Skopiowany był zwykły tekst zamiast bloku kodu. Użyj przycisku <b>Kopiuj</b> pod blokiem albo poproś czat: „zrób plik szostka.json”.'],
+      ['Plik się nie wczytuje na Androidzie', 'Android potrafi zamknąć aplikację przy wyborze pliku. Otwórz plik w <b>Pliki</b> (albo Pobrane) → <b>Udostępnij</b> → <b>Szóstka</b>.'],
+      ['Czat nie umie zrobić pliku', 'Nic nie szkodzi: bloki <b>```json</b> wczytują się tak samo. Kopiuj i wklejaj je po kolei.'],
+      ['W zadaniu jest błąd', 'Na stronie sprawdzianu stuknij <b>📝 Zadania</b>, znajdź zadanie i popraw je albo usuń.'],
+    ],
+  },
+  edit: {
+    icon: '✏️',
+    title: 'Poprawianie zadań i lekcji',
+    lead: 'Wszystko jest na stronie sprawdzianu (stuknij go na ekranie głównym).',
+    steps: [
+      ['Zadania', '<b>📝 Zadania</b>: lista wszystkich zadań. Stuknij zadanie, żeby je poprawić, usunąć albo dodać własne ręcznie.', 'list'],
+      ['Lekcje', '<b>📖 Lekcje</b>: krótka teoria do każdego zagadnienia. Brakuje jej? Poproś czat o same lekcje, zadania zostaną.', 'book'],
+      ['Data i ocena', '<b>✏️ Edytuj sprawdzian</b>: zmienisz datę, ocenę, na którą celujesz, i priorytet. Plan przeliczy się sam.', 'form'],
+    ],
+  },
+  share: {
+    icon: '🔗',
+    title: 'Udostępnianie zestawu',
+    lead: 'Zrobiłeś dobry zestaw? Podziel się nim.',
+    steps: [
+      ['Link do zestawu', 'Na stronie sprawdzianu stuknij <b>🔗 Link do zestawu</b> i wyślij link. Kto go otworzy, dostanie te same zadania i lekcje, ze swoimi postępami.', 'link'],
+      ['Do klasy', 'Jeśli jesteś w klasie, stuknij <b>🏆 Wyślij do klasy</b>: zestaw zobaczy każdy z klasy.', 'class'],
+    ],
+  },
+  sync: {
+    icon: '🔄',
+    title: 'Komputer i telefon',
+    lead: 'Te same sprawdziany i postępy na dwóch urządzeniach.',
+    steps: [
+      ['Włącz na pierwszym urządzeniu', '<b>Ustawienia → 🔄 Synchronizacja z innym urządzeniem → Włącz synchronizację</b>. Potrzebna jest baza Firebase, ta sama co do klasy. Jeśli jesteś w klasie, użyje jej bazy sama.', 'form'],
+      ['Otwórz link na drugim', 'Wyślij sobie pokazany link (np. mailem) i otwórz go na drugim urządzeniu. Stuknij <b>Połącz</b>.', 'link'],
+      ['Gotowe', 'Synchronizacja dzieje się sama: przy otwarciu aplikacji i po każdej lekcji. Na obu urządzeniach odśwież aplikację po aktualizacji.', 'go'],
+    ],
+  },
+  league: {
+    icon: '🏆',
+    title: 'Klasa i liga znajomych',
+    lead: 'Rywalizacja o XP w tygodniu. Zakładka <b>🏆 Liga</b>.',
+    steps: [
+      ['Masz link?', 'Po prostu go otwórz: Szóstka sama zapyta, czy dołączyć do klasy albo dodać znajomego.', 'link'],
+      ['Zakładasz pierwszy(-a)?', 'Potrzebna jest darmowa baza Firebase od Google. Instrukcja jest w aplikacji: <b>Liga → Klasa → Załóż klasę</b> albo <b>Liga → Znajomi → Połącz z bazą</b>. Pozostali tylko klikają twój link.', 'class'],
+      ['Ligi', 'Co tydzień najlepsza trzecia część awansuje, najsłabsza spada. Pięć lig: od Brązowej do Mistrzowskiej.', 'go'],
+    ],
+  },
+};
+
+// Tiny drawings of what each step looks like.
+const ART = {
+  form: '<div class="ha-form"><i></i><i></i><i class="short"></i><b>Dalej</b></div>',
+  copy: '<div class="ha-btn">📋 Kopiuj polecenie</div>',
+  chat: '<div class="ha-chat"><span class="me">📎 zeszyt.jpg</span><span class="me">Jesteś nauczycielem…</span></div>',
+  file: '<div class="ha-file"><span>{ }</span><b>szostka.json</b><small>⬇ pobierz</small></div>',
+  load: '<div class="ha-btn ghost">📄 Wczytaj z pliku</div>',
+  go: '<div class="ha-btn">▶ Ucz się</div>',
+  list: '<div class="ha-form"><i></i><i></i><i></i></div>',
+  book: '<div class="ha-file"><span>📖</span><b>Lekcja</b></div>',
+  link: '<div class="ha-btn ghost">🔗 Link</div>',
+  class: '<div class="ha-btn ghost">🏆 Klasa</div>',
+};
+
+export const helpRoutes = [
+  [/^#\/help$/, viewHelp],
+  [/^#\/help\/(\w+)$/, (id) => viewTopic(id)],
+];
+
+function viewHelp() {
+  render(`
+    ${topbar('❓ Poradnik', '#/')}
+    <main class="page help">
+      <p class="muted">Instrukcje krok po kroku. Szybki przegląd aplikacji jest w <a href="#/tutorial">samouczku (2 min)</a>.</p>
+      <div class="help-list">${Object.entries(TOPICS).map(([id, t]) => `
+        <a class="help-item" href="#/help/${id}"><span class="help-icon">${t.icon}</span><span><b>${t.title}</b><small class="muted">${t.lead}</small></span><span aria-hidden="true">›</span></a>`).join('')}
+      </div>
+    </main>`);
+}
+
+function viewTopic(id) {
+  const t = TOPICS[id];
+  if (!t) return viewHelp();
+  render(`
+    ${topbar(`${t.icon} ${t.title}`, '#/help')}
+    <main class="page help">
+      <p class="help-lead">${t.lead}</p>
+      ${t.steps ? `<ol class="help-steps">${t.steps.map(([h, text, art], i) => `
+        <li style="--i:${i}">
+          <span class="help-n">${i + 1}</span>
+          <div class="help-body"><b>${h}</b><p>${text}</p></div>
+          ${ART[art] ? `<div class="help-art" aria-hidden="true">${ART[art]}</div>` : ''}
+        </li>`).join('')}</ol>` : ''}
+      ${t.faq ? `<div class="help-faq">${t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>` : ''}
+      ${t.tips ? `<section class="card-box help-tips"><b>💡 Wskazówki</b><ul>${t.tips.map((x) => `<li>${x}</li>`).join('')}</ul></section>` : ''}
+      ${id === 'course' ? '<a class="btn btn-primary btn-wide btn-big" href="#/new">➕ Dodaj sprawdzian</a><a class="btn btn-ghost btn-wide" href="#/help/stuck">🛟 Czat przerwał albo coś nie działa</a>' : ''}
+      <a class="btn btn-ghost btn-wide" href="#/help">← Wszystkie instrukcje</a>
+    </main>`);
+}

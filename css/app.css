@@ -1385,3 +1385,40 @@ a.play-game { text-decoration: none; }
 @keyframes tut-flip { from { rotate: y 90deg; } }
 .tut-end { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
 @media (prefers-reduced-motion: reduce) { .tutorial *, .tutorial { animation: none !important; } }
+
+/* ---- Help ---- */
+.hero-help { color: #fff; font-weight: 700; font-size: 0.88rem; text-align: center; opacity: 0.92; }
+.help-link { display: block; text-align: center; margin-top: 4px; }
+.chat-stuck { margin-top: 6px; }
+.chat-stuck summary { cursor: pointer; font-weight: 700; color: var(--text-2); padding: 6px 0; }
+.chat-stuck[open] { display: flex; flex-direction: column; gap: 8px; }
+.help { display: flex; flex-direction: column; gap: 14px; }
+.help-list { display: flex; flex-direction: column; gap: 10px; }
+.help-item { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); color: var(--text); text-decoration: none; }
+.help-item > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.help-icon { font-size: 1.8rem; }
+.help-lead { margin: 0; font-size: 1.05rem; }
+.help-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.help-steps li { position: relative; display: grid; grid-template-columns: 36px 1fr; gap: 4px 12px; padding: 14px; border-radius: 20px; background: var(--surface); box-shadow: 0 3px 0 var(--border); animation: tut-in 0.4s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--i) * 70ms); }
+.help-steps li:not(:last-child)::after { content: ''; position: absolute; left: 31px; bottom: -14px; width: 4px; height: 16px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 40%, transparent); }
+.help-n { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: #fff; font-weight: 900; background: var(--accent); box-shadow: 0 3px 0 var(--accent-dark); }
+.help-body p { margin: 4px 0 0; color: var(--text-2); font-size: 0.92rem; }
+.help-art { grid-column: 2; margin-top: 6px; }
+.ha-btn { display: inline-block; padding: 8px 14px; border-radius: 12px; font-weight: 800; font-size: 0.85rem; color: #fff; background: var(--accent); box-shadow: 0 3px 0 var(--accent-dark); }
+.ha-btn.ghost { color: var(--text); background: var(--surface); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); }
+.ha-form { display: inline-flex; flex-direction: column; gap: 5px; width: 150px; padding: 10px; border-radius: 12px; border: 2px solid var(--border); }
+.ha-form i { height: 8px; border-radius: 4px; background: var(--border); }
+.ha-form i.short { width: 55%; }
+.ha-form b { align-self: flex-end; padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; color: #fff; background: var(--accent); }
+.ha-chat { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 5px; padding: 10px; border-radius: 14px; background: color-mix(in srgb, var(--text) 5%, var(--surface)); }
+.ha-chat span { padding: 5px 10px; border-radius: 12px 12px 4px 12px; font-size: 0.78rem; color: #fff; background: #3b82f6; }
+.ha-file { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 16px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface); }
+.ha-file span { font-size: 1.4rem; font-weight: 900; color: var(--accent); }
+.ha-file b { font-size: 0.8rem; }
+.ha-file small { font-size: 0.7rem; color: var(--accent-dark); font-weight: 800; }
+.help-faq { display: flex; flex-direction: column; gap: 8px; }
+.help-faq details { padding: 12px 14px; border-radius: 16px; background: var(--surface); border: 2px solid var(--border); }
+.help-faq summary { cursor: pointer; font-weight: 800; }
+.help-faq p { margin: 8px 0 0; color: var(--text-2); }
+.help-tips ul { margin: 6px 0 0; padding-left: 20px; color: var(--text-2); }
+.help-tips li { margin: 4px 0; }
