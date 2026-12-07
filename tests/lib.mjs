@@ -88,3 +88,16 @@ export async function answerGame(page, key, right) {
   await page.click(`.game-option >> nth=${right ? opts.indexOf(answer) : opts.findIndex((o) => o !== answer)}`);
   return { q, answer, options: opts.length };
 }
+
+/** Marks tasks as met in a lesson (games ask only about those): all, or every n-th. */
+export async function learn(page, every = 1) {
+  await page.evaluate((every) => import('./js/store.js').then(({ state, flush }) => {
+    const now = Date.now();
+    for (const c of state.courses) {
+      c.items.forEach((it, i) => {
+        if (i % every === 0) it.srs ??= { S: 1, last: now, lapses: 0, reps: 1, first: new Date(now).toISOString().slice(0, 10), due: now + 864e5 };
+      });
+    }
+    flush();
+  }), every);
+}

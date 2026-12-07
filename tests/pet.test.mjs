@@ -1,7 +1,7 @@
 // "Zwierzaczek": adopt a pet and look after it room by room. Kitchen (tap or drag food to it),
 // bathroom (rub, then rinse), bedroom (lights out), playroom (balloons, catching, a question),
 // wardrobe (colours, hats, wallpapers, kind). Needs drop with real time, a gift comes once a day.
-import { chromium, phone, welcome, gameKey, answerGame, BASE, OUT } from './lib.mjs';
+import { chromium, phone, welcome, gameKey, answerGame, learn, BASE, OUT } from './lib.mjs';
 
 const errors = [];
 const check = (ok, msg) => {
@@ -245,6 +245,10 @@ await page.click('text=Dodaj do moich');
 await page.waitForSelector('.course-hero');
 await page.goto(`${BASE}#/pet`);
 await page.waitForSelector('.pet-room.room-play');
+check(!(await page.$('.g-quiz')), 'no question before the tasks were met in a lesson');
+await learn(page);
+await page.click('[data-act="room:play"]');
+await page.waitForSelector('.g-quiz');
 await page.click('[data-act="game:quiz"]');
 await page.waitForSelector('.pet-quiz .game-q h3');
 const { key } = gameKey('chemia-atom');

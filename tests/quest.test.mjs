@@ -2,7 +2,7 @@
 // A wrong answer costs a heart and hides the answer on a scroll somewhere on the level; the
 // monster waits for that same question until the scroll is read. Beating every monster opens
 // the door to the next level. Monsters stand still here (reduced motion), roam otherwise.
-import { chromium, phone, welcome, gameKey, answerGame, BASE, OUT } from './lib.mjs';
+import { chromium, phone, welcome, gameKey, answerGame, BASE, OUT, learn } from './lib.mjs';
 
 const errors = [];
 const check = (ok, msg) => {
@@ -85,6 +85,7 @@ await welcome(page, 'Ola', 5);
 await page.goto(`${BASE}#z=chemia-atom`);
 await page.click('text=Dodaj do moich');
 await page.waitForSelector('.course-hero');
+await learn(page);
 const srsBefore = JSON.stringify((await saved(page)).courses[0].items.map((it) => it.srs));
 
 await page.goto(`${BASE}?q#/games`);

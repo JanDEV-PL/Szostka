@@ -855,36 +855,61 @@ function viewCourse(id) {
  */
 async function offerSetUpdate(c) {
   const same = (a, b) => normalizeAnswer(a) === normalizeAnswer(b);
+  const sig = (it) => `${it.type}|${it.q}`.toLowerCase();
+  const lessonSig = (l) => `${normalizeAnswer(l.concept)}|${normalizeAnswer(l.title)}`;
+  let entry;
   let set;
+  let raw;
   try {
     const res = await fetch('sets/index.json', { cache: 'no-cache' });
-    const entry = (res.ok ? await res.json() : []).find((s) => same(s.subject, c.subject) && same(s.topic, c.topic));
+    // A set can be renamed: its old topics stay in "aliases", so tests made from it still find it.
+    entry = (res.ok ? await res.json() : []).find((s) => same(s.subject, c.subject)
+      && [s.topic, ...(s.aliases ?? [])].some((t) => same(t, c.topic)));
     if (!entry) return;
-    set = parseTasks(await fetchPublishedSet(entry.name));
+    const text = await fetchPublishedSet(entry.name);
+    set = parseTasks(text);
+    raw = JSON.parse(text);
   } catch {
     return; // offline: nothing to offer
   }
   const box = $('.set-update');
   if (!box || getCourse(c.id) !== c) return;
-  const sig = (it) => `${it.type}|${it.q}`.toLowerCase();
+  // Tasks and lessons taken out of the set, e.g. a task asking what another one asks.
+  const list = (v) => (Array.isArray(v) ? v : []);
+  const retired = new Set(list(raw.retired).filter((t) => t?.type && t?.q).map(sig));
+  const retiredLessons = new Set(list(raw.retiredLessons).filter((l) => l?.concept && l?.title).map(lessonSig));
   const have = new Map(c.items.map((it) => [sig(it), it]));
   const fresh = set.tasks.filter((t) => !have.has(sig(t)));
   const fixes = set.tasks.filter((t) => t.type === 'cloze' && have.get(sig(t))?.type === 'cloze'
     && t.accept.some((a) => !have.get(sig(t)).accept.some((b) => same(a, b))));
-  const lessons = set.lessons.filter((l) => !(c.lessons || []).some((x) => same(x.concept, l.concept) && same(x.title, l.title)));
-  if (!fresh.length && !fixes.length && !lessons.length) return;
+  // Tasks the set now files under another topic.
+  const moved = set.tasks.filter((t) => have.has(sig(t)) && !same(have.get(sig(t)).concept || 'Ogólne', t.concept || 'Ogólne'));
+  const gone = c.items.filter((it) => retired.has(sig(it)));
+  const oldLessons = (c.lessons || []).filter((l) => retiredLessons.has(lessonSig(l)));
+  const mineOf = (l) => (c.lessons || []).find((x) => lessonSig(x) === lessonSig(l));
+  const body = (l) => JSON.stringify([l.text, l.points, l.example]);
+  const lessons = set.lessons.filter((l) => !mineOf(l) || body(mineOf(l)) !== body(l));
+  const rewritten = lessons.filter(mineOf).length;
+  const added = lessons.length - rewritten;
+  const renamed = !same(entry.topic, c.topic);
+  if (!fresh.length && !fixes.length && !lessons.length && !gone.length && !oldLessons.length && !moved.length && !renamed) return;
   const news = [
+    renamed && `nowa nazwa: „${esc(entry.topic)}”`,
     fresh.length && `${fresh.length} ${plural(fresh.length, 'nowe zadanie', 'nowe zadania', 'nowych zadań')}`,
-    lessons.length && `${lessons.length} ${plural(lessons.length, 'nowa lekcja', 'nowe lekcje', 'nowych lekcji')}`,
+    added && `${added} ${plural(added, 'nowa lekcja', 'nowe lekcje', 'nowych lekcji')}`,
+    rewritten && `${rewritten} ${plural(rewritten, 'lekcja napisana', 'lekcje napisane', 'lekcji napisanych')} od nowa`,
     fixes.length && `poprawione odpowiedzi w ${fixes.length} ${plural(fixes.length, 'zadaniu', 'zadaniach', 'zadaniach')}`,
+    moved.length && `${moved.length} ${plural(moved.length, 'zadanie przeniesione', 'zadania przeniesione', 'zadań przeniesionych')} do innego zagadnienia`,
+    gone.length && `bez ${gone.length} ${plural(gone.length, 'zadania', 'zadań', 'zadań')}, których nie ma już w zestawie`,
+    oldLessons.length && `bez ${oldLessons.length} ${plural(oldLessons.length, 'starej lekcji', 'starych lekcji', 'starych lekcji')}`,
   ].filter(Boolean);
   const kinds = [...new Set(fresh.map((t) => TYPE_NAMES[t.type]))];
   box.innerHTML = `
     <section class="card-box set-news">
       <h2>📦 Nowości w gotowym zestawie</h2>
       <p>${news.join(', ')}${kinds.length ? ` (${kinds.join(', ').toLowerCase()})` : ''}.</p>
-      <p class="muted small">Twoje postępy zostają.</p>
-      <button class="btn btn-primary btn-wide" data-act="setUpdate">Dodaj do mojego sprawdzianu</button>
+      <p class="muted small">Postępy w zadaniach, które zostają, nie przepadną.</p>
+      <button class="btn btn-primary btn-wide" data-act="setUpdate">Zaktualizuj mój sprawdzian</button>
     </section>`;
   addActions({
     setUpdate: () => {
@@ -892,10 +917,14 @@ async function offerSetUpdate(c) {
         const mine = have.get(sig(t));
         for (const a of t.accept) if (!mine.accept.some((b) => same(a, b))) mine.accept.push(a);
       }
-      const added = addItems(c.id, fresh);
+      for (const t of moved) have.get(sig(t)).concept = t.concept;
+      if (gone.length) c.items = c.items.filter((it) => !retired.has(sig(it)));
+      if (oldLessons.length) c.lessons = c.lessons.filter((l) => !retiredLessons.has(lessonSig(l)));
+      if (renamed) c.topic = entry.topic;
+      const n = addItems(c.id, fresh);
       if (lessons.length) addLessons(c.id, lessons);
       save();
-      toast(`Dodano: ${added} ${plural(added, 'zadanie', 'zadania', 'zadań')}${lessons.length ? ` i ${lessons.length} ${plural(lessons.length, 'lekcję', 'lekcje', 'lekcji')}` : ''}.`);
+      toast(`Zestaw zaktualizowany: ${n} ${plural(n, 'nowe zadanie', 'nowe zadania', 'nowych zadań')}${lessons.length ? `, ${lessons.length} ${plural(lessons.length, 'lekcja', 'lekcje', 'lekcji')}` : ''}.`);
       route();
     },
   });

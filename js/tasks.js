@@ -18,7 +18,7 @@ export const TYPE_NAMES = {
   error: 'Znajdź błąd',
 };
 
-const TASKS_FOR_GRADE = { 2: 20, 3: 28, 4: 36, 5: 45, 6: 55 };
+const TASKS_FOR_GRADE = { 2: 24, 3: 32, 4: 42, 5: 52, 6: 64 };
 const DIFF_MIX = { 2: [55, 35, 10], 3: [50, 40, 10], 4: [40, 40, 20], 5: [30, 40, 30], 6: [25, 40, 35] };
 
 const EXAMPLE = `{
@@ -37,6 +37,9 @@ const EXAMPLE = `{
     { "type": "error", "q": "Fotosynteza zachodzi w mitochondriach komórek roślinnych.", "wrong": "mitochondriach", "fix": "chloroplastach", "difficulty": 2, "concept": "Fotosynteza", "explain": "Mitochondria służą do oddychania." }
   ]
 }`;
+
+/** What a lesson must hold, the same for the first request and for lessons alone. */
+const LESSON_RULES = '"concept" identyczny jak w zadaniach, "title" (krótki, chwytliwy tytuł), "text" (wyjaśnienie CAŁEGO zagadnienia prostymi zdaniami po polsku, zwykle 6–10 zdań w 2–3 akapitach oddzielonych \\n: co to jest, jak to działa i dlaczego, z nazwami, podziałami i liczbami; najważniejsze słowa w **gwiazdkach**), "points" (3–6 krótkich haseł do zapamiętania, w skrócie, a nie te same zdania co w "text"), "example" (konkretny przykład z życia, wzór albo skojarzenie, którego nie ma w "text"). Lekcja ma zawierać wszystko, o co pytają zadania z tego zagadnienia, a zadania mają sprawdzić całą lekcję.';
 
 /** Size of one copyable part of a chatbot answer: short enough for a phone's clipboard. */
 const PART_TASKS = 12;
@@ -75,8 +78,9 @@ ${more ? `- Uczeń ma już te zadania (NIE powtarzaj ich, napisz NOWE, sprawdzaj
 ${existingList(course)}
 - Około ${n} nowych zadań po polsku. Używaj tych samych nazw zagadnień co wyżej, a nowe zagadnienia dodawaj tylko dla nieobjętego materiału.
 - Lekcje ("lessons") napisz tylko dla zagadnień, które nie mają jeszcze lekcji${conceptsWithoutLesson(course).length ? `: ${conceptsWithoutLesson(course).join(', ')}` : ' (wszystkie już mają, więc "lessons" może być puste)'}, oraz dla nowych zagadnień.` : `- Około ${n} zadań po polsku, pokrywających CAŁY materiał, nie tylko początek.`}
-- "lessons": ${more ? 'lekcja' : 'dla KAŻDEGO zagadnienia jedna'} krótka lekcja, którą uczeń przeczyta przed zadaniami. "concept" identyczny jak w zadaniach, "title" (chwytliwy tytuł), "text" (3–6 prostych zdań wyjaśnienia, najważniejsze słowa w **gwiazdkach**, akapity oddzielone \\n), "points" (2–5 rzeczy do zapamiętania), "example" (przykład, wzór albo skojarzenie; może być pusty). Lekcja ma uczyć tego, o co pytają zadania.
-- Każde zadanie sprawdza jedną konkretną rzecz.
+- "lessons": ${more ? 'lekcja' : 'dla KAŻDEGO zagadnienia jedna'} lekcja, którą uczeń przeczyta przed zadaniami. ${LESSON_RULES}
+- Każde zadanie sprawdza jedną konkretną rzecz i każde INNĄ. Nie pytaj o ten sam fakt kilka razy w różnych formach (np. fiszka, luka i prawda/fałsz o tym samym), tylko sprawdź kolejny fakt z materiału. To samo dotyczy różnych zagadnień: jeden fakt sprawdzaj tylko w jednym z nich.
+- Pokryj CAŁY materiał: każde pojęcie, proces, podział, przykład i zależność z notatek ma swoje zadanie. Zadania mają sprawdzać nie tylko definicje, ale też rozumienie (dlaczego, co się stanie, gdy…, porównania).
 - "concept" to nazwa zagadnienia (2–4 słowa), czyli działu materiału, a nie pojedynczego faktu. ${more ? 'Każde zagadnienie ma mieć co najmniej 3 zadania. Pisz' : `Podziel materiał na ${concepts} zagadnień, każde z co najmniej 3 zadaniami, i pisz`} ich nazwy zawsze identycznie (np. wszystkie zadania o izotopach mają "concept": "Izotopy"). Aplikacja robi z nich ścieżkę nauki.
 - "difficulty": 1 = podstawy (definicje, fakty), 2 = zrozumienie i zastosowanie, 3 = trudne, łączenie wiadomości. Proporcje mniej więcej ${a}% / ${b}% / ${c}%.
 - Mieszaj typy, żeby nauka była ciekawa: "flashcard" do pojęć i faktów, "choice" do odróżniania podobnych rzeczy, "truefalse" do typowych błędnych przekonań, "cloze" do kluczowych terminów, "match" do przyporządkowań (2–6 par), "order" do etapów, procesów i chronologii (3–7 elementów), "multi" gdy poprawnych odpowiedzi jest kilka, "sort" do podziału na 2–3 grupy (4–10 elementów razem), "error" do wyłapywania typowych pomyłek.
@@ -89,7 +93,7 @@ ${existingList(course)}
 - "explain": 1–2 zdania wyjaśnienia albo skojarzenie/mnemotechnika ułatwiająca zapamiętanie.
 - Wzory pisz zwykłym tekstem (np. a² + b² = c², √2, H₂O), bez LaTeX-a.
 - Trzymaj się materiału i nie wymyślaj faktów. Jeśli materiał jest skąpy, uzupełnij go standardową wiedzą szkolną.
-- Uczeń kopiuje odpowiedź na telefonie, a długiego tekstu nie da się tam skopiować naraz. Dlatego PODZIEL odpowiedź na kilka bloków \`\`\`json: pierwszy blok to { "lessons": [...] } (najwyżej ${PART_LESSONS} lekcji w bloku, więcej lekcji = kolejny taki blok), potem bloki { "tasks": [...] } po najwyżej ${PART_TASKS} zadań. Każdy blok to osobny, kompletny i poprawny JSON.
+- Uczeń kopiuje odpowiedź na telefonie, a długiego tekstu nie da się tam skopiować naraz. Dlatego PODZIEL odpowiedź na kilka bloków \`\`\`json: pierwszy blok to { "lessons": [...] } (najwyżej ${PART_LESSONS} lekcje w bloku, więcej lekcji = kolejny taki blok), potem bloki { "tasks": [...] } po najwyżej ${PART_TASKS} zadań. Każdy blok to osobny, kompletny i poprawny JSON.
 - Odpowiedz WYŁĄCZNIE tymi blokami \`\`\`json, bez żadnego tekstu przed, pomiędzy ani po.
 - Jeśli odpowiedź byłaby za długa, napisz mniej zadań, ale zawsze dokończ każdy blok.
 
@@ -110,12 +114,9 @@ export function buildLessonsPrompt(course) {
 Ma już zadania podzielone na zagadnienia (pod każdym przykładowe pytania):
 ${sample}
 
-Napisz do każdego z tych zagadnień jedną krótką lekcję, którą uczeń przeczyta przed rozwiązywaniem zadań. Lekcja ma uczyć dokładnie tego, o co pytają zadania.
-- "concept": nazwa zagadnienia dokładnie taka jak wyżej.
-- "title": krótki, chwytliwy tytuł.
-- "text": 3–6 prostych zdań wyjaśnienia po polsku, najważniejsze słowa w **gwiazdkach**, akapity oddzielone \\n.
-- "points": 2–5 krótkich rzeczy do zapamiętania.
-- "example": przykład, wzór albo skojarzenie ułatwiające zapamiętanie (może być pusty).
+Napisz do każdego z tych zagadnień jedną lekcję, którą uczeń przeczyta przed rozwiązywaniem zadań.
+- ${LESSON_RULES}
+- Lekcja z jednego zagadnienia nie powtarza tego, co jest w lekcji innego.
 - Wzory zwykłym tekstem (np. H₂O, a² + b²), bez LaTeX-a. Nie wymyślaj faktów.
 - Uczeń kopiuje odpowiedź na telefonie, więc przy więcej niż ${PART_LESSONS} lekcjach podziel je na kilka bloków \`\`\`json po najwyżej ${PART_LESSONS} lekcje, każdy jako osobny, kompletny JSON w tym samym formacie.
 - Odpowiedz WYŁĄCZNIE blokami \`\`\`json, bez tekstu przed ani po.

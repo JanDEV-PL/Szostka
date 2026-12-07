@@ -1,6 +1,6 @@
 // The system "back" never starts a finished or abandoned lesson, test or game again;
 // those start only from their buttons.
-import { chromium, phone, welcome, BASE } from './lib.mjs';
+import { chromium, phone, welcome, learn, BASE } from './lib.mjs';
 
 const errors = [];
 const check = (ok, msg) => {
@@ -40,7 +40,8 @@ await page.goForward({ waitUntil: 'commit' }).catch(() => {});
 await page.waitForTimeout(400);
 check(!(await inLesson(page)), 'forward to a lesson left with back does not restart it');
 
-// A game: finish, go to the games list, press back.
+// A game: finish, go to the games list, press back. Games ask about tasks already met.
+await learn(page);
 await page.goto(`${BASE}?g#/games`);
 await page.click('.game-memory');
 await page.waitForSelector('.game-screen');

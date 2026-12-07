@@ -99,29 +99,41 @@ await page.waitForSelector('.task-list');
 const sorted = (await state(page)).items.find((it) => it.q === 'Organiczne czy nieorganiczne?');
 check(sorted?.groups.length === 2 && sorted.groups[1].items.join('|') === 'woda|sole mineralne', 'editor: a group task written by hand');
 
-// A test made from a ready set gets what was added to the set later, keeping progress.
+// A test made from a ready set gets the set's later changes, keeping progress.
 await page.goto(`${BASE}?z#z=biologia-dzial-2`);
 await page.click('text=Dodaj do moich');
 await page.waitForSelector('.course-hero');
 await page.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
   const c = state.courses.at(-1);
-  // As if imported before the update: no new kinds yet, CHONPS alone, one task practised.
+  // As if made from the set's first version: the old name, no new kinds yet, CHONPS alone,
+  // one task practised and filed under the old topic, a task and a lesson since taken out,
+  // a lesson since rewritten.
+  c.topic = 'Dział 2: Skład chemiczny i budowa komórki';
   c.items = c.items.filter((it) => !['multi', 'sort', 'error'].includes(it.type));
   c.items.find((it) => it.accept?.includes('CHNOPS')).accept = ['CHONPS'];
   c.items[0].srs = { S: 3, last: Date.now(), lapses: 0, reps: 2, first: '2026-12-01', due: Date.now() + 864e5 };
+  c.items[0].concept = 'Chemiczne podstawy życia';
+  c.items.push({ id: 'old1', type: 'flashcard', q: 'Wymień sześć najważniejszych pierwiastków biogennych.', answer: 'C, H, O, N, P, S', concept: 'Chemiczne podstawy życia', difficulty: 1, srs: null });
+  c.lessons.push({ id: 'oldL', concept: 'Woda i sole mineralne', title: 'Życie zaczyna się od wody', text: 'Stara lekcja.', points: [], example: '', read: null });
+  c.lessons[0].text = 'Stara, krótsza lekcja.';
+  c.lessons[0].read = '2026-12-01';
   flush();
 }));
 await page.reload();
 await page.waitForSelector('.set-news');
-const news = await page.textContent('.set-news');
-check(/11 nowych zadań/.test(news) && /poprawione odpowiedzi w 1 zadaniu/.test(news) && /znajdź błąd/.test(news), `the course page offers the set's news: ${news.replace(/\s+/g, ' ').trim().slice(0, 120)}`);
+const news = (await page.textContent('.set-news')).replace(/\s+/g, ' ');
+check(/14 nowych zadań/.test(news) && /poprawione odpowiedzi w 1 zadaniu/.test(news) && /znajdź błąd/.test(news), `the course page offers the set's news: ${news.trim().slice(0, 200)}`);
+check(/nowa nazwa: „Dział 2: Chemiczne podstawy życia”/.test(news) && /1 lekcja napisana od nowa/.test(news) && /1 zadanie przeniesione/.test(news)
+  && /bez 1 zadania, których nie ma już/.test(news) && /bez 1 starej lekcji/.test(news), 'renamed, a lesson rewritten, a task moved, a task and a lesson taken out');
 await page.screenshot({ path: `${OUT}/e-set-news.png` });
 await page.click('[data-act=setUpdate]');
 await page.waitForSelector('.course-hero');
 await page.waitForTimeout(400);
-check(!(await page.$('.set-news')), 'after adding, nothing more is offered');
+check(!(await page.$('.set-news')), 'after updating, nothing more is offered');
 const bio = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.at(-1));
-check(bio.items.length === 61 && bio.items.find((it) => it.accept?.includes('CHONPS')).accept.includes('CHNOPS') && bio.items[0].srs?.reps === 2, 'new tasks and fixed answers are in, progress kept');
+check(bio.items.length === 65 && bio.items.find((it) => it.accept?.includes('CHONPS')).accept.includes('CHNOPS') && bio.items[0].srs?.reps === 2, 'new tasks and fixed answers are in, progress kept');
+check(bio.topic === 'Dział 2: Chemiczne podstawy życia' && bio.items[0].concept === 'Skład chemiczny organizmów' && !bio.items.some((it) => it.id === 'old1'), 'the new name, the task under its new topic, the old task gone');
+check(bio.lessons.length === 7 && !bio.lessons.some((l) => l.id === 'oldL') && bio.lessons[0].text.includes('Makroelementy') && bio.lessons[0].read === '2026-12-01', 'lessons: the old one gone, the rewritten one in place');
 
 console.log('errors', JSON.stringify(errors));
 await b.close();

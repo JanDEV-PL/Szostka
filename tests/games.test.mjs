@@ -1,7 +1,7 @@
 // Games made of the student's tasks: a time attack scored for speed and streaks, a tug of war
 // against a robot and a memory board that grows. Records, stars and capped XP are kept; the
 // study plan and the memory model are not touched.
-import { chromium, phone, welcome, gameKey, answerGame, BASE, OUT } from './lib.mjs';
+import { chromium, phone, welcome, gameKey, answerGame, learn, BASE, OUT } from './lib.mjs';
 
 const errors = [];
 const check = (ok, msg) => {
@@ -30,6 +30,23 @@ await welcome(page, 'Ola', 5);
 await page.goto(`${BASE}#z=chemia-atom`);
 await page.click('text=Dodaj do moich');
 await page.waitForSelector('.course-hero');
+
+// Games ask only about what lessons already covered.
+await page.goto(`${BASE}?g0#/`);
+await page.click('.tabbar a:has-text("Gry")');
+await page.waitForSelector('.game-cards');
+check((await page.$$('.game-card[href]')).length === 0 && /Najpierw zrób lekcję/.test(await page.textContent('.game-cards')), 'before any lesson the games wait for one');
+await learn(page, 3);
+const fromLearned = await page.evaluate(() => Promise.all([import('./js/games.js'), import('./js/store.js')]).then(([g, { state }]) => {
+  const met = state.courses[0].items.filter((it) => it.srs);
+  const ids = new Set(met.map((it) => it.id));
+  const texts = new Set(met.flatMap((it) => [it.q.replace('___', '…'), it.answer, it.wrong, it.fix, it.accept?.[0], ...(it.pairs ?? []).flat()]).filter((x) => typeof x === 'string'));
+  const qs = g.quickQuestions(g.scopeCourses('all'));
+  const pairs = g.memoryPairs(g.scopeCourses('all'));
+  return { n: qs.length, all: qs.every((q) => ids.has(q.id)), pairs: pairs.every((p) => texts.has(p.a) && texts.has(p.b)) };
+}));
+check(fromLearned.n > 0 && fromLearned.all && fromLearned.pairs, `with a third of the tasks met, games ask only about those (${fromLearned.n} questions)`);
+await learn(page);
 const srsBefore = JSON.stringify((await saved(page)).courses[0].items.map((it) => it.srs));
 // Records from the first version of games are dropped, not shown as scores.
 await page.evaluate(() => import('./js/store.js').then(({ state, flush }) => {

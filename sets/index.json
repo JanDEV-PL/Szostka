@@ -9,8 +9,18 @@
   {
     "name": "biologia-dzial-2",
     "subject": "Biologia",
-    "topic": "Dział 2: Skład chemiczny i budowa komórki",
-    "tasks": 61,
-    "lessons": 11
+    "topic": "Dział 2: Chemiczne podstawy życia",
+    "aliases": [
+      "Dział 2: Skład chemiczny i budowa komórki"
+    ],
+    "tasks": 65,
+    "lessons": 7
+  },
+  {
+    "name": "biologia-dzial-3",
+    "subject": "Biologia",
+    "topic": "Dział 3: Komórka",
+    "tasks": 50,
+    "lessons": 6
   }
 ]

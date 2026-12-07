@@ -165,7 +165,7 @@ export function questCard(scope, ready) {
       <span class="game-text">
         <b>Wyprawa</b>
         <span>Biegaj po planszach, zbieraj monety i pokonuj potwory dobrymi odpowiedziami.</span>
-        <span class="game-best">${ready ? (q.level > 1 ? `Poziom ${q.level} · ${starsHtml(1, 1)} ${stars}` : 'Zacznij od poziomu 1') : 'Za mało zadań w tym zakresie.'}</span>
+        <span class="game-best">${ready ? (q.level > 1 ? `Poziom ${q.level} · ${starsHtml(1, 1)} ${stars}` : 'Zacznij od poziomu 1') : 'Najpierw zrób lekcję: wyprawa pyta tylko o to, co już było.'}</span>
       </span>
     </a>`;
 }

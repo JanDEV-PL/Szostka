@@ -110,17 +110,19 @@ export function awardXp(right) {
 
 const clozeText = (q) => q.replace('___', '…');
 
-/**
- * Quick one-tap questions: { q, options, answer, course, kicker, hard }. Tasks already
- * practised come first, so a game is mostly a fun review rather than new material.
- */
+/** Games ask only about tasks the student has met in a lesson (or passed in a skip test). */
+const learned = (it) => !!it.srs;
+export const learnedCount = (courses) => courses.reduce((n, c) => n + c.items.filter(learned).length, 0);
+
+/** Quick one-tap questions: { q, options, answer, course, kicker, hard, id }, from learned tasks only. */
 export function quickQuestions(courses, { maxOption = 140 } = {}) {
   const out = [];
   const add = (q, course, it) => {
-    if (q.options.every((o) => o.length <= maxOption)) out.push({ kicker: '', ...q, course, seen: !!it.srs, hard: it.difficulty ?? 2, explain: it.explain ?? '' });
+    if (q.options.every((o) => o.length <= maxOption)) out.push({ kicker: '', ...q, course, id: it.id, hard: it.difficulty ?? 2, explain: it.explain ?? '' });
   };
   for (const course of courses) {
     for (const it of course.items) {
+      if (!learned(it)) continue;
       if (it.type === 'truefalse') add({ q: it.q, options: ['Prawda', 'Fałsz'], answer: it.answer ? 0 : 1, kicker: 'Prawda czy fałsz?' }, course, it);
       else if (it.type === 'choice') add({ q: it.q, options: it.options, answer: it.answer }, course, it);
       else if (it.type === 'cloze') {
@@ -147,9 +149,7 @@ export function quickQuestions(courses, { maxOption = 140 } = {}) {
       }
     }
   }
-  const seen = out.filter((x) => x.seen);
-  const fresh = out.filter((x) => !x.seen);
-  return [...shuffle(seen), ...shuffle(fresh)];
+  return shuffle(out);
 }
 
 /** An endless supply: every question once, then again in a new order. */
@@ -165,17 +165,18 @@ export function deck(questions) {
   };
 }
 
-/** Pairs for the memory board: short texts only, every text on one card. */
+/** Pairs for the memory board from learned tasks: short texts only, every text on one card. */
 export function memoryPairs(courses) {
-  // Every pairing the tasks know, so no card can rightly go with two others in one game.
+  // Every pairing the tasks know, learned or not, so no card can rightly go with two others in one game.
   const candidates = [];
   for (const course of courses) {
     for (const it of shuffle(course.items)) {
+      const add = (a, b) => candidates.push([a, b, learned(it)]);
       if (it.type === 'match') {
-        for (const [l, r] of it.pairs) candidates.push([l, r]);
-      } else if (it.type === 'flashcard') candidates.push([it.q, it.answer]);
-      else if (it.type === 'cloze' && it.q.length <= 40) candidates.push([clozeText(it.q), it.accept[0]]);
-      else if (it.type === 'error') candidates.push([it.wrong, it.fix]);
+        for (const [l, r] of it.pairs) add(l, r);
+      } else if (it.type === 'flashcard') add(it.q, it.answer);
+      else if (it.type === 'cloze' && it.q.length <= 40) add(clozeText(it.q), it.accept[0]);
+      else if (it.type === 'error') add(it.wrong, it.fix);
     }
   }
   const related = new Map();
@@ -186,10 +187,10 @@ export function memoryPairs(courses) {
   }
   const pairs = [];
   const used = new Set();
-  for (const [a, b] of candidates) {
+  for (const [a, b, ok] of candidates) {
     const ka = normalizeAnswer(a);
     const kb = normalizeAnswer(b);
-    if (!a || !b || a.length > 40 || b.length > 40 || ka === kb || used.has(ka) || used.has(kb)) continue;
+    if (!ok || !a || !b || a.length > 40 || b.length > 40 || ka === kb || used.has(ka) || used.has(kb)) continue;
     // Only texts with a single partner: otherwise two different cards would both be right.
     if (related.get(ka).size > 1 || related.get(kb).size > 1) continue;
     used.add(ka);
@@ -215,6 +216,7 @@ function viewGames() {
   if (g.scope !== 'all' && !courses.some((c) => c.id === g.scope)) g.scope = 'all';
   const list = scopeCourses(g.scope);
   const questions = quickQuestions(list).length;
+  const met = learnedCount(list);
   const ready = { sprint: questions >= 6, rope: questions >= 6, memory: memoryPairs(list).length >= 4 };
   const sorted = [...courses].sort((a, b) => Number(isActive(b)) - Number(isActive(a)) || a.testDate.localeCompare(b.testDate));
   const xpLeft = xpLeftToday();
@@ -224,7 +226,7 @@ function viewGames() {
     <main class="page games">
       ${petCard()}
       ${courses.length ? `
-        <p class="muted">Twoje zadania w wersji na czas. Gry nie zmieniają planu nauki.</p>
+        <p class="muted">Zadania, które już były na lekcjach, w wersji na czas. Gry nie zmieniają planu nauki.</p>
         <div class="scope-chips" role="radiogroup" aria-label="Z czego grać">
           <button class="chip-btn ${g.scope === 'all' ? 'on' : ''}" data-act="scope:all" role="radio" aria-checked="${g.scope === 'all'}">Wszystko</button>
           ${sorted.map((c) => `<button class="chip-btn ${g.scope === c.id ? 'on' : ''}" data-act="scope:${c.id}" role="radio" aria-checked="${g.scope === c.id}">${subjectIcon(c.subject)} ${esc(c.subject)}: ${esc(c.topic)}</button>`).join('')}
@@ -241,7 +243,7 @@ function viewGames() {
                   <span>${info.about}</span>
                   ${ready[id]
                     ? `<span class="game-best">${best ? `${starsHtml(best.stars)} Rekord: ${best.score} pkt` : 'Jeszcze nie grano'}</span>`
-                    : `<span class="game-best">Za mało zadań${id === 'memory' ? ' z krótkimi odpowiedziami' : ''} w tym zakresie.</span>`}
+                    : `<span class="game-best">${met < 6 ? 'Najpierw zrób lekcję: gry pytają tylko o to, co już było.' : `Za mało przerobionych zadań${id === 'memory' ? ' z krótkimi odpowiedziami' : ''}. Zrób kolejną lekcję.`}</span>`}
                 </span>
               </a>`;
           }).join('')}
