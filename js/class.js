@@ -10,6 +10,7 @@ import { render, addActions, go, nav, topbar, toast, spinner, subjectIcon, setPe
 import { profileFields, saveProfile } from './profile.js';
 import { leagueTabs, leagueHeadHtml, leagueListHtml, resultHtml } from './league.js';
 import { showPerson } from './person.js';
+import { friendsArt } from './art.js';
 import { clampTier } from './tiers.js';
 import { esc, $, copyText, formatDay, plural } from './util.js';
 
@@ -129,7 +130,7 @@ function boardHtml(people) {
   if (people.length < 2) {
     return `${head}
       <section class="card-box empty-board">
-        <div class="big-emoji" aria-hidden="true">👥</div>
+        <div class="empty-art">${friendsArt()}</div>
         <p><b>Na razie nikogo tu nie ma oprócz ciebie.</b></p>
         <p class="muted">Wyślij klasie link zaproszenia, żeby zacząć ligę.</p>
         <button class="btn btn-primary" data-act="invite">Zaproś klasę</button>

@@ -14,6 +14,7 @@ import {
 } from './tasks.js';
 import { ring, planChart, curveChart, bucketsBar, heatmap, courseColor } from './charts.js';
 import { runLesson, theoryHtml, harderForm } from './lesson.js';
+import { subjectArt, deskArt } from './art.js';
 import { DEMO } from './demo.js';
 import { viewTutorial, tutorialSeen } from './tutorial.js';
 import { helpRoutes } from './help.js';
@@ -151,7 +152,7 @@ function viewHome() {
   let hero;
   if (!state.courses.length) {
     hero = `
-      <section class="hero-card">
+      <section class="hero-card"><span class="hero-art">${deskArt()}</span>
         <h2>Pierwszy krok 👋</h2>
         <ol class="steps">
           <li>Dodaj sprawdzian: datę i ocenę, na którą celujesz.</li>
@@ -165,7 +166,7 @@ function viewHome() {
       </section>`;
   } else if (!active.length && !testToday.length) {
     hero = `
-      <section class="hero-card">
+      <section class="hero-card"><span class="hero-art">${deskArt()}</span>
         <h2>Brak nadchodzących sprawdzianów</h2>
         <p>Dodaj kolejny, gdy tylko nauczyciel go zapowie. Im wcześniej, tym mniej nauki dziennie.</p>
         <a class="btn btn-light btn-wide" href="#/new">Dodaj sprawdzian</a>
@@ -175,7 +176,7 @@ function viewHome() {
   } else if (!hasTasks) {
     const c = active.find((x) => !x.items.length);
     hero = `
-      <section class="hero-card">
+      <section class="hero-card"><span class="hero-art">${deskArt()}</span>
         <h2>Brakuje zadań</h2>
         <p>Dodaj zadania do sprawdzianu, żeby zacząć naukę.</p>
         <a class="btn btn-light btn-wide" href="#/c/${c.id}/add">Dodaj zadania: ${esc(c.subject)}</a>
@@ -189,7 +190,7 @@ function viewHome() {
       ? 'Możesz powtórzyć najsłabsze rzeczy albo odpocząć.'
       : `${sum.tasks} ${plural(sum.tasks, 'zadanie', 'zadania', 'zadań')} w planie`;
     hero = `
-      <section class="hero-card ${finished ? 'hero-done' : ''}">
+      <section class="hero-card ${finished ? 'hero-done' : ''}"><span class="hero-art">${deskArt()}</span>
         <div class="hero-row">
           <div>
             <p class="hero-kicker">${finished && done.answers ? '🎉 Brawo' : 'Dzisiejszy plan'}</p>
@@ -250,7 +251,8 @@ function viewHome() {
           <div class="courses">${past.map((c) => `
             <div class="course-wrap">
               <a class="course course-past" href="#/c/${c.id}" style="--cc:${courseColor(c)}">
-                <span class="course-icon">${subjectIcon(c.subject)}</span>
+                <span class="course-art">${subjectArt(c.subject)}</span>
+      <span class="course-icon">${subjectIcon(c.subject)}</span>
                 <div class="course-main"><div class="course-title">${esc(c.subject)}</div><div class="course-sub">${esc(c.topic)} · ${formatDay(c.testDate)}</div></div>
               </a>
               ${menuButton(c)}
@@ -290,6 +292,7 @@ function courseCard(c, plan, today) {
   return `
     <div class="course-wrap">
     <a class="course" href="#/c/${c.id}" style="--cc:${courseColor(c)}">
+      <span class="course-art">${subjectArt(c.subject)}</span>
       <span class="course-icon">${subjectIcon(c.subject)}</span>
       <div class="course-main">
         <div class="course-title">${esc(c.subject)}</div>
@@ -862,6 +865,7 @@ function viewCourse(id) {
     ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}`, '#/', editLink(c))}
     <main class="page" style="--cc:${color}">
       <section class="card-box course-hero">
+        <span class="course-hero-art">${subjectArt(c.subject)}</span>
         <div class="course-head">
           ${ring(readiness, { size: 96, stroke: 10, color, label: `${Math.min(100, Math.round(readiness * 100))}%`, sub: 'gotowości', tip: `Umiesz ok. ${Math.round(st.score * 100)}% materiału (trudniejsze zadania liczą się mocniej). Na ${c.targetGrade} potrzeba ok. ${Math.round(threshold * 100)}%.` })}
           <div>

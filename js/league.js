@@ -11,6 +11,7 @@ import { render, go, nav, topbar, toast, spinner, ask } from './ui.js';
 import { profileFields, saveProfile, avatarHtml } from './profile.js';
 import { esc, $, copyText, plural } from './util.js';
 import { showPerson } from './person.js';
+import { friendsArt } from './art.js';
 
 export const leagueRoutes = [
   [/^#\/league$/, () => go((state.leagueTab ?? (state.classroom ? 'class' : 'friends')) === 'class' ? '#/class' : '#/friends', { replace: true })],
@@ -236,7 +237,7 @@ function leagueHtml(people) {
   if (people.length < 2) {
     return `${header}
       <section class="card-box empty-board">
-        <div class="big-emoji" aria-hidden="true">👋</div>
+        <div class="empty-art">${friendsArt()}</div>
         <p><b>Na razie jesteś tu sam(a).</b></p>
         <p class="muted">Dodaj znajomych, a co tydzień zmierzycie się w XP. Najlepsi awansują do wyższej ligi.</p>
         <button class="btn btn-primary" data-act="add">Dodaj znajomych</button>

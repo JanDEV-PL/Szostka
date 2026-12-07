@@ -358,7 +358,9 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     const { entry, given } = m;
     const { item, course } = entry;
     const answer = given.trim().slice(0, 100);
-    if (!item.accept.some((a) => normalizeAnswer(a) === normalizeAnswer(answer))) item.accept.push(answer);
+    // A choice task shown as type-in has no list of its own yet: harderForm reads this one.
+    const accepted = (item.accept ??= []);
+    if (!accepted.some((a) => normalizeAnswer(a) === normalizeAnswer(answer))) accepted.push(answer);
     if (m.first) {
       item.srs = m.srs;
       state.memory = m.memory;
