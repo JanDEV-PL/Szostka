@@ -1,7 +1,7 @@
 // Entry point: routes and the learning views (home, courses, lessons, progress, settings).
 
 import {
-  state, save, getCourse, createCourse, updateCourse, deleteCourse, dropDrafts, addItems, addLessons, lessonsFor, todayLog,
+  state, save, getCourse, createCourse, updateCourse, deleteCourse, dropDrafts, minutesOn, setDayMinutes, addItems, addLessons, lessonsFor, todayLog,
   exportBackup, importBackup, resetAll, profileStats, levelInfo,
 } from './store.js';
 import {
@@ -124,7 +124,8 @@ function viewHome() {
   const doneMin = done.seconds / 60;
   const leftMin = sum.seconds / 60;
   const progress = doneMin + leftMin > 0 ? doneMin / (doneMin + leftMin) : 0;
-  const todayMinutes = state.settings.minutesByDay[(new Date().getDay() + 6) % 7];
+  const todayMinutes = minutesOn(today);
+  const usualMinutes = state.settings.minutesByDay[(new Date().getDay() + 6) % 7];
   const hasTasks = active.some((c) => c.items.length);
 
   let hero;
@@ -175,7 +176,13 @@ function viewHome() {
           </div>
           ${ring(progress, { size: 86, stroke: 9, color: '#fff', label: `${Math.round(progress * 100)}%`, sub: 'dziś', tip: `Dziś: ${formatMinutes(doneMin)} nauki, ${done.answers} odpowiedzi` })}
         </div>
-        ${sum.short ? `<p class="hero-warn">⚠️ Czas na dziś nie wystarczy na wszystko. Plan bierze najpilniejsze rzeczy, a w ustawieniach możesz dodać minut.</p>` : ''}
+        ${sum.short ? `<p class="hero-warn">⚠️ Czas na dziś nie wystarczy na wszystko. Plan bierze najpilniejsze rzeczy. Możesz dodać minut niżej.</p>` : ''}
+        <div class="today-time">
+          <span><span>⏱ Dziś ${todayMinutes ? `<b>${todayMinutes} min</b>` : '<b>wolne</b>'}</span>${todayMinutes !== usualMinutes ? `<small>tylko dziś, zwykle ${usualMinutes ? `${usualMinutes} min` : 'wolne'}</small>` : ''}</span>
+          <button class="icon-btn" data-act="todayMin:-5" aria-label="Dziś 5 minut mniej" ${todayMinutes ? '' : 'disabled'}>−</button>
+          <button class="icon-btn" data-act="todayMin:5" aria-label="Dziś 5 minut więcej">+</button>
+          ${todayMinutes !== usualMinutes ? '<button class="today-reset" data-act="todayMin:usual">Jak zwykle</button>' : ''}
+        </div>
         ${finished
           ? `<a class="btn btn-outline-light btn-wide" href="#/learn/all/extra">Dodatkowa powtórka</a>`
           : `<a class="btn btn-light btn-wide btn-big" href="#/learn/all/plan">▶ Zacznij lekcję</a>`}
@@ -232,6 +239,11 @@ function viewHome() {
     ${nav('home')}
   `, {
     ...courseMenuActions(),
+    // Today's time only; the usual time per weekday is in the settings.
+    todayMin: (step) => {
+      setDayMinutes(today, step === 'usual' ? null : Math.max(0, Math.min(240, todayMinutes + Number(step))));
+      route();
+    },
     demo: () => {
       const course = createCourse({ subject: DEMO.subject, topic: DEMO.topic, testDate: addDays(dayKey(), 7), targetGrade: 5, priority: 2 });
       addItems(course.id, DEMO.tasks);

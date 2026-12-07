@@ -13,6 +13,7 @@ function defaults() {
     schema: SCHEMA,
     settings: {
       minutesByDay: [30, 30, 30, 30, 30, 20, 20], // Mon … Sun
+      dayMinutes: null, // { day, minutes }: a change for one day only, see minutesOn()
       sessionMinutes: 5,
       sound: true,
       reminder: { time: '17:00', notify: false },
@@ -82,6 +83,21 @@ addEventListener('pagehide', flush);
 
 // Ask the browser not to evict our data under storage pressure.
 navigator.storage?.persist?.().catch(() => {});
+
+// ---- Study time ----
+
+/** Minutes planned for a day: the usual time for its weekday, unless changed for that day. */
+export function minutesOn(key) {
+  const once = state.settings.dayMinutes;
+  return once?.day === key ? once.minutes : state.settings.minutesByDay[weekdayIdx(key)];
+}
+
+/** Changes the time for one day only (null: back to the usual time). */
+export function setDayMinutes(key, minutes) {
+  const usual = state.settings.minutesByDay[weekdayIdx(key)];
+  state.settings.dayMinutes = minutes == null || minutes === usual ? null : { day: key, minutes };
+  save();
+}
 
 // ---- Courses ----
 

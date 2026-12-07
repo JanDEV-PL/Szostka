@@ -7,8 +7,8 @@
 // ready on a fixed test date, so intervals are clamped to the test and the
 // required recall level depends on the grade the student is aiming for.
 
-import { state, todayLog } from './store.js';
-import { DAY_MS, dayKey, dayStart, addDays, daysBetween, weekdayIdx } from './util.js';
+import { state, todayLog, minutesOn } from './store.js';
+import { DAY_MS, dayKey, dayStart, addDays, daysBetween } from './util.js';
 
 const TEST_HOUR = 8;
 const MAX_SIM_DAYS = 90;
@@ -295,9 +295,9 @@ function waterfill(demands, weights, budget) {
   return grant;
 }
 
-function studyDaysUntil(fromKey, toKey, minutesByDay) {
+function studyDaysUntil(fromKey, toKey) {
   let n = 0;
-  for (let k = fromKey; daysBetween(k, toKey) >= 0; k = addDays(k, 1)) if (minutesByDay[weekdayIdx(k)] > 0) n++;
+  for (let k = fromKey; daysBetween(k, toKey) >= 0; k = addDays(k, 1)) if (minutesOn(k) > 0) n++;
   return n;
 }
 
@@ -314,7 +314,6 @@ function studyDaysUntil(fromKey, toKey, minutesByDay) {
 const conceptsOf = (items) => [...new Set(items.map((it) => it.concept || 'Ogólne'))];
 
 export function simulate(now = Date.now()) {
-  const { minutesByDay } = state.settings;
   const today = dayKey(now);
   const courses = state.courses.filter((c) => isActive(c, today) && c.items.length);
   const result = { days: [], today: {}, outlook: {} };
@@ -340,7 +339,7 @@ export function simulate(now = Date.now()) {
     const dayEnd = dayStart(addDays(key, 1)).getTime();
     // Reviews happen at a nominal time of day; today's start from "now".
     const at = d === 0 ? now : dayStart(key).getTime() + 17 * 3_600_000;
-    const available = minutesByDay[weekdayIdx(key)];
+    const available = minutesOn(key);
     let budget = available * 60;
     if (d === 0) budget = Math.max(0, budget - todayLog().seconds);
 
@@ -361,7 +360,7 @@ export function simulate(now = Date.now()) {
       // Most-forgotten first.
       due.sort((a, b) => sim.get(a.id).due - sim.get(b.id).due);
       const lastPrep = addDays(c.testDate, -1);
-      const days = studyDaysUntil(key, lastPrep, minutesByDay) || 1;
+      const days = studyDaysUntil(key, lastPrep) || 1;
       // Meet everything in the first ~60% of the time so several review rounds
       // fit before the test; the last day is reserved for review.
       const spread = days >= 4 ? Math.max(1, Math.ceil((days - 1) * 0.6)) : days;
