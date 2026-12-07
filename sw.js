@@ -1,6 +1,6 @@
 // Offline support (app shell cached, network first so updates land quickly)
 // and study reminders that work while the app is closed.
-const CACHE = 'szostka-v13';
+const CACHE = 'szostka-v14';
 const DATA_CACHE = 'szostka-data'; // written by js/reminders.js, survives app updates
 const DATA_URL = './reminder.json';
 const SHELL = [
@@ -10,7 +10,7 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -24,8 +24,11 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+  // Revalidate with the server so a fresh deploy is not hidden behind the HTTP cache
+  // (GitHub Pages caches for 10 minutes). Navigations cannot take a RequestInit.
+  const req = e.request.mode === 'navigate' ? e.request : new Request(e.request, { cache: 'no-cache' });
   e.respondWith(
-    fetch(e.request)
+    fetch(req)
       .then((res) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(e.request, copy));

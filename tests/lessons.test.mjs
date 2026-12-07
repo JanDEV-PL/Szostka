@@ -142,6 +142,16 @@ await p2.goto(`${BASE}?z3#z=../index`);
 await p2.waitForSelector('.toast:has-text("zła nazwa")');
 check(true, 'short link refuses paths');
 
+// The same set can be picked inside the app, without any link.
+await p2.goto(`${BASE}?z4#/new`);
+await p2.click('.ready-sets a:has-text("Budowa atomu i wiązania chemiczne")');
+await p2.waitForSelector('form[data-form=import]');
+await p2.screenshot({ path: `${OUT}/t03-ready-import.png`, fullPage: true });
+await p2.click('text=Dodaj do moich');
+await p2.waitForSelector('.course-hero');
+const picked = await p2.evaluate(() => (new Promise((r) => setTimeout(r, 300))).then(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.at(-1)));
+check(picked.items.length === 72 && picked.lessons.length === 8, 'ready set picked in the app is added with its lessons');
+
 console.log('errors', JSON.stringify(errors));
 await b.close();
 if (errors.length) process.exit(1);

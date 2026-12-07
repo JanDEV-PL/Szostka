@@ -791,3 +791,8 @@ h2 { font-weight: 800; }
 .lesson-read[open] summary { margin-bottom: 8px; }
 .lesson-read hr { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
 .lesson-link { display: block; font-size: 0.88rem; font-weight: 700; margin: -2px 0 8px; text-decoration: none; }
+
+/* Ready-made sets on the new-course page */
+.ready-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ready-list .btn { justify-content: flex-start; text-align: left; gap: 10px; }
+.ready-list .btn span { display: grid; }

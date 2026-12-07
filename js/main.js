@@ -343,7 +343,7 @@ function viewCourseForm(id) {
         </fieldset>
         <button class="btn btn-primary btn-wide">${c ? 'Zapisz' : 'Dalej'}</button>
       </form>
-      ${c ? `<button class="btn btn-danger btn-wide" data-act="delete">Usuń ten sprawdzian</button>` : ''}
+      ${c ? `<button class="btn btn-danger btn-wide" data-act="delete">Usuń ten sprawdzian</button>` : '<section class="card-box ready-sets" hidden></section>'}
     </main>`, {
     'submit-course': (fd) => {
       const data = Object.fromEntries(fd);
@@ -364,6 +364,29 @@ function viewCourseForm(id) {
       }
     },
   });
+  if (!c) showReadySets();
+}
+
+/** Sets published in sets/, offered on the new-course page so no link is needed. */
+async function showReadySets() {
+  let sets;
+  try {
+    const res = await fetch('sets/index.json', { cache: 'no-cache' });
+    sets = res.ok ? await res.json() : [];
+  } catch {
+    return; // offline: the form alone still works
+  }
+  const box = document.querySelector('.ready-sets');
+  if (!box || !Array.isArray(sets) || !sets.length) return;
+  box.innerHTML = `
+    <h2 class="section">📚 Albo weź gotowy zestaw</h2>
+    <p class="muted small">Zadania i lekcje są już napisane. Ustawisz tylko datę i ocenę.</p>
+    <ul class="ready-list">
+      ${sets.filter((s) => /^[a-z0-9-]{1,60}$/.test(s.name)).map((s) => `
+        <li><a class="btn btn-light btn-wide" href="#z=${s.name}">${subjectIcon(s.subject)} <span><b>${esc(s.subject)}: ${esc(s.topic)}</b>
+          <small class="muted">${s.tasks} ${plural(s.tasks, 'zadanie', 'zadania', 'zadań')}${s.lessons ? ` · ${s.lessons} ${plural(s.lessons, 'lekcja', 'lekcje', 'lekcji')}` : ''}</small></span></a></li>`).join('')}
+    </ul>`;
+  box.hidden = false;
 }
 
 // ---------------------------------------------------------------------------
