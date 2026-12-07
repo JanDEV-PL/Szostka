@@ -10,6 +10,21 @@ import { distractors, asChoice, confetti } from './lesson.js';
 import { syncSoon } from './classroom.js';
 import { isActive } from './srs.js';
 import { subjectIcon } from './ui.js';
+import { questCard } from './quest.js';
+import { petSvg } from './pet.js';
+
+/** The pet game needs no tasks: its card is always there. */
+function petCard() {
+  const p = state.pet;
+  return `
+    <a class="pet-card" href="#/pet">
+      <span class="pet-card-art">${p ? petSvg(p, { size: 'small' }) : '🐾'}</span>
+      <span class="game-text">
+        <b>${p ? esc(p.name) : 'Zwierzaczek'}</b>
+        <span>${p ? 'Zajrzyj do swojego zwierzaczka: karmienie, kąpiel, zabawa i stroje.' : 'Zaadoptuj zwierzaczka i opiekuj się nim. Bez zadań, dla każdego!'}</span>
+      </span>
+    </a>`;
+}
 
 export const gameRoutes = [
   [/^#\/games$/, viewGames],
@@ -39,7 +54,8 @@ const BOTS = {
   normal: { name: 'Średni', emoji: '🤖', wait: [3800, 6200], right: 0.75, stars: 2 },
   hard: { name: 'Trudny', emoji: '🦾', wait: [2400, 4300], right: 0.88, stars: 3 },
 };
-const MEMORY = { seconds: 60, boards: [4, 6, 8], peekMs: (pairs) => 1200 + 200 * pairs, clearBonus: 300, clearSeconds: 6 };
+// Time to look at the cards grows with the board: 8, 10, 12 s. It does not count against the clock.
+const MEMORY = { seconds: 90, boards: [4, 6, 8], peekMs: (pairs) => 4000 + 1000 * pairs, readyBonus: 20, clearBonus: 300, clearSeconds: 8 };
 
 const GAMES = {
   sprint: {
@@ -51,26 +67,42 @@ const GAMES = {
     about: 'Pojedynek z robotem: kto pierwszy dobrze odpowie, ciągnie linę. Przeciągnij go na swoją stronę.',
   },
   memory: {
-    icon: '🃏', name: 'Memory', stars: [1000, 2200, 3800],
-    about: `Zapamiętaj karty, zanim się odwrócą, i łącz pojęcia w pary. ${MEMORY.seconds} s, każda plansza większa.`,
+    icon: '🃏', name: 'Memory', stars: [1200, 2800, 4800],
+    about: `Obejrzyj karty na spokojnie, potem łącz pojęcia w pary. ${MEMORY.seconds} s gry, każda plansza większa.`,
   },
 };
 
-function games() {
+export function games() {
   const g = (state.games ??= { scope: 'all', best: {} });
   // Records from the first games were counted differently (moves, single points): start over.
   for (const [k, v] of Object.entries(g.best)) if (typeof v !== 'object') delete g.best[k];
   g.beaten ??= {};
+  g.quest ??= { level: 1, stars: {} };
   return g;
 }
 const coursesWithTasks = () => state.courses.filter((c) => c.items.length);
-const scopeCourses = (scope) => (scope === 'all' ? coursesWithTasks() : [getCourse(scope)].filter((c) => c?.items.length));
+export const scopeCourses = (scope) => (scope === 'all' ? coursesWithTasks() : [getCourse(scope)].filter((c) => c?.items.length));
 
 /** XP games may still give today. */
 function xpLeftToday() {
   const g = games();
   if (g.xpDay?.day !== dayKey()) g.xpDay = { day: dayKey(), xp: 0 };
   return Math.max(0, XP_PER_DAY - g.xpDay.xp);
+}
+
+/** XP for right answers in one game, within the game and daily limits. Saves. */
+export function awardXp(right) {
+  const g = games();
+  const xp = Math.min(XP_PER_GAME, right * XP_PER_RIGHT, xpLeftToday());
+  if (xp) {
+    g.xpDay.xp += xp;
+    logToday({ xp });
+  }
+  g.played = (g.played ?? 0) + 1;
+  save();
+  syncSoon();
+  const note = right * XP_PER_RIGHT <= xp ? '' : xpLeftToday() ? `limit na grę: ${XP_PER_GAME}` : 'dzienny limit XP z gier wyczerpany';
+  return `<p class="game-xp">+${xp} XP${note ? `<small>${note}</small>` : ''}</p>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -85,7 +117,7 @@ const clozeText = (q) => q.replace('___', '…');
 export function quickQuestions(courses, { maxOption = 140 } = {}) {
   const out = [];
   const add = (q, course, it) => {
-    if (q.options.every((o) => o.length <= maxOption)) out.push({ kicker: '', ...q, course, seen: !!it.srs, hard: it.difficulty ?? 2 });
+    if (q.options.every((o) => o.length <= maxOption)) out.push({ kicker: '', ...q, course, seen: !!it.srs, hard: it.difficulty ?? 2, explain: it.explain ?? '' });
   };
   for (const course of courses) {
     for (const it of course.items) {
@@ -121,7 +153,7 @@ export function quickQuestions(courses, { maxOption = 140 } = {}) {
 }
 
 /** An endless supply: every question once, then again in a new order. */
-function deck(questions) {
+export function deck(questions) {
   let i = 0;
   let order = [...questions];
   return () => {
@@ -135,27 +167,34 @@ function deck(questions) {
 
 /** Pairs for the memory board: short texts only, every text on one card. */
 export function memoryPairs(courses) {
-  const pairs = [];
-  const used = new Set();
-  const add = (a, b) => {
-    const ka = normalizeAnswer(a);
-    const kb = normalizeAnswer(b);
-    if (!a || !b || a.length > 40 || b.length > 40 || ka === kb || used.has(ka) || used.has(kb)) return;
-    used.add(ka);
-    used.add(kb);
-    pairs.push({ a, b });
-  };
+  // Every pairing the tasks know, so no card can rightly go with two others in one game.
+  const candidates = [];
   for (const course of courses) {
     for (const it of shuffle(course.items)) {
       if (it.type === 'match') {
-        // Only pairs whose right side is unique, or two cards would both fit.
-        const counts = new Map();
-        for (const [, r] of it.pairs) counts.set(normalizeAnswer(r), (counts.get(normalizeAnswer(r)) ?? 0) + 1);
-        for (const [l, r] of it.pairs) if (counts.get(normalizeAnswer(r)) === 1) add(l, r);
-      } else if (it.type === 'flashcard') add(it.q, it.answer);
-      else if (it.type === 'cloze' && it.q.length <= 40) add(clozeText(it.q), it.accept[0]);
-      else if (it.type === 'error') add(it.wrong, it.fix);
+        for (const [l, r] of it.pairs) candidates.push([l, r]);
+      } else if (it.type === 'flashcard') candidates.push([it.q, it.answer]);
+      else if (it.type === 'cloze' && it.q.length <= 40) candidates.push([clozeText(it.q), it.accept[0]]);
+      else if (it.type === 'error') candidates.push([it.wrong, it.fix]);
     }
+  }
+  const related = new Map();
+  for (const [a, b] of candidates) {
+    const [ka, kb] = [normalizeAnswer(a), normalizeAnswer(b)];
+    related.set(ka, (related.get(ka) ?? new Set()).add(kb));
+    related.set(kb, (related.get(kb) ?? new Set()).add(ka));
+  }
+  const pairs = [];
+  const used = new Set();
+  for (const [a, b] of candidates) {
+    const ka = normalizeAnswer(a);
+    const kb = normalizeAnswer(b);
+    if (!a || !b || a.length > 40 || b.length > 40 || ka === kb || used.has(ka) || used.has(kb)) continue;
+    // Only texts with a single partner: otherwise two different cards would both be right.
+    if (related.get(ka).size > 1 || related.get(kb).size > 1) continue;
+    used.add(ka);
+    used.add(kb);
+    pairs.push({ a, b });
   }
   return shuffle(pairs);
 }
@@ -163,7 +202,7 @@ export function memoryPairs(courses) {
 // ---------------------------------------------------------------------------
 // Games screen
 
-const starsHtml = (n, of = 3) => `<span class="stars" aria-label="${n} z ${of} gwiazdek">${'★'.repeat(n)}<i>${'★'.repeat(of - n)}</i></span>`;
+export const starsHtml = (n, of = 3) => `<span class="stars" aria-label="${n} z ${of} gwiazdek">${'★'.repeat(n)}<i>${'★'.repeat(of - n)}</i></span>`;
 
 function starsFor(mode, score, extra) {
   if (mode === 'rope') return extra?.won ? BOTS[extra.bot].stars : 0;
@@ -183,6 +222,7 @@ function viewGames() {
   render(`
     <header class="appbar"><div class="brand">🎮 Gry</div></header>
     <main class="page games">
+      ${petCard()}
       ${courses.length ? `
         <p class="muted">Twoje zadania w wersji na czas. Gry nie zmieniają planu nauki.</p>
         <div class="scope-chips" role="radiogroup" aria-label="Z czego grać">
@@ -190,6 +230,7 @@ function viewGames() {
           ${sorted.map((c) => `<button class="chip-btn ${g.scope === c.id ? 'on' : ''}" data-act="scope:${c.id}" role="radio" aria-checked="${g.scope === c.id}">${subjectIcon(c.subject)} ${esc(c.subject)}: ${esc(c.topic)}</button>`).join('')}
         </div>
         <div class="game-cards">
+          ${questCard(g.scope, ready.sprint)}
           ${Object.entries(GAMES).map(([id, info]) => {
             const best = g.best[`${id}|${g.scope}`];
             return `
@@ -207,8 +248,8 @@ function viewGames() {
         </div>
         <p class="muted small center">XP z gier dziś: ${XP_PER_DAY - xpLeft} / ${XP_PER_DAY}. Więcej XP dają lekcje.</p>` : `
         <section class="card-box">
-          <h2>Najpierw zadania</h2>
-          <p class="muted">Gry robią się z zadań twoich sprawdzianów. Dodaj sprawdzian i wklej zadania z czatu.</p>
+          <h2>Gry z zadaniami</h2>
+          <p class="muted">Pozostałe gry robią się z zadań twoich sprawdzianów. Dodaj sprawdzian i wklej zadania z czatu.</p>
           <a class="btn btn-primary btn-wide" href="#/new">Dodaj sprawdzian</a>
         </section>`}
     </main>
@@ -233,7 +274,7 @@ function viewGame(mode, scope) {
 // Juice: sounds, floating points, countdown, shakes
 
 const audio = { ctx: null };
-function tone(freqs, { type = 'sine', step = 0.08, length = 0.14, gain = 0.12 } = {}) {
+export function tone(freqs, { type = 'sine', step = 0.08, length = 0.14, gain = 0.12 } = {}) {
   if (!state.settings.sound) return;
   try {
     const ctx = (audio.ctx ||= new AudioContext());
@@ -252,7 +293,7 @@ function tone(freqs, { type = 'sine', step = 0.08, length = 0.14, gain = 0.12 } 
     });
   } catch { /* sound is optional */ }
 }
-const sfx = {
+export const sfx = {
   // Each answer in a streak sounds a bit higher.
   right: (streak) => tone([523 * 2 ** (Math.min(streak, 12) / 12), 784 * 2 ** (Math.min(streak, 12) / 12)]),
   wrong: () => { tone([180, 140], { type: 'sawtooth', gain: 0.06 }); navigator.vibrate?.(70); },
@@ -264,7 +305,7 @@ const sfx = {
 };
 
 /** "+150" rising from an element. */
-function popup(near, text, cls = '') {
+export function popup(near, text, cls = '') {
   const screen = near.closest('.game-screen');
   if (!screen) return;
   const a = near.getBoundingClientRect();
@@ -278,14 +319,14 @@ function popup(near, text, cls = '') {
   setTimeout(() => el.remove(), 900);
 }
 
-const shake = (el) => {
+export const shake = (el) => {
   el.classList.remove('shake-screen');
   void el.offsetWidth; // restart the animation
   el.classList.add('shake-screen');
 };
 
 /** 3, 2, 1, start: a moment to get ready. Resolves when the game should begin. */
-function countdown(screen) {
+export function countdown(screen) {
   return new Promise((resolve) => {
     const el = document.createElement('div');
     el.className = 'countdown';
@@ -308,9 +349,9 @@ function countdown(screen) {
 }
 
 /** setTimeout that does nothing once the game screen is gone. */
-const later = (root, fn, ms) => setTimeout(() => root.isConnected && fn(), ms);
+export const later = (root, fn, ms) => setTimeout(() => root.isConnected && fn(), ms);
 
-function frame(root, { title, stats }) {
+export function frame(root, { title, stats, quit = '#/games' }) {
   root.innerHTML = `
     <div class="game-screen">
       <header class="game-top">
@@ -320,7 +361,7 @@ function frame(root, { title, stats }) {
       </header>
       <main class="game-body"></main>
     </div>`;
-  root.querySelector('[data-quit]').onclick = () => go('#/games', { replace: true });
+  root.querySelector('[data-quit]').onclick = () => go(quit, { replace: true });
   return { screen: root.querySelector('.game-screen'), body: root.querySelector('.game-body'), stats: root.querySelector('.game-stats') };
 }
 
@@ -342,7 +383,7 @@ const optionsHtml = (q) => q.options.map((o, i) => `<button class="option game-o
  * One question on screen: options, a verdict on tap, the points for it.
  * onAnswer({ ok, points, button }) is called once.
  */
-function ask(box, q, streak, onAnswer) {
+export function ask(box, q, streak, onAnswer) {
   box.querySelector('.game-q').innerHTML = questionHtml(q);
   const opts = box.querySelector('.game-options');
   opts.classList.toggle('options-row', q.options.length === 2);
@@ -382,15 +423,7 @@ function finish(mode, scope, result) {
   const record = result.score > 0 && (!old || result.score > old.score);
   if (record || (old && stars > old.stars)) g.best[key] = { score: Math.max(result.score, old?.score ?? 0), stars: Math.max(stars, old?.stars ?? 0) };
   if (mode === 'rope' && result.extra.won) g.beaten[result.extra.bot] = true;
-  g.played = (g.played ?? 0) + 1;
-  const xp = Math.min(XP_PER_GAME, result.right * XP_PER_RIGHT, xpLeftToday());
-  if (xp) {
-    g.xpDay.xp += xp;
-    logToday({ xp });
-  }
-  save();
-  syncSoon();
-  const capped = result.right * XP_PER_RIGHT > xp;
+  const xpHtml = awardXp(result.right);
   const lost = mode === 'rope' && !result.extra.won;
   (lost ? sfx.lose : sfx.win)();
   render(`
@@ -403,7 +436,7 @@ function finish(mode, scope, result) {
         <p class="game-score"><b>${result.score}</b> pkt</p>
         <p>${record && old ? `Poprzedni rekord: ${old.score} pkt` : old ? `Rekord: ${old.score} pkt` : 'Pierwszy wynik, od razu rekord.'}</p>
         ${result.lines.map((l) => `<p>${l}</p>`).join('')}
-        <p class="game-xp">+${xp} XP${capped ? `<small>${xpLeftToday() ? `limit na grę: ${XP_PER_GAME}` : 'dzienny limit XP z gier wyczerpany'}</small>` : ''}</p>
+        ${xpHtml}
       </section>
       ${mode === 'sprint' || mode === 'memory' ? `<p class="muted small center">Gwiazdki: ${info.stars.map((t, i) => `${'★'.repeat(i + 1)} od ${t}`).join(' · ')} pkt</p>` : ''}
       ${result.mistakes.length ? `
@@ -657,6 +690,7 @@ function runMemory(app, courses, done) {
   let open = [];
   let pairsOnBoard = 0;
   let foundOnBoard = 0;
+  let peek = null; // the board being looked at, until play starts
 
   const deal = () => {
     const n = Math.min(MEMORY.boards[Math.min(board, MEMORY.boards.length - 1)], all.length);
@@ -669,14 +703,30 @@ function runMemory(app, courses, done) {
     grid.style.setProperty('--cols', cards.length > 12 || cards.length === 8 ? 4 : 3);
     grid.innerHTML = cards.map((c, i) => `
       <button class="mem-card up side-${c.side}" data-i="${i}"><span class="mem-back" aria-hidden="true">?</span><span class="mem-face">${esc(c.text)}</span></button>`).join('');
-    // A look at every card first: it is a memory game.
+    // A good look at every card first, with the clock stopped; starting early earns a bonus.
     running = false;
-    banner.textContent = `Plansza ${board + 1}: zapamiętaj!`;
-    later(app, () => {
+    const ms = MEMORY.peekMs(n);
+    const shown = performance.now();
+    const token = {};
+    peek = token;
+    banner.innerHTML = `
+      <span>Plansza ${board + 1}: zapamiętaj karty!</span>
+      <button class="btn btn-primary mem-ready" style="--peek:${ms}ms">Gotowe, gram ▶</button>`;
+    const begin = (early) => {
+      if (peek !== token) return;
+      peek = null;
+      const bonus = early ? MEMORY.readyBonus * Math.floor((ms - (performance.now() - shown)) / 1000) : 0;
+      if (bonus > 0) {
+        score += bonus;
+        stats.textContent = `${score} pkt`;
+        popup(bar, `+${bonus} za szybki start`, 'pop-combo');
+      }
       grid.querySelectorAll('.mem-card').forEach((x) => x.classList.remove('up'));
       banner.textContent = 'Łącz w pary!';
       running = true;
-    }, MEMORY.peekMs(n));
+    };
+    banner.querySelector('.mem-ready').onclick = () => begin(true);
+    later(app, () => begin(false), ms);
   };
 
   grid.onclick = (e) => {

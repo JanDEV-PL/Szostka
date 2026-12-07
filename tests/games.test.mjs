@@ -1,27 +1,14 @@
 // Games made of the student's tasks: a time attack scored for speed and streaks, a tug of war
 // against a robot and a memory board that grows. Records, stars and capped XP are kept; the
 // study plan and the memory model are not touched.
-import fs from 'fs';
-import { chromium, phone, welcome, BASE, OUT } from './lib.mjs';
+import { chromium, phone, welcome, gameKey, answerGame, BASE, OUT } from './lib.mjs';
 
 const errors = [];
 const check = (ok, msg) => {
   if (!ok) throw new Error(`FAIL: ${msg}`);
   console.log('ok:', msg);
 };
-const set = JSON.parse(fs.readFileSync(new URL('../sets/chemia-atom.json', import.meta.url), 'utf8'));
-// The answer key, by the question as a game shows it.
-const key = new Map();
-const partners = new Map(); // a text can have several partners across tasks
-const pair = (a, b) => { for (const [x, y] of [[a, b], [b, a]]) partners.set(x, (partners.get(x) ?? new Set()).add(y)); };
-for (const t of set.tasks) {
-  if (t.type === 'truefalse') key.set(t.q, t.answer ? 'Prawda' : 'Fałsz');
-  if (t.type === 'choice') key.set(t.q, t.options[t.answer]);
-  if (t.type === 'flashcard') { key.set(t.q, t.answer); pair(t.q, t.answer); }
-  if (t.type === 'cloze') { const q = t.q.replace('___', '…'); key.set(q, t.accept[0]); pair(q, t.accept[0]); }
-  if (t.type === 'match') for (const [l, r] of t.pairs) { key.set(l, r); pair(l, r); }
-  if (t.type === 'error') { key.set(t.q, t.wrong); pair(t.wrong, t.fix); }
-}
+const { key, partners } = gameKey('chemia-atom');
 // The same scoring as the game: base for the answer, a bonus for speed, times the streak.
 const points = (options, ms, streak) => {
   const base = options === 2 ? 50 : 100;
@@ -30,14 +17,7 @@ const points = (options, ms, streak) => {
 const saved = async (page) => (await page.waitForTimeout(300), page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1'))));
 const xpToday = async (page) => Object.values((await saved(page)).log).reduce((s, d) => s + (d.xp || 0), 0);
 const question = async (page) => (await page.textContent('.game-q h3')).trim();
-const answerNow = async (page, right) => {
-  const q = await question(page);
-  const answer = key.get(q);
-  if (!answer) throw new Error(`no key for ${q}`);
-  const opts = await page.$$eval('.game-option', (os) => os.map((o) => o.textContent));
-  await page.click(`.game-option >> nth=${right ? opts.indexOf(answer) : opts.findIndex((o) => o !== answer)}`);
-  return opts.length;
-};
+const answerNow = async (page, right) => (await answerGame(page, key, right)).options;
 const stars = (page) => page.$eval('.big-stars .stars', (e) => e.getAttribute('aria-label'));
 const freeze = async (page) => page.clock.pauseAt(await page.evaluate(() => Date.now() + 20));
 const score = async (page) => Number((await page.textContent('.game-stats')).replace(/\D/g, ''));
@@ -60,7 +40,7 @@ await page.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
 await page.goto(`${BASE}?g#/`);
 await page.click('.tabbar a:has-text("Gry")');
 await page.waitForSelector('.game-cards');
-check((await page.$$('.game-card[href]')).length === 3, 'three games are ready from the test\'s tasks');
+check((await page.$$('.game-card[href]')).length === 4, 'four games are ready from the test\'s tasks');
 check(!/Rekord/.test(await page.textContent('.game-cards')), 'old records counted the old way are gone');
 await page.screenshot({ path: `${OUT}/g01-games.png`, fullPage: true });
 
@@ -112,10 +92,13 @@ const faces = () => page.$$eval('.mem-face', (f) => f.map((x) => x.textContent))
 let texts = await faces();
 check(texts.length === 8 && (await page.$$('.mem-card.up')).length === 8, 'board 1: 4 pairs, all shown to remember');
 await page.screenshot({ path: `${OUT}/g04-memory-peek.png` });
-await page.clock.runFor(1000);
-check((await page.$$('.mem-card.up')).length === 8, 'still shown a second later');
-await page.clock.runFor(1000);
-check((await page.$$('.mem-card.up')).length === 0, 'then turned over');
+await page.clock.runFor(4000);
+check((await page.$$('.mem-card.up')).length === 8, 'still shown 4 s later, the clock stopped');
+check(/90 s/.test(await page.textContent('.timer-s')), 'the game clock waits while looking');
+await page.click('.mem-ready');
+check((await page.$$('.mem-card.up')).length === 0, '"Ready" turns them over');
+const readyBonus = await score(page);
+check(readyBonus > 0 && readyBonus % 20 === 0, `with a bonus for the seconds left: ${readyBonus} pkt`);
 const solve = async (texts, wrongFirst) => {
   const done = new Set();
   for (let i = 0; i < texts.length; i++) {
@@ -135,19 +118,20 @@ const solve = async (texts, wrongFirst) => {
 };
 await solve(texts, false);
 // 100, 150, 200, 250 for the streak, 300 for the board.
-check(await score(page) === 1000, `board 1 cleared in a streak: ${await score(page)} pkt`);
+check(await score(page) === readyBonus + 1000, `board 1 cleared in a streak: ${await score(page)} pkt`);
 await page.clock.runFor(800);
 texts = await faces();
 check(texts.length === 12, 'board 2: 6 pairs');
-await page.clock.runFor(2400);
+await page.clock.runFor(10_000); // 10 s to look at 6 pairs, then it starts by itself
+check((await page.$$('.mem-card.up')).length === 0, 'without "Ready" the cards turn over after 10 s');
 await solve(texts, true);
-check(await score(page) === 1000 + 100 + 150 + 200 + 250 + 300 + 300 + 600, `board 2 after a miss: ${await score(page)} pkt`);
+check(await score(page) === readyBonus + 1000 + 100 + 150 + 200 + 250 + 300 + 300 + 600, `board 2 after a miss: ${await score(page)} pkt`);
 await page.clock.runFor(800);
 await page.screenshot({ path: `${OUT}/g05-memory.png` });
-await page.clock.runFor(75_000);
+await page.clock.runFor(140_000);
 await page.waitForSelector('.game-result');
 check(/Pary: 10 · plansze: 2 · chybione: 1/.test(await page.textContent('.game-result')), 'the result counts pairs, boards and misses');
-check(await stars(page) === '2 z 3 gwiazdek', '2900 points are worth two stars');
+check(await stars(page) === '2 z 3 gwiazdek', 'over 2800 points are worth two stars');
 await page.screenshot({ path: `${OUT}/g06-memory-done.png`, fullPage: true });
 
 // Tug of war: an easy robot that keeps missing is pulled over in five right answers.

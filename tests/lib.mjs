@@ -1,5 +1,6 @@
 // Shared helpers for the end-to-end tests (Playwright).
 import { createRequire } from 'module';
+import { readFileSync } from 'fs';
 export const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const { DEMO } = await import(new URL('../js/demo.js', import.meta.url));
 const byQ = new Map(DEMO.tasks.map((t) => [t.q, t]));
@@ -59,4 +60,31 @@ export async function playLesson(page, accuracy = 0.85, seed = 7) {
     await page.click('[data-l="next"]');
   }
   throw new Error('lesson too long');
+}
+
+/** Answers to a ready set's tasks, by the question as games show it, and memory card partners. */
+export function gameKey(setName) {
+  const set = JSON.parse(readFileSync(new URL(`../sets/${setName}.json`, import.meta.url), 'utf8'));
+  const key = new Map();
+  const partners = new Map(); // a text can have several partners across tasks
+  const pair = (a, b) => { for (const [x, y] of [[a, b], [b, a]]) partners.set(x, (partners.get(x) ?? new Set()).add(y)); };
+  for (const t of set.tasks) {
+    if (t.type === 'truefalse') key.set(t.q, t.answer ? 'Prawda' : 'Fałsz');
+    if (t.type === 'choice') key.set(t.q, t.options[t.answer]);
+    if (t.type === 'flashcard') { key.set(t.q, t.answer); pair(t.q, t.answer); }
+    if (t.type === 'cloze') { const q = t.q.replace('___', '…'); key.set(q, t.accept[0]); pair(q, t.accept[0]); }
+    if (t.type === 'match') for (const [l, r] of t.pairs) { key.set(l, r); pair(l, r); }
+    if (t.type === 'error') { key.set(t.q, t.wrong); pair(t.wrong, t.fix); }
+  }
+  return { key, partners };
+}
+
+/** Taps a game option: the right one or any wrong one. Returns the question and its options. */
+export async function answerGame(page, key, right) {
+  const q = (await page.textContent('.game-q h3')).trim();
+  const answer = key.get(q);
+  if (!answer) throw new Error(`no key for ${q}`);
+  const opts = await page.$$eval('.game-option', (os) => os.map((o) => o.textContent));
+  await page.click(`.game-option >> nth=${right ? opts.indexOf(answer) : opts.findIndex((o) => o !== answer)}`);
+  return { q, answer, options: opts.length };
 }

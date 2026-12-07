@@ -25,6 +25,7 @@ function defaults() {
     classroom: null, // { db, code, name, seenSets: [], importedSets: { setId: courseId } }
     memory: { factor: 1, reviews: 0 }, // personal memory speed, see calibrate() in srs.js
     games: { scope: 'all', best: {}, beaten: {}, played: 0, xpDay: null }, // see games.js; best: { 'mode|scope': { score, stars } }
+    pet: null, // the pet game, see pet.js
   };
 }
 
