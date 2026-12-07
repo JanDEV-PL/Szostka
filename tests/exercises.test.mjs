@@ -120,20 +120,40 @@ await page.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
   flush();
 }));
 await page.reload();
-await page.waitForSelector('.set-news');
+await page.waitForSelector('.set-news', { timeout: 15000 });
 const news = (await page.textContent('.set-news')).replace(/\s+/g, ' ');
-check(/14 nowych zadań/.test(news) && /poprawione odpowiedzi w 1 zadaniu/.test(news) && /znajdź błąd/.test(news), `the course page offers the set's news: ${news.trim().slice(0, 200)}`);
+check(/14 nowych zadań/.test(news) && /poprawione odpowiedzi w 1 zadaniu/.test(news) && /znajdź błąd/.test(news), `the set's changes are put in by themselves and shown: ${news.trim().slice(0, 200)}`);
 check(/nowa nazwa: „Dział 2: Chemiczne podstawy życia”/.test(news) && /1 lekcja napisana od nowa/.test(news) && /1 zadanie przeniesione/.test(news)
   && /bez 1 zadania, których nie ma już/.test(news) && /bez 1 starej lekcji/.test(news), 'renamed, a lesson rewritten, a task moved, a task and a lesson taken out');
 await page.screenshot({ path: `${OUT}/e-set-news.png` });
-await page.click('[data-act=setUpdate]');
+await page.reload();
 await page.waitForSelector('.course-hero');
-await page.waitForTimeout(400);
-check(!(await page.$('.set-news')), 'after updating, nothing more is offered');
+await page.waitForTimeout(3500);
+check(!(await page.$('.set-news')), 'the news is shown once');
 const bio = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.at(-1));
 check(bio.items.length === 65 && bio.items.find((it) => it.accept?.includes('CHONPS')).accept.includes('CHNOPS') && bio.items[0].srs?.reps === 2, 'new tasks and fixed answers are in, progress kept');
 check(bio.topic === 'Dział 2: Chemiczne podstawy życia' && bio.items[0].concept === 'Skład chemiczny organizmów' && !bio.items.some((it) => it.id === 'old1'), 'the new name, the task under its new topic, the old task gone');
 check(bio.lessons.length === 7 && !bio.lessons.some((l) => l.id === 'oldL') && bio.lessons[0].text.includes('Makroelementy') && bio.lessons[0].read === '2026-12-01', 'lessons: the old one gone, the rewritten one in place');
+
+// A test made from a set's JSON (not from the list) with a task since fixed: the app notices
+// on start, wherever the student is, and swaps the task.
+await page.goto(`${BASE}?fz#z=fizyka-7-dzial-2`);
+await page.click('text=Dodaj do moich');
+await page.waitForSelector('.course-hero');
+await page.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
+  const c = state.courses.at(-1);
+  const it = c.items.find((x) => x.type === 'error' && x.q.startsWith('W wyższej temperaturze'));
+  Object.assign(it, { q: 'Gdy temperatura spada, cząsteczki poruszają się szybciej.', wrong: 'szybciej', fix: 'wolniej', srs: { S: 2, last: Date.now(), reps: 1, lapses: 0, due: Date.now() } });
+  flush();
+}));
+await page.goto(`${BASE}?fz2#/stats`);
+await page.waitForSelector('.toast:has-text("Poprawiono gotowe zestawy")', { timeout: 15000 });
+const fiz = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.at(-1));
+check(!fiz.items.some((x) => x.q.startsWith('Gdy temperatura spada')) && fiz.items.some((x) => x.q.startsWith('W wyższej temperaturze')) && fiz.items.length === 43, 'the faulty task is swapped by itself');
+const listed = await page.evaluate(() => fetch('sets/index.json').then((r) => r.json()));
+await page.goto(`${BASE}?n#/new`);
+await page.waitForSelector('.ready-list');
+check(!(await page.$('.ready-list a[href="#z=fizyka-7-dzial-2"]')) && listed.some((x) => x.hidden), 'a hidden set is not offered on the list');
 
 console.log('errors', JSON.stringify(errors));
 await b.close();

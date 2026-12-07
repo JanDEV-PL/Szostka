@@ -1,0 +1,673 @@
+{
+  "subject": "Fizyka",
+  "topic": "Klasa 7, dział 2: Właściwości i budowa materii",
+  "lessons": [
+    {
+      "concept": "Budowa materii i dyfuzja",
+      "title": "Wszystko jest zbudowane z drobinek",
+      "text": "Każda substancja – woda, powietrze, twoja ławka – jest zbudowana z malutkich **cząsteczek** i **atomów**. Są tak małe, że nie zobaczysz ich nawet pod zwykłym mikroskopem.\nCząsteczki są w **ciągłym, chaotycznym ruchu** i nigdy się nie zatrzymują. Im **wyższa temperatura**, tym poruszają się **szybciej**. Między cząsteczkami są **wolne przestrzenie**. Dlatego po zmieszaniu 50 cm³ wody i 50 cm³ spirytusu dostajemy trochę **mniej niż 100 cm³** mieszaniny: mniejsze cząsteczki wchodzą w luki między większymi.\nRuch cząsteczek powoduje **dyfuzję**, czyli samorzutne mieszanie się substancji. Czujesz zapach perfum w całym pokoju, a kropla soku barwi wodę w szklance bez mieszania. Dyfuzja jest **najszybsza w gazach**, wolniejsza w cieczach, a **najwolniejsza w ciałach stałych**. W ciepłej wodzie zachodzi szybciej niż w zimnej. Ruch cząsteczek widać też pośrednio: drobne pyłki w wodzie same drgają i skaczą – to **ruchy Browna**.",
+      "points": [
+        "Materia = cząsteczki i atomy",
+        "Cząsteczki ciągle się poruszają, szybciej w wyższej temperaturze",
+        "Między cząsteczkami są przerwy",
+        "Dyfuzja: samorzutne mieszanie się substancji",
+        "Dyfuzja: gazy najszybciej, ciała stałe najwolniej"
+      ],
+      "example": "Herbata w gorącej wodzie barwi się szybciej niż w zimnej, bo cząsteczki szybciej się poruszają."
+    },
+    {
+      "concept": "Siły międzycząsteczkowe",
+      "title": "Cząsteczki się przyciągają",
+      "text": "Cząsteczki się **przyciągają**. Przyciąganie cząsteczek **tej samej substancji** to **siły spójności**: dzięki nim kropla wody trzyma się w całości. Przyciąganie cząsteczek **różnych substancji** to **siły przylegania**: dzięki nim woda moczy szybę, a klej trzyma papier.\nNa powierzchni cieczy cząsteczki są przyciągane tylko w dół i na boki, więc powierzchnia zachowuje się jak **cienka, sprężysta błonka**. To **napięcie powierzchniowe**. Dzięki niemu nartnik chodzi po wodzie, spinacz położony ostrożnie nie tonie, a małe krople są okrągłe. **Płyn do mycia naczyń zmniejsza napięcie powierzchniowe** – wtedy spinacz od razu tonie.\nW szklanej rurce woda przylega do szkła mocniej, niż przyciąga sama siebie, więc jej powierzchnia wygina się w dołek: **menisk wklęsły**. Rtęć jest odwrotnie – mocniej przyciąga samą siebie, więc tworzy **menisk wypukły**. W bardzo cienkich rurkach i szczelinach woda sama wspina się w górę – to **zjawisko włoskowatości**. Dzięki niemu ręcznik papierowy wsysa wodę, a woda wędruje w górę roślin.",
+      "points": [
+        "Spójność: przyciąganie cząsteczek tej samej substancji",
+        "Przyleganie: przyciąganie cząsteczek różnych substancji",
+        "Napięcie powierzchniowe = „błonka” na powierzchni cieczy",
+        "Detergent zmniejsza napięcie powierzchniowe",
+        "Woda – menisk wklęsły, rtęć – wypukły",
+        "Włoskowatość: ciecz wznosi się w cienkich rurkach"
+      ],
+      "example": "Kostka cukru dotknięta herbatą od dołu cała robi się mokra: herbata wspina się w szczelinach między kryształkami (włoskowatość)."
+    },
+    {
+      "concept": "Stany skupienia",
+      "title": "Ciało stałe, ciecz i gaz",
+      "text": "Substancje mogą być **ciałami stałymi**, **cieczami** albo **gazami**. Różnią się tym, jak blisko są cząsteczki i jak mocno się przyciągają.\nW **ciele stałym** cząsteczki są bardzo blisko, mocno się przyciągają i tylko **drgają** w miejscu. Dlatego ciało stałe ma **własny kształt i objętość** i prawie nie da się go ścisnąć. W **kryształach** (sól, cukier, lód, metale) cząsteczki ułożone są w regularny wzór, a w **ciałach bezpostaciowych** (szkło, wosk, plastik) – bez porządku.\nW **cieczy** cząsteczki też są blisko, ale mogą się **przesuwać**. Ciecz ma **stałą objętość**, ale **przyjmuje kształt naczynia** i prawie nie da się jej ścisnąć. W **gazie** cząsteczki są **daleko od siebie**, słabo się przyciągają i szybko latają. Gaz **wypełnia całe naczynie** i łatwo go **ścisnąć** (jak powietrze w pompce).\nCiała stałe różnią się też zachowaniem pod wpływem siły. **Sprężyste** wracają do kształtu (gumka, sprężyna), **plastyczne** zostają odkształcone (plastelina, glina), a **kruche** pękają (szkło, porcelana).",
+      "points": [
+        "Ciało stałe: własny kształt i objętość, cząsteczki drgają",
+        "Ciecz: stała objętość, kształt naczynia",
+        "Gaz: wypełnia całe naczynie, łatwo go ścisnąć",
+        "Kryształy – uporządkowane, bezpostaciowe – bez porządku",
+        "Sprężyste, plastyczne, kruche"
+      ],
+      "example": "Strzykawkę z powietrzem łatwo ścisnąć, a strzykawki z wodą prawie wcale – w gazie cząsteczki są daleko od siebie."
+    },
+    {
+      "concept": "Gęstość",
+      "title": "Co jest cięższe: kilogram pierza czy żelaza?",
+      "text": "Kilogram pierza i kilogram żelaza ważą **tyle samo**! Pierze zajmuje jednak dużo więcej miejsca. Mówimy, że żelazo ma **większą gęstość**.\n**Gęstość** mówi, jaka jest masa 1 cm³ albo 1 m³ substancji. Liczymy ją, dzieląc **masę przez objętość**: **ρ = m / V** (ρ to grecka litera „ro”). Jednostką gęstości w układzie SI jest **kg/m³**, a często używa się też **g/cm³**. Zapamiętaj: **1 g/cm³ = 1000 kg/m³**.\nGęstość jest **cechą substancji**: mały i duży kawałek żelaza mają taką samą gęstość. Woda ma gęstość **1 g/cm³**, czyli **1000 kg/m³** – dlatego 1 litr wody ma masę 1 kg. Lód (ok. 920 kg/m³) ma mniejszą gęstość niż woda, więc pływa. Aluminium ma ok. 2700 kg/m³, żelazo ok. 7800 kg/m³, rtęć 13 600 kg/m³, a powietrze tylko ok. 1,3 kg/m³.\nZe wzoru można też obliczyć masę: **m = ρ · V**, albo objętość: **V = m / ρ**.",
+      "points": [
+        "Gęstość: ρ = m / V",
+        "Jednostki: kg/m³ i g/cm³",
+        "1 g/cm³ = 1000 kg/m³",
+        "Woda: 1 g/cm³ = 1000 kg/m³",
+        "m = ρ · V,  V = m / ρ"
+      ],
+      "example": "Kostka aluminium ma objętość 10 cm³ i masę 27 g. Gęstość: 27 g : 10 cm³ = 2,7 g/cm³, czyli 2700 kg/m³."
+    },
+    {
+      "concept": "Wyznaczanie gęstości",
+      "title": "Jak zmierzyć gęstość?",
+      "text": "Żeby wyznaczyć gęstość, trzeba zmierzyć **masę** i **objętość**, a potem podzielić masę przez objętość.\n**Masę** mierzymy **wagą**. **Objętość** zależy od kształtu ciała. Dla **prostopadłościanu** mierzymy linijką długość, szerokość i wysokość i mnożymy: **V = a · b · c**. Objętość cieczy odczytujemy z **menzurki** (cylindra miarowego). Pamiętaj: **1 ml = 1 cm³**, a **1 l = 1 dm³ = 1000 cm³**.\nObjętość ciała o **nieregularnym kształcie**, np. kamyka, mierzymy **metodą zanurzeniową**. Do menzurki nalewamy wody i odczytujemy poziom. Wrzucamy kamyk i znowu odczytujemy poziom. **Różnica poziomów** to objętość kamyka. Odczytując menzurkę, patrzymy **na wysokości powierzchni cieczy**, przy dolnej krawędzi menisku.",
+      "points": [
+        "Masa – waga, objętość – linijka albo menzurka",
+        "Prostopadłościan: V = a · b · c",
+        "1 ml = 1 cm³, 1 l = 1000 cm³",
+        "Nieregularne ciało: różnica poziomów wody w menzurce",
+        "Odczyt menzurki: oko na wysokości cieczy"
+      ],
+      "example": "Woda w menzurce: 50 ml. Po wrzuceniu kamyka: 70 ml. Objętość kamyka: 70 − 50 = 20 cm³. Jeśli kamyk ma 50 g, to ma gęstość 50 : 20 = 2,5 g/cm³."
+    }
+  ],
+  "tasks": [
+    {
+      "type": "flashcard",
+      "q": "Co to jest dyfuzja?",
+      "answer": "Samorzutne mieszanie się substancji spowodowane ruchem cząsteczek.",
+      "difficulty": 1,
+      "concept": "Budowa materii i dyfuzja",
+      "explain": "Dyfuzja zachodzi sama, bez mieszania, bo cząsteczki ciągle się poruszają."
+    },
+    {
+      "type": "choice",
+      "q": "W jakim stanie skupienia dyfuzja zachodzi najszybciej?",
+      "options": [
+        "W gazach",
+        "W cieczach",
+        "W ciałach stałych",
+        "Wszędzie tak samo"
+      ],
+      "answer": 0,
+      "difficulty": 1,
+      "concept": "Budowa materii i dyfuzja",
+      "explain": "W gazach cząsteczki są daleko od siebie i poruszają się najszybciej."
+    },
+    {
+      "type": "truefalse",
+      "q": "W ciepłej wodzie barwnik rozchodzi się szybciej niż w zimnej.",
+      "answer": true,
+      "difficulty": 1,
+      "concept": "Budowa materii i dyfuzja",
+      "explain": "W wyższej temperaturze cząsteczki poruszają się szybciej."
+    },
+    {
+      "type": "choice",
+      "q": "Zmieszano 50 cm³ wody i 50 cm³ spirytusu. Ile wyszło mieszaniny?",
+      "options": [
+        "Trochę mniej niż 100 cm³",
+        "Dokładnie 100 cm³",
+        "Trochę więcej niż 100 cm³",
+        "50 cm³"
+      ],
+      "answer": 0,
+      "difficulty": 2,
+      "concept": "Budowa materii i dyfuzja",
+      "explain": "Część cząsteczek wchodzi w przerwy między innymi cząsteczkami."
+    },
+    {
+      "type": "cloze",
+      "q": "Chaotyczne ruchy drobnych pyłków zawieszonych w wodzie to ruchy ___.",
+      "accept": [
+        "Browna"
+      ],
+      "difficulty": 2,
+      "concept": "Budowa materii i dyfuzja",
+      "explain": "Zauważył je Robert Brown, oglądając pyłki kwiatowe pod mikroskopem."
+    },
+    {
+      "type": "multi",
+      "q": "Które zjawiska są przykładami dyfuzji?",
+      "options": [
+        "Zapach perfum rozchodzi się po pokoju",
+        "Herbata barwi wodę w szklance",
+        "Woda wrze w czajniku",
+        "Lód topi się na słońcu"
+      ],
+      "answers": [
+        0,
+        1
+      ],
+      "difficulty": 2,
+      "concept": "Budowa materii i dyfuzja",
+      "explain": "Gotowanie wody i topnienie lodu to zmiany stanu skupienia, a nie mieszanie się substancji."
+    },
+    {
+      "type": "order",
+      "q": "Ułóż od najszybszej do najwolniejszej dyfuzji",
+      "sequence": [
+        "W gazie",
+        "W cieczy",
+        "W ciele stałym"
+      ],
+      "difficulty": 2,
+      "concept": "Budowa materii i dyfuzja",
+      "explain": "Im dalej cząsteczki od siebie i im swobodniej się poruszają, tym szybciej się mieszają."
+    },
+    {
+      "type": "error",
+      "q": "W wyższej temperaturze dyfuzja zachodzi wolniej, bo cząsteczki poruszają się wtedy szybciej.",
+      "wrong": "wolniej",
+      "fix": "szybciej",
+      "difficulty": 2,
+      "concept": "Budowa materii i dyfuzja",
+      "explain": "Im wyższa temperatura, tym szybciej poruszają się cząsteczki, więc dyfuzja też przyspiesza."
+    },
+    {
+      "type": "match",
+      "q": "Połącz nazwę z opisem",
+      "pairs": [
+        [
+          "Siły spójności",
+          "Przyciąganie cząsteczek tej samej substancji"
+        ],
+        [
+          "Siły przylegania",
+          "Przyciąganie cząsteczek różnych substancji"
+        ],
+        [
+          "Napięcie powierzchniowe",
+          "Powierzchnia cieczy działa jak błonka"
+        ]
+      ],
+      "difficulty": 1,
+      "concept": "Siły międzycząsteczkowe",
+      "explain": "Spójność – ta sama substancja, przyleganie – różne substancje."
+    },
+    {
+      "type": "choice",
+      "q": "Dlaczego nartnik może chodzić po wodzie?",
+      "options": [
+        "Dzięki napięciu powierzchniowemu",
+        "Bo jest cięższy od wody",
+        "Dzięki dyfuzji",
+        "Bo woda jest ciałem stałym"
+      ],
+      "answer": 0,
+      "difficulty": 1,
+      "concept": "Siły międzycząsteczkowe",
+      "explain": "Powierzchnia wody zachowuje się jak sprężysta błonka."
+    },
+    {
+      "type": "truefalse",
+      "q": "Płyn do mycia naczyń zmniejsza napięcie powierzchniowe wody.",
+      "answer": true,
+      "difficulty": 1,
+      "concept": "Siły międzycząsteczkowe",
+      "explain": "Dlatego spinacz pływający po wodzie tonie po dodaniu kropli płynu."
+    },
+    {
+      "type": "sort",
+      "q": "Menisk wklęsły czy wypukły?",
+      "groups": [
+        {
+          "name": "Wklęsły",
+          "items": [
+            "Woda w szklanej rurce",
+            "Przyleganie silniejsze niż spójność"
+          ]
+        },
+        {
+          "name": "Wypukły",
+          "items": [
+            "Rtęć w szklanej rurce",
+            "Spójność silniejsza niż przyleganie"
+          ]
+        }
+      ],
+      "difficulty": 3,
+      "concept": "Siły międzycząsteczkowe",
+      "explain": "Woda mocniej przylega do szkła, niż przyciąga samą siebie. Rtęć – odwrotnie."
+    },
+    {
+      "type": "cloze",
+      "q": "Wznoszenie się wody w bardzo cienkich rurkach to zjawisko ___.",
+      "accept": [
+        "włoskowatości",
+        "włoskowatość",
+        "kapilarności",
+        "kapilarność"
+      ],
+      "difficulty": 2,
+      "concept": "Siły międzycząsteczkowe",
+      "explain": "Łacińskie słowo „capillus” to włos, stąd też nazwa „kapilarność”."
+    },
+    {
+      "type": "multi",
+      "q": "Gdzie wykorzystuje się albo widać zjawisko włoskowatości?",
+      "options": [
+        "Ręcznik papierowy wsysa wodę",
+        "Woda wędruje w górę łodygi rośliny",
+        "Kostka cukru nasiąka herbatą",
+        "Nartnik chodzi po wodzie",
+        "Zapach ciasta czuć w całym domu"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "difficulty": 2,
+      "concept": "Siły międzycząsteczkowe",
+      "explain": "Nartnik to napięcie powierzchniowe, a zapach – dyfuzja."
+    },
+    {
+      "type": "error",
+      "q": "Kropla wody trzyma się w całości dzięki siłom przylegania.",
+      "wrong": "przylegania",
+      "fix": "spójności",
+      "difficulty": 2,
+      "concept": "Siły międzycząsteczkowe",
+      "explain": "Kroplę trzymają razem siły między cząsteczkami wody, czyli siły spójności."
+    },
+    {
+      "type": "truefalse",
+      "q": "Małe krople wody mają kształt zbliżony do kuli z powodu napięcia powierzchniowego.",
+      "answer": true,
+      "difficulty": 2,
+      "concept": "Siły międzycząsteczkowe",
+      "explain": "Napięcie powierzchniowe „ściąga” powierzchnię kropli do jak najmniejszej, czyli kulistej."
+    },
+    {
+      "type": "sort",
+      "q": "Ciało stałe, ciecz czy gaz?",
+      "groups": [
+        {
+          "name": "Ciało stałe",
+          "items": [
+            "Ołówek",
+            "Kostka lodu"
+          ]
+        },
+        {
+          "name": "Ciecz",
+          "items": [
+            "Mleko",
+            "Oliwa"
+          ]
+        },
+        {
+          "name": "Gaz",
+          "items": [
+            "Powietrze",
+            "Para wodna"
+          ]
+        }
+      ],
+      "difficulty": 1,
+      "concept": "Stany skupienia",
+      "explain": "Pomyśl, czy ma własny kształt (ciało stałe), stałą objętość (ciecz), czy wypełnia całe naczynie (gaz)."
+    },
+    {
+      "type": "match",
+      "q": "Połącz stan skupienia z jego cechą",
+      "pairs": [
+        [
+          "Ciało stałe",
+          "Ma własny kształt"
+        ],
+        [
+          "Ciecz",
+          "Przyjmuje kształt naczynia, ale ma stałą objętość"
+        ],
+        [
+          "Gaz",
+          "Wypełnia całe naczynie"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Stany skupienia",
+      "explain": "Każdy stan skupienia ma inną odległość między cząsteczkami."
+    },
+    {
+      "type": "choice",
+      "q": "Który stan skupienia najłatwiej ścisnąć?",
+      "options": [
+        "Gaz",
+        "Ciecz",
+        "Ciało stałe",
+        "Wszystkie tak samo"
+      ],
+      "answer": 0,
+      "difficulty": 1,
+      "concept": "Stany skupienia",
+      "explain": "W gazie między cząsteczkami są duże odległości."
+    },
+    {
+      "type": "truefalse",
+      "q": "W ciele stałym cząsteczki stoją zupełnie nieruchomo.",
+      "answer": false,
+      "difficulty": 2,
+      "concept": "Stany skupienia",
+      "explain": "Cząsteczki w ciele stałym drgają wokół swoich miejsc."
+    },
+    {
+      "type": "sort",
+      "q": "Kryształ czy ciało bezpostaciowe?",
+      "groups": [
+        {
+          "name": "Kryształy",
+          "items": [
+            "Sól kuchenna",
+            "Cukier",
+            "Lód"
+          ]
+        },
+        {
+          "name": "Bezpostaciowe",
+          "items": [
+            "Szkło",
+            "Wosk",
+            "Plastik"
+          ]
+        }
+      ],
+      "difficulty": 3,
+      "concept": "Stany skupienia",
+      "explain": "W kryształach cząsteczki są ułożone w regularny wzór, a w ciałach bezpostaciowych bez porządku."
+    },
+    {
+      "type": "match",
+      "q": "Połącz przedmiot z jego właściwością",
+      "pairs": [
+        [
+          "Gumka recepturka",
+          "Sprężystość"
+        ],
+        [
+          "Plastelina",
+          "Plastyczność"
+        ],
+        [
+          "Szklanka",
+          "Kruchość"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Stany skupienia",
+      "explain": "Sprężyste wraca do kształtu, plastyczne zostaje odkształcone, kruche pęka."
+    },
+    {
+      "type": "cloze",
+      "q": "Ciało, które po odkształceniu wraca do poprzedniego kształtu, jest ___.",
+      "accept": [
+        "sprężyste"
+      ],
+      "difficulty": 1,
+      "concept": "Stany skupienia",
+      "explain": "Tak zachowuje się np. sprężyna albo piłka."
+    },
+    {
+      "type": "error",
+      "q": "Ciecz przelana do innego naczynia zachowuje swój kształt.",
+      "wrong": "zachowuje",
+      "fix": "zmienia",
+      "difficulty": 2,
+      "concept": "Stany skupienia",
+      "explain": "Ciecz ma stałą objętość, ale kształt bierze od naczynia."
+    },
+    {
+      "type": "cloze",
+      "q": "Gęstość obliczamy ze wzoru: ρ = ___.",
+      "accept": [
+        "m/V",
+        "m / V",
+        "m:V",
+        "m : V"
+      ],
+      "difficulty": 1,
+      "concept": "Gęstość",
+      "explain": "Gęstość to masa podzielona przez objętość."
+    },
+    {
+      "type": "choice",
+      "q": "Która jednostka jest jednostką gęstości w układzie SI?",
+      "options": [
+        "kg/m³",
+        "kg",
+        "m³",
+        "N"
+      ],
+      "answer": 0,
+      "difficulty": 1,
+      "concept": "Gęstość",
+      "explain": "Masa w kilogramach, objętość w metrach sześciennych."
+    },
+    {
+      "type": "choice",
+      "q": "Ile to jest 1 g/cm³ w kg/m³?",
+      "options": [
+        "1000 kg/m³",
+        "1 kg/m³",
+        "100 kg/m³",
+        "0,001 kg/m³"
+      ],
+      "answer": 0,
+      "difficulty": 2,
+      "concept": "Gęstość",
+      "explain": "1 g/cm³ = 1000 kg/m³. Tyle wynosi gęstość wody."
+    },
+    {
+      "type": "truefalse",
+      "q": "Mały i duży kawałek żelaza mają taką samą gęstość.",
+      "answer": true,
+      "difficulty": 1,
+      "concept": "Gęstość",
+      "explain": "Gęstość jest cechą substancji, a nie wielkości ciała."
+    },
+    {
+      "type": "cloze",
+      "q": "Kostka ma masę 27 g i objętość 10 cm³. Jej gęstość wynosi ___ g/cm³.",
+      "accept": [
+        "2,7",
+        "2.7"
+      ],
+      "difficulty": 2,
+      "concept": "Gęstość",
+      "explain": "27 g : 10 cm³ = 2,7 g/cm³. To gęstość aluminium."
+    },
+    {
+      "type": "order",
+      "q": "Ułóż od najmniejszej do największej gęstości",
+      "sequence": [
+        "Powietrze",
+        "Lód",
+        "Woda",
+        "Żelazo"
+      ],
+      "difficulty": 2,
+      "concept": "Gęstość",
+      "explain": "Powietrze ok. 1,3, lód ok. 920, woda 1000, żelazo ok. 7800 kg/m³."
+    },
+    {
+      "type": "choice",
+      "q": "Jaką masę ma 3 litry wody?",
+      "options": [
+        "3 kg",
+        "0,3 kg",
+        "30 kg",
+        "3 g"
+      ],
+      "answer": 0,
+      "difficulty": 2,
+      "concept": "Gęstość",
+      "explain": "Woda ma gęstość 1 kg na litr: m = ρ · V = 1 kg/l · 3 l."
+    },
+    {
+      "type": "choice",
+      "q": "Dlaczego lód pływa po wodzie?",
+      "options": [
+        "Ma mniejszą gęstość niż woda",
+        "Ma większą gęstość niż woda",
+        "Jest ciałem bezpostaciowym",
+        "Ma mniejszą masę niż woda w szklance"
+      ],
+      "answer": 0,
+      "difficulty": 2,
+      "concept": "Gęstość",
+      "explain": "Lód ma gęstość ok. 920 kg/m³, a woda 1000 kg/m³."
+    },
+    {
+      "type": "flashcard",
+      "q": "Co jest cięższe: kilogram pierza czy kilogram żelaza?",
+      "answer": "Ważą tyle samo: oba mają masę 1 kg. Pierze zajmuje więcej miejsca, bo ma mniejszą gęstość.",
+      "difficulty": 1,
+      "concept": "Gęstość",
+      "explain": "Mają tę samą masę, ale żelazo ma większą gęstość, więc zajmuje mniej miejsca."
+    },
+    {
+      "type": "choice",
+      "q": "Kamień ma gęstość 2,5 g/cm³ i objętość 4 cm³. Jaką ma masę?",
+      "options": [
+        "10 g",
+        "1,6 g",
+        "6,5 g",
+        "2,5 g"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Gęstość",
+      "explain": "m = ρ · V = 2,5 g/cm³ · 4 cm³ = 10 g."
+    },
+    {
+      "type": "error",
+      "q": "Gęstość obliczamy, mnożąc masę przez objętość.",
+      "wrong": "mnożąc",
+      "fix": "dzieląc",
+      "difficulty": 2,
+      "concept": "Gęstość",
+      "explain": "Gęstość to masa podzielona przez objętość: ρ = m / V."
+    },
+    {
+      "type": "match",
+      "q": "Czym zmierzysz?",
+      "pairs": [
+        [
+          "Masę",
+          "Wagą"
+        ],
+        [
+          "Objętość cieczy",
+          "Menzurką"
+        ],
+        [
+          "Długość krawędzi",
+          "Linijką"
+        ]
+      ],
+      "difficulty": 1,
+      "concept": "Wyznaczanie gęstości",
+      "explain": "Masę mierzy waga, objętość cieczy – menzurka, wymiary – linijka."
+    },
+    {
+      "type": "cloze",
+      "q": "Objętość prostopadłościanu obliczamy ze wzoru V = ___.",
+      "accept": [
+        "a·b·c",
+        "a*b*c",
+        "abc",
+        "a b c",
+        "a x b x c",
+        "a × b × c",
+        "a·b·h",
+        "a*b*h"
+      ],
+      "difficulty": 1,
+      "concept": "Wyznaczanie gęstości",
+      "explain": "Mnożymy długość, szerokość i wysokość."
+    },
+    {
+      "type": "choice",
+      "q": "Ile cm³ ma 1 ml?",
+      "options": [
+        "1 cm³",
+        "10 cm³",
+        "100 cm³",
+        "1000 cm³"
+      ],
+      "answer": 0,
+      "difficulty": 1,
+      "concept": "Wyznaczanie gęstości",
+      "explain": "1 ml = 1 cm³, a 1 l = 1000 ml = 1000 cm³."
+    },
+    {
+      "type": "choice",
+      "q": "W menzurce było 50 ml wody. Po wrzuceniu kamyka poziom wzrósł do 70 ml. Jaką objętość ma kamyk?",
+      "options": [
+        "20 cm³",
+        "70 cm³",
+        "120 cm³",
+        "50 cm³"
+      ],
+      "answer": 0,
+      "difficulty": 2,
+      "concept": "Wyznaczanie gęstości",
+      "explain": "Objętość kamyka to różnica poziomów: 70 − 50 = 20 cm³."
+    },
+    {
+      "type": "order",
+      "q": "Masa kamyka jest już zmierzona. Ułóż dalsze kroki wyznaczania jego gęstości",
+      "sequence": [
+        "Nalej wody do menzurki i odczytaj poziom",
+        "Wrzuć kamyk i odczytaj nowy poziom",
+        "Oblicz objętość jako różnicę poziomów",
+        "Podziel masę przez objętość"
+      ],
+      "difficulty": 2,
+      "concept": "Wyznaczanie gęstości",
+      "explain": "Masę kamyka mierzymy wagą, a objętość – różnicą poziomów wody."
+    },
+    {
+      "type": "truefalse",
+      "q": "Odczytując poziom w menzurce, należy patrzeć z góry, na skos.",
+      "answer": false,
+      "difficulty": 2,
+      "concept": "Wyznaczanie gęstości",
+      "explain": "Oko powinno być na wysokości powierzchni cieczy, inaczej odczyt będzie błędny."
+    },
+    {
+      "type": "choice",
+      "q": "Klocek ma wymiary 2 cm × 3 cm × 5 cm i masę 60 g. Jaką ma gęstość?",
+      "options": [
+        "2 g/cm³",
+        "30 g/cm³",
+        "0,5 g/cm³",
+        "6 g/cm³"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Wyznaczanie gęstości",
+      "explain": "V = 2 · 3 · 5 = 30 cm³. ρ = 60 g : 30 cm³ = 2 g/cm³."
+    },
+    {
+      "type": "cloze",
+      "q": "Objętość kamyka mierzymy metodą ___, czyli wrzucając go do menzurki z wodą.",
+      "accept": [
+        "zanurzeniową",
+        "zanurzeniowa"
+      ],
+      "difficulty": 2,
+      "concept": "Wyznaczanie gęstości",
+      "explain": "Kamyk wypiera tyle wody, ile sam zajmuje miejsca."
+    }
+  ],
+  "retired": [
+    {
+      "type": "error",
+      "q": "Gdy temperatura spada, cząsteczki poruszają się szybciej."
+    },
+    {
+      "type": "error",
+      "q": "Ciecz ma stałą objętość i zachowuje własny kształt w każdym naczyniu."
+    }
+  ]
+}

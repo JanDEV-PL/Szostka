@@ -414,12 +414,12 @@ async function showReadySets() {
     return; // offline: the form alone still works
   }
   const box = document.querySelector('.ready-sets');
-  if (!box || !Array.isArray(sets) || !sets.length) return;
+  if (!box || !Array.isArray(sets) || !sets.some((s) => !s.hidden)) return;
   box.innerHTML = `
     <h2 class="section">📚 Albo weź gotowy zestaw</h2>
     <p class="muted small">Zadania i lekcje są już napisane. Ustawisz tylko datę i ocenę.</p>
     <ul class="ready-list">
-      ${sets.filter((s) => /^[a-z0-9-]{1,60}$/.test(s.name)).map((s) => `
+      ${sets.filter((s) => !s.hidden && /^[a-z0-9-]{1,60}$/.test(s.name)).map((s) => `
         <li><a class="btn btn-light btn-wide" href="#z=${s.name}">${subjectIcon(s.subject)} <span><b>${esc(s.subject)}: ${esc(s.topic)}</b>
           <small class="muted">${s.tasks} ${plural(s.tasks, 'zadanie', 'zadania', 'zadań')}${s.lessons ? ` · ${s.lessons} ${plural(s.lessons, 'lekcja', 'lekcje', 'lekcji')}` : ''}</small></span></a></li>`).join('')}
     </ul>`;
@@ -853,11 +853,25 @@ function viewCourse(id) {
   offerSetUpdate(c);
 }
 
+/** The published sets' list, once per page load (null offline). */
+let publishedIndex = null;
+function fetchSetIndex() {
+  publishedIndex ??= fetch('sets/index.json', { cache: 'no-cache' })
+    .then((res) => (res.ok ? res.json() : []))
+    .catch(() => {
+      publishedIndex = null;
+      return [];
+    });
+  return publishedIndex;
+}
+
 /**
- * A test made from a ready set gets what was added to that set later: new tasks, lessons
- * and answers a typed task now also accepts. Progress stays as it is.
+ * What a ready set changed since a test was made from it: new tasks and lessons, rewritten
+ * lessons, answers a typed task now also accepts, tasks moved to another topic, and tasks
+ * and lessons taken out (a set lists them in "retired", e.g. ones that had two right
+ * answers). Returns { topic, news, apply } or null when there is nothing new.
  */
-async function offerSetUpdate(c) {
+async function setUpdateFor(c) {
   const same = (a, b) => normalizeAnswer(a) === normalizeAnswer(b);
   const sig = (it) => `${it.type}|${it.q}`.toLowerCase();
   const lessonSig = (l) => `${normalizeAnswer(l.concept)}|${normalizeAnswer(l.title)}`;
@@ -865,20 +879,16 @@ async function offerSetUpdate(c) {
   let set;
   let raw;
   try {
-    const res = await fetch('sets/index.json', { cache: 'no-cache' });
     // A set can be renamed: its old topics stay in "aliases", so tests made from it still find it.
-    entry = (res.ok ? await res.json() : []).find((s) => same(s.subject, c.subject)
+    entry = (await fetchSetIndex()).find((s) => same(s.subject, c.subject)
       && [s.topic, ...(s.aliases ?? [])].some((t) => same(t, c.topic)));
-    if (!entry) return;
+    if (!entry) return null;
     const text = await fetchPublishedSet(entry.name);
     set = parseTasks(text);
     raw = JSON.parse(text);
   } catch {
-    return; // offline: nothing to offer
+    return null; // offline: nothing to do
   }
-  const box = $('.set-update');
-  if (!box || getCourse(c.id) !== c) return;
-  // Tasks and lessons taken out of the set, e.g. a task asking what another one asks.
   const list = (v) => (Array.isArray(v) ? v : []);
   const retired = new Set(list(raw.retired).filter((t) => t?.type && t?.q).map(sig));
   const retiredLessons = new Set(list(raw.retiredLessons).filter((l) => l?.concept && l?.title).map(lessonSig));
@@ -886,7 +896,6 @@ async function offerSetUpdate(c) {
   const fresh = set.tasks.filter((t) => !have.has(sig(t)));
   const fixes = set.tasks.filter((t) => t.type === 'cloze' && have.get(sig(t))?.type === 'cloze'
     && t.accept.some((a) => !have.get(sig(t)).accept.some((b) => same(a, b))));
-  // Tasks the set now files under another topic.
   const moved = set.tasks.filter((t) => have.has(sig(t)) && !same(have.get(sig(t)).concept || 'Ogólne', t.concept || 'Ogólne'));
   const gone = c.items.filter((it) => retired.has(sig(it)));
   const oldLessons = (c.lessons || []).filter((l) => retiredLessons.has(lessonSig(l)));
@@ -896,7 +905,7 @@ async function offerSetUpdate(c) {
   const rewritten = lessons.filter(mineOf).length;
   const added = lessons.length - rewritten;
   const renamed = !same(entry.topic, c.topic);
-  if (!fresh.length && !fixes.length && !lessons.length && !gone.length && !oldLessons.length && !moved.length && !renamed) return;
+  if (!fresh.length && !fixes.length && !lessons.length && !gone.length && !oldLessons.length && !moved.length && !renamed) return null;
   const news = [
     renamed && `nowa nazwa: „${esc(entry.topic)}”`,
     fresh.length && `${fresh.length} ${plural(fresh.length, 'nowe zadanie', 'nowe zadania', 'nowych zadań')}`,
@@ -908,15 +917,9 @@ async function offerSetUpdate(c) {
     oldLessons.length && `bez ${oldLessons.length} ${plural(oldLessons.length, 'starej lekcji', 'starych lekcji', 'starych lekcji')}`,
   ].filter(Boolean);
   const kinds = [...new Set(fresh.map((t) => TYPE_NAMES[t.type]))];
-  box.innerHTML = `
-    <section class="card-box set-news">
-      <h2>📦 Nowości w gotowym zestawie</h2>
-      <p>${news.join(', ')}${kinds.length ? ` (${kinds.join(', ').toLowerCase()})` : ''}.</p>
-      <p class="muted small">Postępy w zadaniach, które zostają, nie przepadną.</p>
-      <button class="btn btn-primary btn-wide" data-act="setUpdate">Zaktualizuj mój sprawdzian</button>
-    </section>`;
-  addActions({
-    setUpdate: () => {
+  return {
+    news: `${news.join(', ')}${kinds.length ? ` (${kinds.join(', ').toLowerCase()})` : ''}`,
+    apply() {
       for (const t of fixes) {
         const mine = have.get(sig(t));
         for (const a of t.accept) if (!mine.accept.some((b) => same(a, b))) mine.accept.push(a);
@@ -925,14 +928,50 @@ async function offerSetUpdate(c) {
       if (gone.length) c.items = c.items.filter((it) => !retired.has(sig(it)));
       if (oldLessons.length) c.lessons = c.lessons.filter((l) => !retiredLessons.has(lessonSig(l)));
       if (renamed) c.topic = entry.topic;
-      const n = addItems(c.id, fresh);
+      addItems(c.id, fresh);
       if (lessons.length) addLessons(c.id, lessons);
+      c.setNews = this.news; // shown once on the course page
       save();
-      toast(`Zestaw zaktualizowany: ${n} ${plural(n, 'nowe zadanie', 'nowe zadania', 'nowych zadań')}${lessons.length ? `, ${lessons.length} ${plural(lessons.length, 'lekcja', 'lekcje', 'lekcji')}` : ''}.`);
-      route();
     },
-  });
+  };
 }
+
+/** On the course page: a set's changes are put in at once, and the page says what changed. */
+async function offerSetUpdate(c) {
+  await startupUpdate; // the check at start may be putting the same changes in
+  if (getCourse(c.id) !== c || !$('.set-update')) return;
+  const update = await setUpdateFor(c);
+  if (update) {
+    update.apply();
+    return route();
+  }
+  if (!c.setNews) return;
+  $('.set-update').innerHTML = `
+    <section class="card-box set-news">
+      <h2>📦 Zestaw zaktualizowany</h2>
+      <p>${c.setNews}.</p>
+      <p class="muted small">Postępy w zadaniach, które zostały, nie przepadły.</p>
+    </section>`;
+  delete c.setNews;
+  save();
+}
+
+// Fixes to the ready sets reach every test made from them without anyone asking: checked
+// when the app opens, never in the middle of a lesson or game.
+async function updateReadySets() {
+  if (/^#\/(learn|test|game|quest)\//.test(location.hash)) return setTimeout(updateReadySets, 30_000);
+  const done = [];
+  for (const c of state.courses) {
+    const update = await setUpdateFor(c);
+    if (!update) continue;
+    update.apply();
+    done.push(`${c.subject}: ${c.topic}`);
+  }
+  if (!done.length) return;
+  toast(`📦 Poprawiono gotowe zestawy: ${done.join(', ')}. Postępy zostały.`);
+  if (/^(#\/?)?$|^#\/c\//.test(location.hash)) route();
+}
+const startupUpdate = new Promise((done) => setTimeout(() => done(updateReadySets()), 2500));
 
 // ---------------------------------------------------------------------------
 // Task list

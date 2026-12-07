@@ -22,5 +22,17 @@
     "topic": "Dział 3: Komórka",
     "tasks": 50,
     "lessons": 6
+  },
+  {
+    "name": "fizyka-7-dzial-2",
+    "subject": "Fizyka",
+    "topic": "Klasa 7, dział 2: Właściwości i budowa materii",
+    "aliases": [
+      "Właściwości i budowa materii",
+      "Dział 2: Właściwości i budowa materii"
+    ],
+    "hidden": true,
+    "tasks": 43,
+    "lessons": 5
   }
 ]
