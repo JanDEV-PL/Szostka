@@ -1,9 +1,9 @@
 // A single lesson: one task at a time, instant feedback, wrong answers come back
 // later in the same lesson. Only the first attempt per task updates the memory model.
 
-import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes } from './util.js';
+import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes, dayKey } from './util.js';
 import { applyReview, taskCost, streak } from './srs.js';
-import { state, logToday, save, profileStats, levelInfo, recordSession } from './store.js';
+import { state, logToday, save, profileStats, levelInfo, recordSession, lessonsFor } from './store.js';
 import { syncSoon } from './classroom.js';
 import { courseColor } from './charts.js';
 
@@ -11,8 +11,32 @@ const RETRY_GAP = 3;
 const MAX_RETRIES = 2;
 const PRAISE = ['Świetnie!', 'Dobrze!', 'Brawo!', 'Tak jest!', 'Super!', 'Idealnie!'];
 
-export function runLesson(root, entries, { onExit, onAgain }) {
-  const queue = entries.map((e) => ({ ...e, attempt: 0, intro: e.isNew && e.item.type === 'flashcard' }));
+/**
+ * Puts the short theory lessons in front of the tasks: before the first new task of a
+ * concept whose lesson has not been read yet, or (for practice of one chosen concept)
+ * at the very start.
+ */
+function withTheory(entries, theoryFirst) {
+  const out = [];
+  const shown = new Set();
+  const add = (course, concept) => {
+    const key = `${course.id}|${concept}`;
+    if (shown.has(key)) return;
+    shown.add(key);
+    for (const lesson of lessonsFor(course, concept)) {
+      if (theoryFirst || !lesson.read) out.push({ course, theory: lesson, item: { id: lesson.id, type: 'theory' } });
+    }
+  };
+  if (theoryFirst && entries.length) add(entries[0].course, entries[0].item.concept || 'Ogólne');
+  for (const e of entries) {
+    if (e.isNew) add(e.course, e.item.concept || 'Ogólne');
+    out.push({ ...e, attempt: 0, intro: e.isNew && e.item.type === 'flashcard' });
+  }
+  return out;
+}
+
+export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false }) {
+  const queue = withTheory(entries, theoryFirst);
   const total = entries.length;
   const firstResult = new Map(); // item.id -> correct on first attempt
   let doneCount = 0;
@@ -66,6 +90,7 @@ export function runLesson(root, entries, { onExit, onAgain }) {
     if (act === 'next') return next();
     if (act === 'home') return finishAndLeave();
     if (act === 'again') return onAgain();
+    if (act === 'theory') return theoryDone();
     if (act.startsWith('rate:')) return grade(Number(act.slice(5)), { selfGraded: true });
   };
   const onKey = (e) => {
@@ -94,9 +119,22 @@ export function runLesson(root, entries, { onExit, onAgain }) {
     onExit();
   }
 
+  function theoryDone() {
+    // A quick double tap must not act on the task that follows.
+    if (phase !== 'theory') return;
+    const { entry, started } = current;
+    const seconds = Math.min(180, (Date.now() - started) / 1000);
+    entry.theory.read = dayKey();
+    save();
+    logToday({ seconds });
+    spent += seconds;
+    next();
+  }
+
   function show() {
     if (pos >= queue.length) return finish();
     const entry = queue[pos];
+    if (entry.theory) return showTheory(entry);
     const ex = EXERCISES[entry.intro ? 'intro' : entry.item.type];
     phase = 'answer';
     const tag = entry.intro ? 'Nowe' : entry.attempt ? 'Powtórka błędu' : entry.isNew ? 'Nowe' : '';
@@ -118,6 +156,21 @@ export function runLesson(root, entries, { onExit, onAgain }) {
     foot.className = 'lesson-foot';
     foot.innerHTML = ex.footer ? ex.footer(entry.item) : `<button class="btn btn-primary btn-wide" data-l="check" disabled>Sprawdź</button>`;
     body.querySelector('[autofocus]')?.focus();
+  }
+
+  function showTheory(entry) {
+    phase = 'theory';
+    const { theory: l, course } = entry;
+    body.innerHTML = `
+      <div class="ex-meta">
+        <span class="chip" style="--chip:${courseColor(course)}">${esc(course.subject)}</span>
+        <span class="chip chip-soft">📖 Lekcja</span>
+      </div>
+      <div class="ex" data-type="theory">${theoryHtml(l)}</div>`;
+    current = { entry, started: Date.now() };
+    foot.className = 'lesson-foot';
+    foot.innerHTML = `<button class="btn btn-primary btn-wide" data-l="theory">Rozumiem, do zadań</button>`;
+    window.scrollTo(0, 0);
   }
 
   function check() {
@@ -275,6 +328,20 @@ const pickable = (el, sel, api, { multi = false } = {}) => {
     api.ready(true);
   });
 };
+
+/** Lesson text: escaped, then **bold** and paragraphs. */
+const richText = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').split(/\n+/).filter(Boolean).map((p) => `<p>${p}</p>`).join('');
+
+export function theoryHtml(l) {
+  return `
+    <article class="theory">
+      <p class="ex-kicker">${esc(l.concept)}</p>
+      <h2>${esc(l.title)}</h2>
+      ${richText(l.text)}
+      ${l.points?.length ? `<div class="theory-points"><b>Zapamiętaj</b><ul>${l.points.map((p) => `<li>${richText(p).replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ul></div>` : ''}
+      ${l.example ? `<div class="theory-example"><b>Przykład</b>${richText(l.example)}</div>` : ''}
+    </article>`;
+}
 
 const EXERCISES = {
   intro: {

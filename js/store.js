@@ -132,6 +132,32 @@ export function addItems(courseId, items) {
   return added;
 }
 
+const conceptKey = (s) => String(s || '').trim().toLowerCase();
+
+/**
+ * Adds lessons to a course. A lesson's concept is matched to the tasks' spelling
+ * (chatbots are not always consistent with case); a lesson with the same concept and
+ * title replaces the old one. Returns the number added or updated.
+ */
+export function addLessons(courseId, lessons) {
+  const course = getCourse(courseId);
+  course.lessons ||= [];
+  const spelling = new Map(course.items.map((it) => [conceptKey(it.concept || 'Ogólne'), it.concept || 'Ogólne']));
+  let n = 0;
+  for (const l of lessons) {
+    const concept = spelling.get(conceptKey(l.concept)) ?? l.concept;
+    const same = course.lessons.find((x) => conceptKey(x.concept) === conceptKey(concept) && conceptKey(x.title) === conceptKey(l.title));
+    if (same) Object.assign(same, l, { concept });
+    else course.lessons.push({ ...l, concept, id: uid(), read: null });
+    n++;
+  }
+  save();
+  return n;
+}
+
+/** Lessons of one concept, in the order they were added. */
+export const lessonsFor = (course, concept) => (course.lessons || []).filter((l) => conceptKey(l.concept) === conceptKey(concept));
+
 // ---- Activity log ----
 
 export function logToday(delta) {

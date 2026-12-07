@@ -31,6 +31,7 @@ export async function playLesson(page, accuracy = 0.85, seed = 7) {
     if (await page.$('.done')) return n;
     await page.waitForSelector('.ex');
     const type = await page.$eval('.ex', (e) => e.dataset.type);
+    if (type === 'theory') { await page.click('[data-l="theory"]'); continue; }
     const intro = await page.$('[data-l="rate:2"]:has-text("Zapamiętane")');
     if (intro) { await intro.click(); continue; }
     const qText = await page.$eval('.ex', (e) => (e.querySelector('.ex-q') || e.querySelector('.card-front') || e.querySelector('.ex-kicker')).textContent.trim());

@@ -1,14 +1,15 @@
 // Editing a test's tasks: the list grouped by concept, renaming (and merging) concepts,
 // and a form to fix or write a single task by hand.
 
-import { save, getCourse } from './store.js';
-import { TYPE_NAMES, validateTask } from './tasks.js';
+import { save, getCourse, lessonsFor } from './store.js';
+import { TYPE_NAMES, validateTask, validateLesson } from './tasks.js';
 import { render, go, route, topbar, toast } from './ui.js';
 import { esc, $, $$, uid, plural } from './util.js';
 
 export const editorRoutes = [
   [/^#\/c\/([\w-]+)\/tasks$/, viewTaskList],
   [/^#\/c\/([\w-]+)\/t\/([\w-]+)$/, viewTaskForm],
+  [/^#\/c\/([\w-]+)\/lesson\/([\w-]+)$/, viewLessonForm],
 ];
 
 const GENERAL = 'Ogólne';
@@ -42,6 +43,7 @@ function viewTaskList(id) {
     groups.get(k).push(it);
   }
   const small = [...groups.values()].filter((g) => g.length < 3).length;
+  const names = [...groups.keys()];
 
   render(`
     ${topbar(`${esc(c.subject)}: zadania`, `#/c/${c.id}`)}
@@ -57,6 +59,8 @@ function viewTaskList(id) {
             <h2 class="section">${esc(name)} <span class="muted small">${items.length}</span></h2>
             <button class="icon-btn" data-act="rename:${esc(name)}" aria-label="Zmień nazwę zagadnienia ${esc(name)}" title="Zmień nazwę lub połącz">✏️</button>
           </div>
+          ${lessonsFor(c, name).map((l) => `<a class="lesson-link" href="#/c/${c.id}/lesson/${l.id}">📖 Lekcja: ${esc(l.title)}</a>`).join('')
+            || `<a class="lesson-link muted" href="#/c/${c.id}/lesson/new-${names.indexOf(name)}">📖 ＋ Napisz lekcję do tego zagadnienia</a>`}
           <ul class="task-list">
             ${items.map((it) => `
               <li>
@@ -83,6 +87,7 @@ function viewTaskList(id) {
       if (!clean || clean === name) return;
       const merging = groups.has(clean);
       for (const it of c.items) if (conceptOf(it) === name) it.concept = clean;
+      for (const l of lessonsFor(c, name)) l.concept = clean;
       save();
       toast(merging ? `Połączono z „${clean}”.` : 'Zmieniono nazwę.');
       route();
@@ -269,6 +274,61 @@ function viewTaskForm(courseId, itemId) {
         for (const k of Object.keys(original)) delete original[k];
         Object.assign(original, task, { id, srs: reset ? null : srs });
         toast(reset ? 'Zapisano. Odpowiedź się zmieniła, więc zadanie wróci jak nowe.' : 'Zapisano.');
+      }
+      save();
+      go(`#/c/${c.id}/tasks`);
+    },
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Lesson form
+
+function viewLessonForm(courseId, lessonId) {
+  const c = getCourse(courseId);
+  if (!c) return go('#/');
+  const concepts = [...new Set(c.items.map(conceptOf))];
+  const isNew = lessonId.startsWith('new-');
+  const lesson = isNew ? null : (c.lessons || []).find((l) => l.id === lessonId);
+  if (!isNew && !lesson) return go(`#/c/${c.id}/tasks`);
+  const v = lesson ?? { concept: concepts[Number(lessonId.slice(4))] ?? '', title: '', text: '', points: [], example: '' };
+
+  render(`
+    ${topbar(isNew ? 'Nowa lekcja' : 'Edytuj lekcję', `#/c/${c.id}/tasks`)}
+    <main class="page">
+      <form class="form card-box" data-form="lesson">
+        <label>Zagadnienie<input name="concept" required maxlength="60" list="concepts" value="${esc(v.concept)}"></label>
+        <datalist id="concepts">${concepts.map((k) => `<option value="${esc(k)}">`).join('')}</datalist>
+        <label>Tytuł<input name="title" maxlength="120" value="${esc(v.title)}" placeholder="np. Czym są izotopy"></label>
+        <label>Wyjaśnienie<textarea name="text" rows="7" required maxlength="3000">${esc(v.text)}</textarea>
+          <span class="muted small">Kilka prostych zdań. **Gwiazdki** pogrubiają słowo, nowa linia to nowy akapit.</span></label>
+        <label>Do zapamiętania, każda rzecz w osobnej linii<textarea name="points" rows="4">${esc((v.points || []).join('\n'))}</textarea></label>
+        <label>Przykład (opcjonalnie)<textarea name="example" rows="2" maxlength="1000">${esc(v.example)}</textarea></label>
+        <div class="form-result" aria-live="polite"></div>
+        <button class="btn btn-primary btn-wide">Zapisz</button>
+      </form>
+      ${isNew ? '' : '<button class="btn btn-danger btn-wide" data-act="delete">Usuń lekcję</button>'}
+    </main>`, {
+    delete: () => {
+      if (!confirm('Usunąć tę lekcję? Zadania zostają.')) return;
+      c.lessons = c.lessons.filter((l) => l.id !== lessonId);
+      save();
+      go(`#/c/${c.id}/tasks`);
+    },
+    'submit-lesson': (fd) => {
+      let clean;
+      try {
+        clean = validateLesson({ ...Object.fromEntries(fd), points: lines(fd.get('points')) });
+      } catch {
+        $('.form-result').innerHTML = '<p class="error">Lekcja potrzebuje zagadnienia i wyjaśnienia.</p>';
+        return;
+      }
+      if (isNew) {
+        (c.lessons ||= []).push({ ...clean, id: uid(), read: null });
+        toast('Dodano lekcję.');
+      } else {
+        Object.assign(lesson, clean);
+        toast('Zapisano lekcję.');
       }
       save();
       go(`#/c/${c.id}/tasks`);

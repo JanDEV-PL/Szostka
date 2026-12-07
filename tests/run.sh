@@ -13,7 +13,7 @@ if [ "${FB_RUNNING:-0}" != 1 ]; then
   until curl -s -o /dev/null http://127.0.0.1:9000 && curl -s -o /dev/null http://127.0.0.1:9099; do sleep 1; done
 fi
 sleep 1
-for t in security smoke answers editor week journal class; do
+for t in security smoke answers editor lessons week journal class; do
   echo "== $t"
   node "$t.test.mjs"
 done

@@ -11,6 +11,8 @@ Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”)
 ## Funkcje
 
 - 6 typów zadań: fiszki, wybór ABCD, prawda/fałsz, luki, pary, kolejność. Błędy wracają w tej samej lekcji.
+- **Lekcje:** do każdego zagadnienia krótka teoria (wyjaśnienie, „Zapamiętaj”, przykład), pokazywana przed pierwszym nowym zadaniem z tego zagadnienia i na początku ćwiczenia wybranego zagadnienia.
+  Do starszych zestawów lekcje dopisuje osobne polecenie dla czatu, a „Więcej zadań” prosi czat o nowe pytania, inne niż te, które już są.
 - Planer powtórek pod datę sprawdzianu i ocenę, dzielący dzienny limit czasu między przedmioty według priorytetu.
 - Przewidywana ocena „bez dalszej nauki” i „jeśli zrobisz plan”, krzywa zapominania i ścieżka zagadnień (lekcja z jednego zagadnienia).
 - **Dziennik nauki:** każda lekcja zapisuje się z datą, godziną, wynikiem i zagadnieniami.

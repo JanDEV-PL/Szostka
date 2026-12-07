@@ -145,6 +145,7 @@ if (errors.length) process.exit(1);
 async function playOne(p) {
   // Any answer will do: the point is that something was answered.
   const type = await p.$eval('.ex', (e) => e.dataset.type);
+  if (type === 'theory') return p.click('[data-l="theory"]').then(() => p.waitForSelector('.ex')).then(() => playOne(p));
   if (await p.$('[data-l="rate:2"]:has-text("Zapamiętane")')) return p.click('[data-l="rate:2"]').then(() => playOne(p));
   if (type === 'flashcard') {
     await p.click('[data-l="check"]');

@@ -1,16 +1,18 @@
 // Entry point: routes and the learning views (home, courses, lessons, progress, settings).
 
 import {
-  state, save, getCourse, createCourse, updateCourse, deleteCourse, addItems, todayLog,
+  state, save, getCourse, createCourse, updateCourse, deleteCourse, addItems, addLessons, lessonsFor, todayLog,
   exportBackup, importBackup, resetAll, profileStats, levelInfo,
 } from './store.js';
 import {
   simulate, courseStatus, forgettingCurve, buildLesson, todaySummary, isActive,
   GRADE_THRESHOLD, GRADE_NAMES, PRIORITY_NAMES,
 } from './srs.js';
-import { buildPrompt, parseTasks, setToJson, encodeShare, decodeShare } from './tasks.js';
+import {
+  buildPrompt, buildLessonsPrompt, conceptsWithoutLesson, parseTasks, setToJson, encodeShare, decodeShare,
+} from './tasks.js';
 import { ring, planChart, curveChart, bucketsBar, heatmap, courseColor } from './charts.js';
-import { runLesson } from './lesson.js';
+import { runLesson, theoryHtml } from './lesson.js';
 import { DEMO } from './demo.js';
 import {
   setRoutes, route, go, render, addActions, nav, topbar, gradeChip, subjectIcon, toast,
@@ -36,7 +38,9 @@ setRoutes([
   [/^#\/new$/, () => viewCourseForm(null)],
   [/^#\/c\/([\w-]+)$/, viewCourse],
   [/^#\/c\/([\w-]+)\/edit$/, viewCourseForm],
-  [/^#\/c\/([\w-]+)\/add$/, viewAddTasks],
+  [/^#\/c\/([\w-]+)\/add$/, (id) => viewAddTasks(id, 'tasks')],
+  [/^#\/c\/([\w-]+)\/add-lessons$/, (id) => viewAddTasks(id, 'lessons')],
+  [/^#\/c\/([\w-]+)\/lessons$/, viewLessons],
   [/^#\/learn\/([\w-]+)\/(plan|extra|k\d+)$/, viewLesson],
   [/^#\/stats$/, viewStats],
   [/^#\/settings$/, viewSettings],
@@ -207,6 +211,7 @@ function viewHome() {
     demo: () => {
       const course = createCourse({ subject: DEMO.subject, topic: DEMO.topic, testDate: addDays(dayKey(), 7), targetGrade: 5, priority: 2 });
       addItems(course.id, DEMO.tasks);
+      addLessons(course.id, DEMO.lessons);
       go('#/learn/all/plan');
     },
   });
@@ -348,22 +353,27 @@ function viewCourseForm(id) {
 // ---------------------------------------------------------------------------
 // Adding tasks: prompt -> chatbot -> paste back
 
-function viewAddTasks(id) {
+function viewAddTasks(id, kind) {
   const c = getCourse(id);
   if (!c) return go('#/');
-  const prompt = buildPrompt(c);
+  const lessonsOnly = kind === 'lessons';
+  const prompt = lessonsOnly ? buildLessonsPrompt(c) : buildPrompt(c);
   render(`
-    ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}: zadania`, `#/c/${c.id}`)}
+    ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}: ${lessonsOnly ? 'lekcje' : c.items.length ? 'więcej zadań' : 'zadania'}`, `#/c/${c.id}`)}
     <main class="page">
       <section class="card-box step-card">
         <h2><span class="step">1</span> Skopiuj polecenie</h2>
-        <p class="muted">Jest już dopasowane do tematu i oceny, na którą celujesz.</p>
+        <p class="muted">${lessonsOnly
+          ? `Czat napisze krótkie lekcje do ${plural(conceptsWithoutLesson(c).length || 1, 'zagadnienia', 'zagadnień', 'zagadnień')} z twoich zadań. Zadania i postępy zostają.`
+          : c.items.length
+            ? `Czat dostanie listę ${c.items.length} ${plural(c.items.length, 'zadania', 'zadań', 'zadań')}, które już masz, i napisze nowe, inne.`
+            : 'Jest już dopasowane do tematu i oceny, na którą celujesz. Czat napisze krótkie lekcje i zadania.'}</p>
         <details class="prompt-preview"><summary>Podgląd polecenia</summary><pre>${esc(prompt)}</pre></details>
         <button class="btn btn-primary btn-wide" data-act="copy">📋 Kopiuj polecenie</button>
       </section>
       <section class="card-box step-card">
         <h2><span class="step">2</span> Wklej je do czatu AI</h2>
-        <p class="muted">Wklej polecenie, a w miejscu <b>[WKLEJ TUTAJ…]</b> wstaw swoje notatki, zakres z podręcznika albo dołącz zdjęcia zeszytu.</p>
+        <p class="muted">${lessonsOnly ? 'Wklej polecenie i wyślij. Jeśli masz notatki, dołącz je, a lekcje będą bliżej tego, co było na lekcjach w szkole.' : 'Wklej polecenie, a w miejscu <b>[WKLEJ TUTAJ…]</b> wstaw swoje notatki, zakres z podręcznika albo dołącz zdjęcia zeszytu.'}</p>
         <div class="row-links">
           <a class="btn btn-ghost" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a>
           <a class="btn btn-ghost" href="https://claude.ai/new" target="_blank" rel="noopener">Claude</a>
@@ -372,19 +382,23 @@ function viewAddTasks(id) {
       </section>
       <section class="card-box step-card">
         <h2><span class="step">3</span> Wklej odpowiedź czatu</h2>
-        <textarea class="paste" rows="7" placeholder='Wklej tutaj całą odpowiedź, która zaczyna się od { "tasks": …' aria-label="Odpowiedź czatu"></textarea>
+        <textarea class="paste" rows="7" placeholder='Wklej tutaj całą odpowiedź czatu (zaczyna się od { "lessons": …)' aria-label="Odpowiedź czatu"></textarea>
         <div class="parse-result" aria-live="polite"></div>
-        <button class="btn btn-primary btn-wide" data-act="parse">Wczytaj zadania</button>
+        <button class="btn btn-primary btn-wide" data-act="parse">${lessonsOnly ? 'Wczytaj lekcje' : 'Wczytaj zadania'}</button>
       </section>
     </main>`, {
     copy: async () => toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.'),
     parse: () => {
       try {
-        const { tasks, errors } = parseTasks($('.paste').value);
-        if (!tasks.length) throw new Error(`Żadne zadanie nie jest poprawne. ${errors.slice(0, 3).join('; ')}`);
+        const { tasks, lessons, errors, truncated } = parseTasks($('.paste').value);
+        if (!tasks.length && !lessons.length) throw new Error(`Nic tu nie jest poprawne. ${errors.slice(0, 3).join('; ')}`);
         const added = addItems(c.id, tasks);
-        toast(`Dodano ${added} ${plural(added, 'zadanie', 'zadania', 'zadań')}${errors.length ? `, pominięto ${errors.length}` : ''}.`);
-        if (errors.length) console.warn('Pominięte zadania:', errors);
+        const learned = lessons.length ? addLessons(c.id, lessons) : 0;
+        const parts = [];
+        if (tasks.length) parts.push(`${added} ${plural(added, 'zadanie', 'zadania', 'zadań')}`);
+        if (learned) parts.push(`${learned} ${plural(learned, 'lekcję', 'lekcje', 'lekcji')}`);
+        toast(`Dodano ${parts.join(' i ') || 'nic nowego'}${errors.length ? `, pominięto ${errors.length}` : ''}.${truncated ? ' Odpowiedź czatu była ucięta, więc poproś go o więcej zadań jeszcze raz.' : ''}`);
+        if (errors.length) console.warn('Pominięte:', errors);
         go(`#/c/${c.id}`);
       } catch (err) {
         $('.parse-result').innerHTML = `<p class="error">${esc(err.message)}</p>`;
@@ -414,7 +428,7 @@ function pathView(course, color) {
   return `<div class="path" style="--cc:${color}">${nodes.map((n, i) => {
     const pct = Math.round(n.recall * 100);
     const state = !n.seen ? 'new' : n.recall >= 0.85 ? 'gold' : 'progress';
-    const icon = state === 'gold' ? '👑' : state === 'new' ? '★' : `${pct}%`;
+    const icon = state === 'gold' ? '👑' : state === 'new' ? (lessonsFor(course, n.name).length ? '📖' : '★') : `${pct}%`;
     return `
       <a class="node node-${state}" href="#/learn/${course.id}/k${i}" style="--x:${offsets[i % offsets.length]}px;--p:${pct}"
          data-tip="${esc(`${n.name}: ${n.n} ${plural(n.n, 'zadanie', 'zadania', 'zadań')}, pamięć na sprawdzianie ok. ${pct}%`)}">
@@ -425,6 +439,46 @@ function pathView(course, color) {
 }
 
 const editLink = (c) => `<a class="icon-btn topbar-end" href="#/c/${c.id}/edit" aria-label="Edytuj sprawdzian: data, ocena, usuwanie" title="Edytuj sprawdzian">✏️</a>`;
+
+/** Invites to add lessons when some concepts have none (e.g. sets made before lessons existed). */
+function lessonsCta(c) {
+  const missing = conceptsWithoutLesson(c).length;
+  if (!missing) return '';
+  const all = !c.lessons?.length;
+  return `
+    <a class="memo-card memo-nudge" href="#/c/${c.id}/add-lessons">
+      <span class="memo-icon" aria-hidden="true">📖</span>
+      <span class="memo-text"><b>${all ? 'Dodaj krótkie lekcje' : `Dopisz brakujące lekcje (${missing})`}</b>
+      <span class="muted small">Przed zadaniami przeczytasz kilka zdań teorii. Czat napisze je w minutę.</span></span>
+      <span aria-hidden="true">›</span>
+    </a>`;
+}
+
+/** All lessons of a test, in path order, to read or re-read. */
+function viewLessons(id) {
+  const c = getCourse(id);
+  if (!c) return go('#/');
+  const nodes = conceptPath(c);
+  const orphan = (c.lessons || []).filter((l) => !nodes.some((n) => n.name.toLowerCase() === l.concept.toLowerCase()));
+  render(`
+    ${topbar(`📖 ${esc(c.subject)}: lekcje`, `#/c/${c.id}`)}
+    <main class="page">
+      ${lessonsCta(c)}
+      ${nodes.map((n, i) => {
+        const ls = lessonsFor(c, n.name);
+        return `
+          <details class="card-box lesson-read" ${i === 0 ? 'open' : ''}>
+            <summary><b>${esc(n.name)}</b>${ls.length ? (ls.every((l) => l.read) ? ' <span class="muted small">✓ przeczytane</span>' : '') : ' <span class="muted small">brak lekcji</span>'}</summary>
+            ${ls.map((l) => theoryHtml(l)).join('<hr>') || '<p class="muted">Do tego zagadnienia nie ma jeszcze lekcji.</p>'}
+            <div class="row-links">
+              <a class="btn btn-primary btn-sm" href="#/learn/${c.id}/k${i}">Ćwicz to zagadnienie</a>
+              ${ls.map((l) => `<a class="btn btn-ghost btn-sm" href="#/c/${c.id}/lesson/${l.id}">✏️ Popraw${ls.length > 1 ? `: ${esc(l.title)}` : ''}</a>`).join('')}
+            </div>
+          </details>`;
+      }).join('')}
+      ${orphan.map((l) => `<details class="card-box lesson-read"><summary><b>${esc(l.concept)}</b> <span class="muted small">bez zadań</span></summary>${theoryHtml(l)}</details>`).join('')}
+    </main>`);
+}
 
 function viewCourse(id) {
   const c = getCourse(id);
@@ -483,8 +537,9 @@ function viewCourse(id) {
 
       <h2 class="section">Ścieżka zagadnień</h2>
       <section class="card-box">
-        <p class="muted small">Stuknij zagadnienie, żeby przećwiczyć tylko je. 👑 to zagadnienie, które umiesz pewnie.</p>
+        <p class="muted small">Stuknij zagadnienie, żeby przeczytać lekcję i przećwiczyć tylko je. 👑 to zagadnienie, które umiesz pewnie.</p>
         ${pathView(c, color)}
+        ${lessonsCta(c)}
       </section>
 
       ${active || c.items.some((it) => it.srs) ? `
@@ -506,6 +561,7 @@ function viewCourse(id) {
 
       <section class="actions">
         <a class="btn btn-ghost" href="#/c/${c.id}/add">➕ Więcej zadań</a>
+        ${c.lessons?.length ? `<a class="btn btn-ghost" href="#/c/${c.id}/lessons">📖 Lekcje (${c.lessons.length})</a>` : ''}
         <a class="btn btn-ghost" href="#/c/${c.id}/tasks">📝 Zadania (${c.items.length})</a>
         ${state.classroom ? `<button class="btn btn-ghost" data-act="toClass">🏆 Wyślij do klasy</button>` : ''}
         <button class="btn btn-ghost" data-act="share">🔗 Link do zestawu</button>
@@ -548,13 +604,13 @@ function viewCourse(id) {
 function viewImport() {
   const pending = getPendingImport();
   if (!pending) return go('#/');
-  const { tasks, meta, from, onImported } = pending;
+  const { tasks, lessons = [], meta, from, onImported } = pending;
   const testDate = meta.testDate && meta.testDate > dayKey() ? meta.testDate : addDays(dayKey(), 7);
   render(`
     ${topbar(from ? `Zestaw od: ${esc(from)}` : 'Zestaw z linku', from ? '#/class' : '#/')}
     <main class="page">
       <form class="form card-box" data-form="import">
-        <p>Ten zestaw ma <b>${tasks.length} ${plural(tasks.length, 'zadanie', 'zadania', 'zadań')}</b>. Sprawdź dane i ustaw swój cel.</p>
+        <p>Ten zestaw ma <b>${tasks.length} ${plural(tasks.length, 'zadanie', 'zadania', 'zadań')}</b>${lessons.length ? ` i <b>${lessons.length} ${plural(lessons.length, 'lekcję', 'lekcje', 'lekcji')}</b>` : ''}. Sprawdź dane i ustaw swój cel.</p>
         <label>Przedmiot<input name="subject" required maxlength="40" value="${esc(meta.subject || '')}"></label>
         <label>Temat<input name="topic" required maxlength="80" value="${esc(meta.topic || '')}"></label>
         <label>Data sprawdzianu<input name="testDate" type="date" required min="${addDays(dayKey(), 1)}" value="${testDate}"></label>
@@ -570,6 +626,7 @@ function viewImport() {
     'submit-import': (fd) => {
       const course = createCourse(Object.fromEntries(fd));
       addItems(course.id, tasks);
+      if (lessons.length) addLessons(course.id, lessons);
       onImported?.(course);
       setPendingImport(null);
       toast('Dodano! Powodzenia 💪');
@@ -598,6 +655,7 @@ function viewLesson(scope, mode) {
   }
   render('');
   runLesson(document.querySelector('#app'), entries, {
+    theoryFirst: Boolean(concept),
     onExit: () => go(back),
     onAgain: () => {
       // Continue the plan if anything is left, otherwise extra practice.

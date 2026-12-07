@@ -776,3 +776,18 @@ h2 { font-weight: 800; }
 .sheet h2 { display: flex; flex-direction: column; font-size: 1.15rem; }
 .sheet h2:focus { outline: none; }
 .ok-text { color: var(--ok-dark); font-weight: 700; margin: 0; }
+
+/* ---- Theory lessons ---- */
+.theory h2 { font-size: 1.35rem; margin: 2px 0 8px; }
+.theory p { margin: 0 0 10px; line-height: 1.55; }
+.theory b { color: var(--accent); }
+.theory-points, .theory-example { border-radius: 16px; padding: 12px 14px; margin-top: 12px; }
+.theory-points { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.theory-points ul { margin: 6px 0 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 4px; }
+.theory-points > b, .theory-example > b { display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.theory-example { background: var(--surface-2); }
+.theory-example p { margin: 4px 0 0; }
+.lesson-read summary { cursor: pointer; padding: 2px 0; }
+.lesson-read[open] summary { margin-bottom: 8px; }
+.lesson-read hr { border: 0; border-top: 1px solid var(--border); margin: 14px 0; }
+.lesson-link { display: block; font-size: 0.88rem; font-weight: 700; margin: -2px 0 8px; text-decoration: none; }

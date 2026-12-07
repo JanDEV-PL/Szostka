@@ -14,10 +14,13 @@ export const TYPE_NAMES = {
   order: 'Kolejność',
 };
 
-const TASKS_FOR_GRADE = { 2: 15, 3: 20, 4: 30, 5: 40, 6: 50 };
+const TASKS_FOR_GRADE = { 2: 20, 3: 28, 4: 36, 5: 45, 6: 55 };
 const DIFF_MIX = { 2: [55, 35, 10], 3: [50, 40, 10], 4: [40, 40, 20], 5: [30, 40, 30], 6: [25, 40, 35] };
 
 const EXAMPLE = `{
+  "lessons": [
+    { "concept": "Fotosynteza", "title": "Jak roślina robi sobie jedzenie", "text": "Fotosynteza to proces, w którym roślina z dwutlenku węgla i wody wytwarza glukozę. Energię bierze ze światła, a pochłania je **chlorofil** w chloroplastach.\nUbocznym produktem jest tlen, który oddychamy.", "points": ["Substraty: CO₂ + H₂O + światło", "Produkty: glukoza + O₂", "Miejsce: chloroplasty"], "example": "6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂" }
+  ],
   "tasks": [
     { "type": "flashcard", "q": "Co to jest fotosynteza?", "answer": "Proces, w którym rośliny wytwarzają glukozę z CO₂ i wody przy udziale światła.", "difficulty": 1, "concept": "Fotosynteza", "explain": "Foto = światło, synteza = tworzenie." },
     { "type": "choice", "q": "Gdzie zachodzi fotosynteza?", "options": ["W mitochondriach", "W chloroplastach", "W jądrze komórkowym", "W rybosomach"], "answer": 1, "difficulty": 1, "concept": "Fotosynteza", "explain": "Chloroplasty zawierają chlorofil." },
@@ -28,9 +31,22 @@ const EXAMPLE = `{
   ]
 }`;
 
+const conceptKey = (s) => String(s || '').trim().toLowerCase();
+const conceptsOf = (course) => [...new Set(course.items.map((it) => it.concept || 'Ogólne'))];
+const lessonConcepts = (course) => new Set((course.lessons || []).map((l) => conceptKey(l.concept)));
+/** Concepts that have tasks but no lesson yet. */
+export const conceptsWithoutLesson = (course) => conceptsOf(course).filter((k) => !lessonConcepts(course).has(conceptKey(k)));
+
+/** Existing questions, so a follow-up request asks for new ones instead of repeats. */
+function existingList(course, max = 80) {
+  const qs = course.items.slice(0, max).map((it) => `- [${it.concept || 'Ogólne'}] ${it.q.slice(0, 90)}`);
+  return qs.join('\n') + (course.items.length > max ? `\n- … i ${course.items.length - max} innych` : '');
+}
+
 export function buildPrompt(course) {
   const grade = course.targetGrade;
-  const n = TASKS_FOR_GRADE[grade] ?? 30;
+  const more = course.items.length > 0;
+  const n = more ? Math.max(15, Math.round((TASKS_FOR_GRADE[grade] ?? 30) * 0.6)) : TASKS_FOR_GRADE[grade] ?? 30;
   const [a, b, c] = DIFF_MIX[grade] ?? DIFF_MIX[4];
   const concepts = `${Math.max(3, Math.round(n / 7))}–${Math.max(5, Math.round(n / 4))}`;
   return `Jesteś doświadczonym nauczycielem przedmiotu: ${course.subject}. Przygotuj zestaw zadań do nauki na sprawdzian dla ucznia.
@@ -44,9 +60,13 @@ Materiał (notatki / zakres z podręcznika):
 """
 
 Wymagania:
-- Około ${n} zadań po polsku, pokrywających CAŁY materiał, nie tylko początek.
+${more ? `- Uczeń ma już te zadania (NIE powtarzaj ich, napisz NOWE, sprawdzające inne rzeczy albo te same z innej strony):
+${existingList(course)}
+- Około ${n} nowych zadań po polsku. Używaj tych samych nazw zagadnień co wyżej, a nowe zagadnienia dodawaj tylko dla nieobjętego materiału.
+- Lekcje ("lessons") napisz tylko dla zagadnień, które nie mają jeszcze lekcji${conceptsWithoutLesson(course).length ? `: ${conceptsWithoutLesson(course).join(', ')}` : ' (wszystkie już mają, więc "lessons" może być puste)'}, oraz dla nowych zagadnień.` : `- Około ${n} zadań po polsku, pokrywających CAŁY materiał, nie tylko początek.`}
+- "lessons": ${more ? 'lekcja' : 'dla KAŻDEGO zagadnienia jedna'} krótka lekcja, którą uczeń przeczyta przed zadaniami. "concept" identyczny jak w zadaniach, "title" (chwytliwy tytuł), "text" (3–6 prostych zdań wyjaśnienia, najważniejsze słowa w **gwiazdkach**, akapity oddzielone \\n), "points" (2–5 rzeczy do zapamiętania), "example" (przykład, wzór albo skojarzenie; może być pusty). Lekcja ma uczyć tego, o co pytają zadania.
 - Każde zadanie sprawdza jedną konkretną rzecz.
-- "concept" to nazwa zagadnienia (2–4 słowa), czyli działu materiału, a nie pojedynczego faktu. Podziel materiał na ${concepts} zagadnień, każde z co najmniej 3 zadaniami, i pisz ich nazwy zawsze identycznie (np. wszystkie zadania o izotopach mają "concept": "Izotopy"). Aplikacja robi z nich ścieżkę nauki.
+- "concept" to nazwa zagadnienia (2–4 słowa), czyli działu materiału, a nie pojedynczego faktu. ${more ? 'Każde zagadnienie ma mieć co najmniej 3 zadania. Pisz' : `Podziel materiał na ${concepts} zagadnień, każde z co najmniej 3 zadaniami, i pisz`} ich nazwy zawsze identycznie (np. wszystkie zadania o izotopach mają "concept": "Izotopy"). Aplikacja robi z nich ścieżkę nauki.
 - "difficulty": 1 = podstawy (definicje, fakty), 2 = zrozumienie i zastosowanie, 3 = trudne, łączenie wiadomości. Proporcje mniej więcej ${a}% / ${b}% / ${c}%.
 - Mieszaj typy: "flashcard" do pojęć i faktów, "choice" do odróżniania podobnych rzeczy, "truefalse" do typowych błędnych przekonań, "cloze" do kluczowych terminów, "match" do przyporządkowań (2–6 par), "order" do etapów, procesów i chronologii (3–7 elementów).
 - W "choice" złe odpowiedzi mają być wiarygodne (typowe pomyłki uczniów). "answer" to numer poprawnej odpowiedzi liczony od 0.
@@ -56,10 +76,37 @@ Wymagania:
 - "explain": 1–2 zdania wyjaśnienia albo skojarzenie/mnemotechnika ułatwiająca zapamiętanie.
 - Wzory pisz zwykłym tekstem (np. a² + b² = c², √2, H₂O), bez LaTeX-a.
 - Trzymaj się materiału i nie wymyślaj faktów. Jeśli materiał jest skąpy, uzupełnij go standardową wiedzą szkolną.
-- Odpowiedz WYŁĄCZNIE poprawnym JSON-em w bloku \`\`\`json, bez żadnego tekstu przed ani po.
+- Najpierw "lessons", potem "tasks". Odpowiedz WYŁĄCZNIE poprawnym JSON-em w bloku \`\`\`json, bez żadnego tekstu przed ani po.
+- Jeśli odpowiedź byłaby za długa, napisz mniej zadań, ale zawsze dokończ JSON.
 
 Dokładny format (przykład):
 ${EXAMPLE}`;
+}
+
+/** Asks only for lessons for the concepts a course already has tasks in. */
+export function buildLessonsPrompt(course) {
+  const missing = conceptsWithoutLesson(course);
+  const concepts = missing.length ? missing : conceptsOf(course);
+  const sample = concepts.map((k) => {
+    const qs = course.items.filter((it) => conceptKey(it.concept || 'Ogólne') === conceptKey(k)).slice(0, 4).map((it) => `   - ${it.q.slice(0, 100)}`);
+    return `- ${k}\n${qs.join('\n')}`;
+  }).join('\n');
+  return `Jesteś doświadczonym nauczycielem przedmiotu: ${course.subject}. Uczeń przygotowuje się do sprawdzianu „${course.topic}” i celuje w ocenę ${course.targetGrade}.
+
+Ma już zadania podzielone na zagadnienia (pod każdym przykładowe pytania):
+${sample}
+
+Napisz do każdego z tych zagadnień jedną krótką lekcję, którą uczeń przeczyta przed rozwiązywaniem zadań. Lekcja ma uczyć dokładnie tego, o co pytają zadania.
+- "concept": nazwa zagadnienia dokładnie taka jak wyżej.
+- "title": krótki, chwytliwy tytuł.
+- "text": 3–6 prostych zdań wyjaśnienia po polsku, najważniejsze słowa w **gwiazdkach**, akapity oddzielone \\n.
+- "points": 2–5 krótkich rzeczy do zapamiętania.
+- "example": przykład, wzór albo skojarzenie ułatwiające zapamiętanie (może być pusty).
+- Wzory zwykłym tekstem (np. H₂O, a² + b²), bez LaTeX-a. Nie wymyślaj faktów.
+- Odpowiedz WYŁĄCZNIE poprawnym JSON-em w bloku \`\`\`json, bez tekstu przed ani po.
+
+Format:
+{ "lessons": [ { "concept": "...", "title": "...", "text": "...", "points": ["...", "..."], "example": "..." } ] }`;
 }
 
 // ---------------------------------------------------------------------------
@@ -78,6 +125,39 @@ const TYPE_ALIASES = {
 const str = (v) => (v == null ? '' : String(v).trim().slice(0, 1000));
 const strList = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
 
+/**
+ * Long answers sometimes stop mid-task. Cuts back to the last complete object and
+ * closes the open lists, so everything that did arrive can still be used.
+ */
+function salvage(body) {
+  if (body[0] !== '{') return null;
+  let cut = body.length;
+  for (let tries = 0; tries < 300; tries++) {
+    cut = body.lastIndexOf('}', cut - 1);
+    if (cut <= 0) return null;
+    const head = body.slice(0, cut + 1).replace(/,\s*$/, '');
+    // Close whatever is still open, innermost first.
+    const stack = [];
+    let inStr = false;
+    for (let i = 0; i < head.length; i++) {
+      const ch = head[i];
+      if (inStr) {
+        if (ch === '\\') i++;
+        else if (ch === '"') inStr = false;
+      } else if (ch === '"') inStr = true;
+      else if (ch === '{' || ch === '[') stack.push(ch);
+      else if (ch === '}' || ch === ']') stack.pop();
+    }
+    if (inStr) continue;
+    const closing = stack.reverse().map((ch) => (ch === '{' ? '}' : ']')).join('');
+    try {
+      const data = JSON.parse(head + closing);
+      if (data && typeof data === 'object') return Object.assign(data, { truncated: true });
+    } catch { /* try an earlier cut */ }
+  }
+  return null;
+}
+
 /** Pulls the JSON object out of whatever the chatbot returned (fences, prose, trailing commas). */
 export function extractJson(text) {
   let t = String(text || '').trim();
@@ -87,11 +167,13 @@ export function extractJson(text) {
   if (start < 0) throw new Error('Nie widzę tu żadnego JSON-a. Wklej całą odpowiedź czatu.');
   const open = t[start];
   const end = t.lastIndexOf(open === '{' ? '}' : ']');
-  if (end <= start) throw new Error('JSON jest ucięty — czat chyba nie dokończył odpowiedzi. Poproś go: „dokończ”.');
+  if (end <= start) throw new Error('JSON jest ucięty: czat chyba nie dokończył odpowiedzi. Poproś go: „dokończ”.');
   const body = t.slice(start, end + 1);
   try {
     return JSON.parse(body);
   } catch {
+    const salvaged = salvage(body);
+    if (salvaged) return salvaged;
     // Common LLM slip-ups: trailing commas and smart quotes.
     const repaired = body.replace(/,\s*([}\]])/g, '$1').replace(/[“”„]/g, '"');
     try {
@@ -171,17 +253,46 @@ export function validateTask(raw) {
   throw new Error('nieobsługiwany typ');
 }
 
+const LESSON_TEXT_MAX = 3000;
+
+/** Checks and cleans one lesson. Throws with a reason. */
+export function validateLesson(raw) {
+  if (!raw || typeof raw !== 'object') throw new Error('to nie jest obiekt');
+  const concept = str(raw.concept ?? raw.zagadnienie).slice(0, 60);
+  const text = String(raw.text ?? raw.body ?? raw.content ?? raw.tekst ?? raw.tresc ?? '').trim().slice(0, LESSON_TEXT_MAX);
+  if (!concept || !text) throw new Error('lekcja bez zagadnienia lub treści');
+  return {
+    concept,
+    title: str(raw.title ?? raw.tytul ?? raw.tytuł).slice(0, 120) || concept,
+    text,
+    points: strList(raw.points ?? raw.punkty ?? raw.keyPoints).slice(0, 8),
+    example: str(raw.example ?? raw.przyklad ?? raw.przykład),
+  };
+}
+
 /**
  * Parses pasted text. Returns { tasks, errors, meta } where meta carries
  * subject/topic/testDate when the text is a shared set.
  */
 export function parseTasks(text) {
   const data = extractJson(text);
-  const list = Array.isArray(data) ? data : data.tasks ?? data.zadania ?? data.items;
-  if (!Array.isArray(list) || !list.length) throw new Error('W JSON-ie nie ma listy „tasks”.');
+  const found = Array.isArray(data) ? data : data.tasks ?? data.zadania ?? data.items;
+  const list = Array.isArray(found) ? found : [];
+  const rawLessons = Array.isArray(data) ? [] : data.lessons ?? data.lekcje ?? [];
+  if (!list.length && !(Array.isArray(rawLessons) && rawLessons.length)) throw new Error('W JSON-ie nie ma listy „tasks” ani „lessons”.');
   const tasks = [];
+  const lessons = [];
   const errors = [];
   if (list.length > 500) throw new Error('Za dużo zadań naraz (maksymalnie 500).');
+  if (Array.isArray(rawLessons)) {
+    rawLessons.slice(0, 60).forEach((raw, i) => {
+      try {
+        lessons.push(validateLesson(raw));
+      } catch (err) {
+        errors.push(`lekcja #${i + 1}: ${err.message}`);
+      }
+    });
+  }
   list.forEach((raw, i) => {
     try {
       tasks.push(validateTask(raw));
@@ -194,7 +305,7 @@ export function parseTasks(text) {
     topic: str(data.topic),
     testDate: /^\d{4}-\d{2}-\d{2}$/.test(str(data.testDate)) ? str(data.testDate) : '',
   };
-  return { tasks, errors, meta };
+  return { tasks, lessons, errors, meta, truncated: Boolean(data.truncated) };
 }
 
 // ---------------------------------------------------------------------------
@@ -204,7 +315,8 @@ const TASK_FIELDS = ['type', 'q', 'answer', 'options', 'accept', 'pairs', 'seque
 
 export function setToJson(course) {
   const tasks = course.items.map((it) => Object.fromEntries(TASK_FIELDS.filter((f) => it[f] !== undefined && it[f] !== '').map((f) => [f, it[f]])));
-  return JSON.stringify({ subject: course.subject, topic: course.topic, testDate: course.testDate, tasks });
+  const lessons = (course.lessons || []).map(({ concept, title, text, points, example }) => ({ concept, title, text, points, example }));
+  return JSON.stringify({ subject: course.subject, topic: course.topic, testDate: course.testDate, ...(lessons.length ? { lessons } : {}), tasks });
 }
 
 const fromB64Url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0));
