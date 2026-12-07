@@ -70,8 +70,8 @@ const cid = await A.evaluate(() => JSON.parse(localStorage.getItem('szostka.stat
 await A.goto(BASE + '#/c/' + cid);
 await A.waitForSelector('.path');
 await A.screenshot({ path: `${out}/c07-course.png`, fullPage: true });
-A.once('dialog', (d) => d.accept());
 await A.click('button:has-text("Wyślij do klasy")');
+await A.click('.ask [data-ask=yes]');
 await A.waitForSelector('.toast:has-text("Wysłano")');
 // A looks at the board
 await A.goto(BASE + '?r#/class');
@@ -138,8 +138,8 @@ check(tierB === (leader.startsWith('Ola') ? 1 : 0), `Ola's tier is saved (${tier
 
 // Janek bans Kuba; Kuba's next visit shows the banned screen
 await A.goto(BASE + '?b#/class'); await A.waitForSelector('.league-list');
-A.once('dialog', (d) => d.accept());
 await A.click('.ranking li:has-text("Kuba") .r-ban');
+await A.click('.ask [data-ask=yes]');
 await A.waitForSelector('.toast:has-text("usunięty")');
 await A.waitForFunction(() => document.querySelectorAll('.ranking li').length === 2);
 check(true, 'banned member removed from the board');
@@ -150,8 +150,8 @@ const cOk = await C.evaluate(() => JSON.parse(localStorage.getItem('szostka.stat
 check(cOk >= 1, 'banned member keeps their own courses');
 
 // Janek deletes the set he sent
-A.once('dialog', (d) => d.accept());
 await A.click('[data-act^="delSet"]');
+await A.click('.ask [data-ask=yes]');
 await A.waitForFunction(() => !document.querySelector('.set-card'));
 check(true, 'owner deleted the set');
 await A.screenshot({ path: `${out}/c15-after-moderation.png`, fullPage: true });

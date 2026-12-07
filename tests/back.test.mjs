@@ -21,7 +21,6 @@ await page.click('text=Wypróbuj na przykładzie');
 await page.waitForSelector('.lesson');
 
 // Leave a lesson with ✕, then press back.
-page.once('dialog', (d) => d.accept());
 if (await page.$('[data-l="theory"]')) await page.click('[data-l="theory"]');
 await page.click('[data-l="exit"]');
 await page.waitForSelector('.appbar');

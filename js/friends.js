@@ -8,7 +8,7 @@
 // computer ↔ phone sync: both devices are one player. Each write starts from what the server
 // holds, so the devices never undo each other's XP.
 
-import { state, save, profileStats, weekId } from './store.js';
+import { state, save, profileStats, weekId, nextWeekId } from './store.js';
 import { fb, b64, unb64, uidFor, allowedXp, normalizeDbUrl, normalizeApiKey, ClassError, XP_LIMITS, onScores } from './classroom.js';
 import { addDays, daysBetween, dayKey } from './util.js';
 import { lookOf } from './profile.js';
@@ -41,7 +41,7 @@ export const formatCode = (code) => `${code.slice(0, 4)}-${code.slice(4)}`;
 // ---------------------------------------------------------------------------
 // The league
 
-export const daysLeft = (today = dayKey()) => Math.max(1, daysBetween(today, addDays(weekId(today), 7)));
+export const daysLeft = (today = dayKey()) => Math.max(1, daysBetween(today, nextWeekId(today)));
 
 // ---------------------------------------------------------------------------
 // Joining

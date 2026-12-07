@@ -107,9 +107,9 @@ await openLeague(A, 'a2');
 check((await rows(A)).length === 3, 'Janek\'s league has three people');
 
 // Janek removes Kuba: gone from both sides.
-A.once('dialog', (d) => d.accept());
 const kuba = await A.$('.league-list li:has-text("Kuba") [data-act^=unfriend]');
 await kuba.click();
+await A.click('.ask [data-ask=yes]');
 await A.waitForFunction(() => document.querySelectorAll('.league-list li').length === 2);
 check(!(await rows(A)).some((x) => x.name === 'Kuba'), 'Janek removed Kuba');
 await openLeague(C, 'c1');

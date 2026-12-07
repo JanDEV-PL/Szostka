@@ -10,6 +10,40 @@ let beforeRoute = async () => {};
 
 /** A decoded set (from a link or from the class) waiting for the student to confirm. */
 let pendingImport = null;
+
+/**
+ * "Are you sure?" in the app's own look (the browser's confirm() can be blocked or
+ * skipped in an installed app). Resolves true only for the yes button.
+ */
+export function ask(text, { title = 'Na pewno?', yes = 'Tak', no = 'Anuluj', danger = false } = {}) {
+  return new Promise((resolve) => {
+    document.querySelector('.ask')?.remove();
+    document.body.insertAdjacentHTML('beforeend', `
+      <dialog class="sheet ask" aria-label="${esc(title)}">
+        <div class="ask-body">
+          <h2>${danger ? '⚠️ ' : ''}${esc(title)}</h2>
+          <p>${esc(text)}</p>
+          <div class="ask-btns">
+            <button class="btn btn-ghost" data-ask="no">${esc(no)}</button>
+            <button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-ask="yes">${esc(yes)}</button>
+          </div>
+        </div>
+      </dialog>`);
+    const dialog = document.querySelector('.ask');
+    let answer = false;
+    dialog.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-ask]');
+      if (btn) answer = btn.dataset.ask === 'yes';
+      if (btn || e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(answer);
+    });
+    dialog.showModal();
+    dialog.querySelector('[data-ask="no"]').focus();
+  });
+}
 export const getPendingImport = () => pendingImport;
 export const setPendingImport = (p) => {
   pendingImport = p;

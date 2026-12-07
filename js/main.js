@@ -20,8 +20,7 @@ import { helpRoutes } from './help.js';
 import { cardRoutes } from './cards.js';
 import {
   setRoutes, route, go, render, addActions, nav, topbar, gradeChip, subjectIcon, toast,
-  getPendingImport, setPendingImport, pickFile, filePickLost,
-} from './ui.js';
+  getPendingImport, setPendingImport, pickFile, filePickLost, ask } from './ui.js';
 import { profileFields, saveProfile, profileRoutes, avatarHtml, lookOf } from './profile.js';
 import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
 import { syncRoutes } from './sync.js';
@@ -347,9 +346,9 @@ const courseMenuActions = () => ({
     toast(date > dayKey() ? `Nowa data: ${formatDay(date)}. Plan przeliczony.` : `Zapisano datę: ${formatDay(date)}.`);
     route();
   },
-  deleteCourse: (id) => {
+  deleteCourse: async (id) => {
     const c = getCourse(id);
-    if (!c || !confirm(`Usunąć „${c.subject}: ${c.topic}” razem z postępami?`)) return;
+    if (!c || !(await ask(`Usunąć „${c.subject}: ${c.topic}” razem z postępami?`, { yes: 'Tak, usuń', danger: true }))) return;
     document.querySelector('.sheet')?.close();
     deleteCourse(c.id);
     toast('Usunięto sprawdzian.');
@@ -409,8 +408,8 @@ function viewCourseForm(id) {
         go(`#/c/${created.id}/add`, { replace: true });
       }
     },
-    delete: () => {
-      if (confirm(`Usunąć „${c.subject}: ${c.topic}” razem z postępami?`)) {
+    delete: async () => {
+      if (await ask(`Usunąć „${c.subject}: ${c.topic}” razem z postępami?`, { yes: 'Tak, usuń', danger: true })) {
         deleteCourse(c.id);
         go('#/');
       }
@@ -1257,7 +1256,7 @@ function viewSettings() {
       if (!file) return;
       try {
         const text = await readTextFile(file);
-        if (!confirm('Wczytanie kopii zastąpi obecne dane. Kontynuować?')) return;
+        if (!(await ask('Wczytanie kopii zastąpi obecne dane.', { title: 'Wczytać kopię?', yes: 'Wczytaj', danger: true }))) return;
         importBackup(text);
         toast('Kopia wczytana.');
         go('#/');
@@ -1265,8 +1264,8 @@ function viewSettings() {
         toast(`Nie udało się wczytać kopii: ${err.message}`);
       }
     },
-    reset: () => {
-      if (confirm('Na pewno usunąć wszystkie sprawdziany i postępy? Tego nie da się cofnąć.')) {
+    reset: async () => {
+      if (await ask('Usunąć wszystkie sprawdziany i postępy? Tego nie da się cofnąć.', { yes: 'Tak, usuń wszystko', danger: true })) {
         resetAll();
         go('#/');
       }

@@ -9,7 +9,7 @@ import { handOver } from './friends.js';
 import { state, flush } from './store.js';
 import { fb, b64, unb64, normalizeDbUrl, normalizeApiKey, readFirebaseConfig, ClassError, loadRules } from './classroom.js';
 import { mergeData, baseOf, syncable, hash } from './merge.js';
-import { render, go, topbar, toast, spinner, route } from './ui.js';
+import { render, go, topbar, toast, spinner, route, ask } from './ui.js';
 import { esc, $, copyText } from './util.js';
 
 export const syncRoutes = [
@@ -199,8 +199,8 @@ function viewSync() {
     },
     copy: async () => toast((await copyText(url)) ? 'Link skopiowany! Otwórz go na drugim urządzeniu.' : 'Skopiuj link ręcznie.'),
     share: () => navigator.share({ title: 'Szóstka: synchronizacja', url }).catch(() => {}),
-    off: () => {
-      if (!confirm('Wyłączyć synchronizację na tym urządzeniu? Dane zostaną na nim, ale przestaną się łączyć z drugim urządzeniem.')) return;
+    off: async () => {
+      if (!await ask('Wyłączyć synchronizację na tym urządzeniu? Dane zostaną na nim, ale przestaną się łączyć z drugim urządzeniem.', { title: 'Wyłączyć synchronizację?', yes: 'Wyłącz', danger: true })) return;
       state.sync = null;
       flush();
       route();

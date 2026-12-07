@@ -118,6 +118,7 @@ await page.screenshot({ path: `${OUT}/e03-merged.png`, fullPage: true });
 
 // Delete from the list.
 await page.click(`li:has(a[href$="/t/${choice.id}"]) [data-act^=del]`);
+await page.click('.ask [data-ask=yes]');
 await page.waitForFunction((id) => !document.querySelector(`a[href$="/t/${id}"]`), choice.id);
 check((await course(page)).items.length === 5, 'task deleted');
 
@@ -144,6 +145,7 @@ check((await course(page)).testDate === '2026-12-28', 'date changed from the hom
 check(!(await page.$('dialog.sheet')), 'sheet closed after saving');
 await page.click('.course-menu');
 await page.click('dialog.sheet >> text=Usuń sprawdzian');
+await page.click('.ask [data-ask=yes]');
 await page.waitForSelector('.toast:has-text("Usunięto")');
 check(await page.evaluate(() => (new Promise((r) => setTimeout(r, 300))).then(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.length)) === 0, 'test deleted from the home screen');
 

@@ -3,7 +3,7 @@
 
 import { save, getCourse, lessonsFor } from './store.js';
 import { TYPE_NAMES, validateTask, validateLesson } from './tasks.js';
-import { render, go, route, topbar, toast } from './ui.js';
+import { render, go, route, topbar, toast, ask } from './ui.js';
 import { esc, $, $$, uid, plural } from './util.js';
 
 export const editorRoutes = [
@@ -81,8 +81,8 @@ function viewTaskList(id) {
         </section>`).join('')}
       <datalist id="concepts">${[...groups.keys()].map((k) => `<option value="${esc(k)}">`).join('')}</datalist>
     </main>`, {
-    del: (itemId) => {
-      if (!confirm('Usunąć to zadanie razem z jego postępem?')) return;
+    del: async (itemId) => {
+      if (!(await ask('Usunąć to zadanie razem z jego postępem?', { yes: 'Tak, usuń', danger: true }))) return;
       c.items = c.items.filter((it) => it.id !== itemId);
       save();
       route();
@@ -289,8 +289,8 @@ function viewTaskForm(courseId, itemId) {
       if (box.children.length <= 2) return toast('Muszą zostać co najmniej 2.');
       btn.closest('.row').remove();
     },
-    delete: () => {
-      if (!confirm('Usunąć to zadanie razem z jego postępem?')) return;
+    delete: async () => {
+      if (!(await ask('Usunąć to zadanie razem z jego postępem?', { yes: 'Tak, usuń', danger: true }))) return;
       c.items = c.items.filter((it) => it.id !== itemId);
       save();
       go(`#/c/${c.id}/tasks`);
@@ -348,8 +348,8 @@ function viewLessonForm(courseId, lessonId) {
       </form>
       ${isNew ? '' : '<button class="btn btn-danger btn-wide" data-act="delete">Usuń lekcję</button>'}
     </main>`, {
-    delete: () => {
-      if (!confirm('Usunąć tę lekcję? Zadania zostają.')) return;
+    delete: async () => {
+      if (!(await ask('Usunąć tę lekcję? Zadania zostają.', { yes: 'Tak, usuń', danger: true }))) return;
       c.lessons = c.lessons.filter((l) => l.id !== lessonId);
       save();
       go(`#/c/${c.id}/tasks`);

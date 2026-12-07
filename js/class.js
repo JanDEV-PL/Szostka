@@ -6,7 +6,7 @@ import {
   syncMe, fetchClassLeague, fetchSets, sendSet, deleteSet, banMember, markSetsSeen, markImported, loadRules,
 } from './classroom.js';
 import { encodeShare, decodeShare, parseTasks, setToJson } from './tasks.js';
-import { render, addActions, go, nav, topbar, toast, spinner, subjectIcon, setPendingImport } from './ui.js';
+import { render, addActions, go, nav, topbar, toast, spinner, subjectIcon, setPendingImport, ask } from './ui.js';
 import { profileFields, saveProfile } from './profile.js';
 import { leagueTabs, leagueHeadHtml, leagueListHtml, resultHtml } from './league.js';
 import { clampTier } from './tiers.js';
@@ -51,7 +51,7 @@ async function viewClass() {
       $('.class-result').innerHTML = '';
     },
     leave: async () => {
-      if (!confirm(`Opuścić klasę „${c.name}”? Znikniesz z rankingu.`)) return;
+      if (!(await ask(`Opuścić klasę „${c.name}”? Znikniesz z ligi klasy.`, { yes: 'Tak, wychodzę', danger: true }))) return;
       await leaveClass();
       go('#/class');
     },
@@ -65,7 +65,7 @@ async function viewClass() {
     },
     ban: async (uid) => {
       const m = board?.find((x) => x.id === uid);
-      if (!m || !confirm(`Usunąć ${m.name} z klasy i zablokować? Ta osoba zniknie z rankingu i nie będzie mogła wrócić.`)) return;
+      if (!m || !(await ask(`Usunąć ${m.name} z klasy i zablokować? Ta osoba zniknie z ligi i nie będzie mogła wrócić.`, { yes: 'Tak, usuń', danger: true }))) return;
       try {
         await banMember(uid);
         board = await fetchClassLeague().catch(() => board.filter((x) => x.id !== uid));
@@ -76,7 +76,7 @@ async function viewClass() {
       }
     },
     delSet: async (id) => {
-      if (!confirm('Usunąć ten zestaw z klasy? Osoby, które już go dodały, zachowają swoje kopie.')) return;
+      if (!(await ask('Usunąć ten zestaw z klasy? Osoby, które już go dodały, zachowają swoje kopie.', { yes: 'Tak, usuń', danger: true }))) return;
       try {
         await deleteSet(id);
         cachedSets = cachedSets.filter((x) => x.id !== id);
@@ -371,7 +371,7 @@ async function viewJoin(token) {
 
 /** "Send to class" button handler for a course page. */
 export const sendToClassAction = (course) => async (_, btn) => {
-  if (!confirm(`Wysłać „${course.subject}: ${course.topic}” (${course.items.length} zadań) całej klasie? Każdy dostanie te same zadania, ale bez twoich postępów.`)) return;
+  if (!(await ask(`Wysłać „${course.subject}: ${course.topic}” (${course.items.length} zadań) całej klasie? Każdy dostanie te same zadania, ale bez twoich postępów.`, { title: 'Wysłać klasie?', yes: 'Wyślij' }))) return;
   btn.disabled = true;
   try {
     await sendSet(course, await encodeShare(setToJson(course)));

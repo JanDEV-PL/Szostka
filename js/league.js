@@ -7,7 +7,7 @@ import {
   formatCode, daysLeft, pushMe,
 } from './friends.js';
 import { readFirebaseConfig, normalizeDbUrl, normalizeApiKey, loadRules } from './classroom.js';
-import { render, go, nav, topbar, toast, spinner } from './ui.js';
+import { render, go, nav, topbar, toast, spinner, ask } from './ui.js';
 import { profileFields, saveProfile, avatarHtml } from './profile.js';
 import { esc, $, copyText, plural } from './util.js';
 
@@ -91,7 +91,7 @@ async function viewFriends() {
     },
     unfriend: async (id) => {
       const p = people?.find((x) => x.id === id);
-      if (!p || !confirm(`Usunąć ${p.name} ze znajomych? Znikniecie sobie nawzajem z ligi.`)) return;
+      if (!p || !(await ask(`Usunąć ${p.name} ze znajomych? Znikniecie sobie nawzajem z ligi.`, { yes: 'Tak, usuń', danger: true }))) return;
       try {
         await removeFriend(id);
         await load();
@@ -101,7 +101,7 @@ async function viewFriends() {
     },
     copyRules,
     leave: async () => {
-      if (!confirm('Wyjść z ligi znajomych? Znikniesz z ich list, a twój kod przestanie działać.')) return;
+      if (!(await ask('Wyjść z ligi znajomych? Znikniesz z ich list, a twój kod przestanie działać.', { yes: 'Tak, wychodzę', danger: true }))) return;
       await leaveFriends();
       go('#/friends', { replace: true });
     },
@@ -215,7 +215,7 @@ export function leagueListHtml(people, { extra = () => '', who = 'ty i twoi znaj
           ${extra(p)}
         </li>`).join('')}
     </ol>
-    <p class="muted small center">XP z tego tygodnia. W niedzielę o północy ${up === 1 ? 'pierwsze miejsce awansuje' : `${up} pierwsze miejsca awansują`} do wyższej ligi${down ? `, ${down === 1 ? 'ostatnie spada' : `${down} ostatnie spadają`}` : ''}; kto nic nie zdobędzie, też spada. Liga to twoja ranga (ikonka przy imieniu): wszyscy grają w jednej tabeli, więc nie potrzebujesz nikogo na swoim poziomie. W tabeli: ${who}.</p>`;
+    <p class="muted small center">XP z tego tygodnia. W nocy z soboty na niedzielę ${up === 1 ? 'pierwsze miejsce awansuje' : `${up} pierwsze miejsca awansują`} do wyższej ligi${down ? `, ${down === 1 ? 'ostatnie spada' : `${down} ostatnie spadają`}` : ''}; kto nic nie zdobędzie, też spada. Liga to twoja ranga (ikonka przy imieniu): wszyscy grają w jednej tabeli, więc nie potrzebujesz nikogo na swoim poziomie. W tabeli: ${who}.</p>`;
 }
 
 function leagueHtml(people) {

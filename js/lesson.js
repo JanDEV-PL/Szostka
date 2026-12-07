@@ -1,6 +1,7 @@
 // A single lesson: one task at a time, instant feedback, wrong answers come back
 // later in the same lesson. Only the first attempt per task updates the memory model.
 
+import { ask } from './ui.js';
 import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes, dayKey, plural } from './util.js';
 import { applyReview, taskCost, streak, guessChance } from './srs.js';
 import { state, logToday, save, profileStats, levelInfo, recordSession, lessonsFor } from './store.js';
@@ -133,8 +134,8 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     document.removeEventListener('keydown', onKey);
   };
 
-  function confirmExit() {
-    if (doneCount === 0 || confirm('Zakończyć lekcję? Postęp z odpowiedzi, które już dałeś, zostanie zapisany.')) finishAndLeave();
+  async function confirmExit() {
+    if (doneCount === 0 || await ask('Twoje dotychczasowe odpowiedzi zostaną zapisane.', { title: 'Zakończyć lekcję?', yes: 'Zakończ', no: 'Uczę się dalej' })) finishAndLeave();
   }
 
   function finishExam() {

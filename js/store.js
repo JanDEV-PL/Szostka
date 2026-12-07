@@ -232,8 +232,15 @@ export function streak() {
   return n;
 }
 
-/** Monday of the current week identifies it. */
-export const weekId = (key = dayKey()) => addDays(key, -weekdayIdx(key));
+// A week starts on Sunday and is named by that day. Weeks used to start on Monday: the
+// week that was running at the switch keeps its Monday name and ends on the first Sunday.
+const SUNDAY_WEEKS = '2026-12-13';
+export const weekId = (key = dayKey()) => (key < SUNDAY_WEEKS ? addDays(key, -weekdayIdx(key)) : addDays(key, -(weekdayIdx(key) + 1) % 7));
+/** The first day of the next week. */
+export const nextWeekId = (key = dayKey()) => {
+  const next = addDays(weekId(key), 7);
+  return key < SUNDAY_WEEKS && next > SUNDAY_WEEKS ? SUNDAY_WEEKS : next;
+};
 
 export function profileStats() {
   const week = weekId();
