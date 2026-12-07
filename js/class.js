@@ -1,9 +1,9 @@
 // Class views: create/join a class, leaderboard, sets shared with the class.
 
-import { state } from './store.js';
+import { state, save } from './store.js';
 import {
-  normalizeDbUrl, createClass, joinClass, leaveClass, classInfo, parseInvite, inviteLink,
-  syncMe, fetchBoard, fetchSets, sendSet, markSetsSeen, markImported, RULES,
+  normalizeDbUrl, normalizeApiKey, createClass, joinClass, leaveClass, classInfo, parseInvite, inviteLink,
+  syncMe, fetchBoard, fetchSets, sendSet, deleteSet, banMember, markSetsSeen, markImported, loadRules,
 } from './classroom.js';
 import { encodeShare, decodeShare, parseTasks, setToJson } from './tasks.js';
 import { render, addActions, go, nav, topbar, toast, spinner, subjectIcon, setPendingImport } from './ui.js';
@@ -24,6 +24,7 @@ let boardMode = 'week';
 async function viewClass() {
   const c = state.classroom;
   if (!c) return viewNoClass();
+  if (c.banned) return viewBanned();
   render(`
     <header class="appbar"><div class="brand">🏆 ${esc(c.name)}</div>
       <button class="btn btn-ghost btn-sm" data-act="invite">＋ Zaproś</button>
@@ -55,6 +56,28 @@ async function viewClass() {
       go('#/class');
     },
     importSet: (id) => importClassSet(id),
+    ban: async (uid) => {
+      const m = board?.find((x) => x.id === uid);
+      if (!m || !confirm(`Usunąć ${m.name} z klasy i zablokować? Ta osoba zniknie z rankingu i nie będzie mogła wrócić.`)) return;
+      try {
+        await banMember(uid);
+        board = board.filter((x) => x.id !== uid);
+        loadBoard();
+        toast(`${m.name} usunięty(-a) z klasy.`);
+      } catch (err) {
+        toast(err.message);
+      }
+    },
+    delSet: async (id) => {
+      if (!confirm('Usunąć ten zestaw z klasy? Osoby, które już go dodały, zachowają swoje kopie.')) return;
+      try {
+        await deleteSet(id);
+        cachedSets = cachedSets.filter((x) => x.id !== id);
+        $('.sets').innerHTML = setsHtml(cachedSets);
+      } catch (err) {
+        toast(err.message);
+      }
+    },
   });
 
   let board = null;
@@ -62,8 +85,9 @@ async function viewClass() {
     if (board) $('.board').innerHTML = boardHtml(board);
   };
   try {
-    await syncMe();
+    await syncMe().catch((err) => console.warn('sync', err.message));
     board = await fetchBoard();
+    if (state.classroom?.banned) return viewBanned();
     loadBoard();
   } catch (err) {
     $('.board') && ($('.board').innerHTML = `<p class="error">${esc(err.message)}</p>`);
@@ -110,8 +134,9 @@ function boardHtml(members) {
         <li class="${m.me ? 'me' : ''}">
           <span class="rank">${i + 1}</span>
           <span class="r-avatar">${esc(m.avatar)}</span>
-          <span class="r-main"><b>${esc(m.name)}${m.me ? ' (ty)' : ''}</b><span class="muted small">Poziom ${m.level}${m.streak ? ` · 🔥 ${m.streak}` : ''}</span></span>
+          <span class="r-main"><b>${esc(m.name)}${m.me ? ' (ty)' : ''}${m.owner ? ' <span title="Założyciel klasy">👑</span>' : ''}</b><span class="muted small">Poziom ${m.level}${m.streak ? ` · 🔥 ${m.streak}` : ''}</span></span>
           <span class="r-xp">${m[key]}<small> XP</small></span>
+          ${state.classroom.owner && !m.me ? `<button class="icon-btn r-ban" data-act="ban:${esc(m.id)}" aria-label="Usuń ${esc(m.name)} z klasy" title="Usuń z klasy">⛔</button>` : ''}
         </li>`).join('')}
     </ol>
     <p class="muted small center">Punkty XP za odpowiedzi. Ranking tygodniowy zaczyna się od zera w poniedziałek.</p>`;
@@ -129,11 +154,14 @@ function setsHtml(sets) {
       <span class="course-icon">${subjectIcon(s.subject || '')}</span>
       <div class="set-main">
         <b>${esc(s.subject)}: ${esc(s.topic)}</b>
-        <span class="muted small">${esc(s.avatar || '')} ${esc(s.by || '')} · ${Number(s.count) || '?'} zadań${s.testDate ? ` · sprawdzian ${formatDay(s.testDate)}` : ''}</span>
+        <span class="muted small">${esc([...(s.avatar || '')].slice(0, 2).join(''))} ${esc(s.by || '')} · ${Number(s.count) || '?'} zadań${s.testDate ? ` · sprawdzian ${formatDay(s.testDate)}` : ''}</span>
       </div>
-      ${imported[s.id] && state.courses.some((c) => c.id === imported[s.id])
-        ? `<a class="btn btn-sm btn-ghost" href="#/c/${imported[s.id]}">Otwórz</a>`
-        : `<button class="btn btn-sm btn-primary" data-act="importSet:${esc(s.id)}">Dodaj</button>`}
+      <div class="set-actions">
+        ${imported[s.id] && state.courses.some((c) => c.id === imported[s.id])
+          ? `<a class="btn btn-sm btn-ghost" href="#/c/${esc(imported[s.id])}">Otwórz</a>`
+          : `<button class="btn btn-sm btn-primary" data-act="importSet:${esc(s.id)}">Dodaj</button>`}
+        ${s.mine || state.classroom.owner ? `<button class="icon-btn" data-act="delSet:${esc(s.id)}" aria-label="Usuń zestaw" title="Usuń zestaw">🗑</button>` : ''}
+      </div>
     </section>`).join('');
 }
 
@@ -204,19 +232,23 @@ function viewSetup() {
       <section class="card-box guide">
         <h2>1. Utwórz darmową bazę</h2>
         <ol>
-          <li>Wejdź na <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> i zaloguj się kontem Google.</li>
+          <li>Wejdź na <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> i zaloguj się kontem Google. Plan darmowy (Spark) nigdy nic nie kosztuje.</li>
           <li>Kliknij <b>Utwórz projekt</b> (np. „kujon-klasa”). Google Analytics możesz wyłączyć.</li>
-          <li>W menu po lewej: <b>Kompilacja → Realtime Database → Utwórz bazę danych</b>. Lokalizacja: Europa (europe-west1). Tryb: <b>zablokowany</b>.</li>
-          <li>Otwórz kartę <b>Reguły</b>, usuń wszystko, wklej poniższe reguły i kliknij <b>Opublikuj</b>.</li>
+          <li>Menu po lewej: <b>Kompilacja → Authentication → Rozpocznij</b>, potem karta <b>Metoda logowania</b>: włącz <b>Anonimowe</b> i zapisz.</li>
+          <li>Menu: <b>Kompilacja → Realtime Database → Utwórz bazę danych</b>. Lokalizacja: Europa (europe-west1). Tryb: <b>zablokowany</b>.</li>
+          <li>W bazie otwórz kartę <b>Reguły</b>, usuń wszystko, wklej reguły (przycisk niżej) i kliknij <b>Opublikuj</b>.</li>
+          <li>Klucz API: ⚙️ obok „Przegląd projektu” → <b>Ustawienia projektu</b> → pole <b>Klucz internetowego interfejsu API</b> (zaczyna się od „AIza”).</li>
         </ol>
-        <details class="prompt-preview"><summary>Pokaż reguły</summary><pre>${esc(RULES)}</pre></details>
         <button class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły</button>
-        <p class="muted small">Reguły pozwalają czytać i zapisywać tylko dane klas, a do tego trzeba znać kod klasy z linku.</p>
+        <p class="muted small">Reguły sprawiają, że każdy telefon może zmieniać tylko swój wynik, XP rośnie najwyżej w tempie prawdziwej nauki, a ty jako założyciel możesz usunąć i zablokować oszusta.</p>
       </section>
       <form class="form card-box" data-form="create">
         <h2>2. Połącz Kujona z bazą</h2>
-        <label>Adres bazy (z karty „Dane”, zaczyna się od https://)
-          <input name="db" required inputmode="url" autocomplete="off" placeholder="https://kujon-klasa-default-rtdb.europe-west1.firebasedatabase.app">
+        <label>Adres bazy (karta „Dane”, zaczyna się od https://)
+          <input name="db" required inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://kujon-klasa-default-rtdb.europe-west1.firebasedatabase.app">
+        </label>
+        <label>Klucz API (zaczyna się od AIza)
+          <input name="key" required autocomplete="off" spellcheck="false" placeholder="AIzaSy…">
         </label>
         <label>Nazwa klasy<input name="name" required maxlength="40" placeholder="np. 7b"></label>
         ${state.profile.name ? '' : profileFields()}
@@ -224,23 +256,48 @@ function viewSetup() {
         <button class="btn btn-primary btn-wide">Utwórz klasę</button>
       </form>
     </main>`, {
-    copyRules: async () => toast((await copyText(RULES)) ? 'Reguły skopiowane.' : 'Zaznacz reguły ręcznie.'),
+    copyRules: async () => {
+      try {
+        toast((await copyText(await loadRules())) ? 'Reguły skopiowane.' : 'Nie udało się skopiować.');
+      } catch {
+        toast('Nie udało się wczytać reguł. Sprawdź internet.');
+      }
+    },
     'submit-create': async (fd, form) => {
       const out = $('.form-result');
       const btn = form.querySelector('button.btn-primary');
       try {
-        normalizeDbUrl(fd.get('db'));
+        normalizeApiKey(fd.get('key'), normalizeDbUrl(fd.get('db')));
         if (fd.has('avatar')) saveProfile(fd);
         btn.disabled = true;
         out.innerHTML = spinner('Łączę z bazą…');
-        await createClass(fd.get('db'), String(fd.get('name')));
+        await createClass(fd.get('db'), fd.get('key'), String(fd.get('name')));
         toast('Klasa gotowa! Teraz zaproś resztę.');
-        await go('#/class');
-        setTimeout(() => document.querySelector('[data-act="invite"]')?.click(), 300);
+        go('#/class');
+        setTimeout(() => document.querySelector('[data-act="invite"]')?.click(), 400);
       } catch (err) {
         out.innerHTML = `<p class="error">${esc(err.message)}</p>`;
         btn.disabled = false;
       }
+    },
+  });
+}
+
+function viewBanned() {
+  render(`
+    <header class="appbar"><div class="brand">🏆 Klasa</div></header>
+    <main class="page">
+      <section class="card-box">
+        <h2>Nie jesteś już w tej klasie</h2>
+        <p class="muted">Założyciel klasy usunął cię z rankingu. Twoje sprawdziany i postępy zostają na telefonie, a nauka działa normalnie.</p>
+        <button class="btn btn-ghost btn-wide" data-act="forget">OK</button>
+      </section>
+    </main>
+    ${nav('class')}`, {
+    forget: () => {
+      state.classroom = null;
+      save();
+      go('#/class');
     },
   });
 }
@@ -260,7 +317,7 @@ async function viewJoin(token) {
   render(`<main class="page">${spinner('Sprawdzam zaproszenie…')}</main>`);
   let info;
   try {
-    info = await classInfo(invite.db, invite.code);
+    info = await classInfo(invite);
   } catch (err) {
     return render(`
       ${topbar('Zaproszenie')}
@@ -287,7 +344,7 @@ async function viewJoin(token) {
       form.querySelector('button').disabled = true;
       try {
         if (switching) await leaveClass();
-        await joinClass(invite.db, invite.code, info.name);
+        await joinClass(invite, info.name);
         toast(`Witaj w klasie ${info.name}! 🎉`);
         go('#/class');
       } catch (err) {
@@ -325,7 +382,7 @@ export async function homeClassNews(slot) {
       lastNewsCheck = Date.now();
     }
     const seen = new Set(state.classroom.seenSets || []);
-    const fresh = cachedSets.filter((s) => !seen.has(s.id) && s.by !== state.profile.name);
+    const fresh = cachedSets.filter((s) => !seen.has(s.id) && !s.mine);
     if (!fresh.length || !slot.isConnected) return;
     slot.innerHTML = `
       <a class="news" href="#/class">

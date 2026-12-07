@@ -666,6 +666,9 @@ h2 { font-weight: 800; }
 .sets { display: flex; flex-direction: column; gap: 8px; }
 .set-card { flex-direction: row; align-items: center; gap: 12px; }
 .set-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.set-actions { display: flex; align-items: center; gap: 4px; }
+.r-ban { width: 36px; height: 36px; font-size: 1rem; opacity: 0.7; }
+.r-ban:hover { opacity: 1; }
 .guide ol { padding-left: 1.2rem; margin: 4px 0; display: flex; flex-direction: column; gap: 8px; }
 .class-more summary { cursor: pointer; color: var(--text-2); font-weight: 700; padding: 8px 4px; }
 .class-more { margin-top: 8px; }

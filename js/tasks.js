@@ -71,7 +71,8 @@ const TYPE_ALIASES = {
   order: 'order', kolejnosc: 'order', 'kolejność': 'order', sequence: 'order', ordering: 'order',
 };
 
-const str = (v) => (v == null ? '' : String(v).trim());
+// Generous caps keep a malicious set from freezing the phone with giant strings.
+const str = (v) => (v == null ? '' : String(v).trim().slice(0, 1000));
 const strList = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
 
 /** Pulls the JSON object out of whatever the chatbot returned (fences, prose, trailing commas). */
@@ -175,6 +176,7 @@ export function parseTasks(text) {
   if (!Array.isArray(list) || !list.length) throw new Error('W JSON-ie nie ma listy „tasks”.');
   const tasks = [];
   const errors = [];
+  if (list.length > 500) throw new Error('Za dużo zadań naraz (maksymalnie 500).');
   list.forEach((raw, i) => {
     try {
       tasks.push(normalizeTask(raw));
@@ -202,9 +204,30 @@ export function setToJson(course) {
 
 const fromB64Url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (ch) => ch.charCodeAt(0));
 
+const MAX_SET_BYTES = 2_000_000;
+
+/** Streams bytes through a (de)compressor, refusing outputs that balloon (zip bombs). */
 async function pipe(bytes, stream) {
-  const out = new Response(new Blob([bytes]).stream().pipeThrough(stream));
-  return new Uint8Array(await out.arrayBuffer());
+  const reader = new Blob([bytes]).stream().pipeThrough(stream).getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > MAX_SET_BYTES) {
+      reader.cancel();
+      throw new Error('Zestaw jest podejrzanie duży.');
+    }
+    chunks.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const c of chunks) {
+    out.set(c, at);
+    at += c.length;
+  }
+  return out;
 }
 
 function chunkedB64(bytes) {
@@ -223,7 +246,10 @@ export async function encodeShare(json) {
 export async function decodeShare(code) {
   const bytes = fromB64Url(code.slice(1));
   if (code[0] === 'z') return new TextDecoder().decode(await pipe(bytes, new DecompressionStream('deflate-raw')));
-  if (code[0] === 'j') return new TextDecoder().decode(bytes);
+  if (code[0] === 'j') {
+    if (bytes.length > MAX_SET_BYTES) throw new Error('Zestaw jest podejrzanie duży.');
+    return new TextDecoder().decode(bytes);
+  }
   throw new Error('Nieznany format linku.');
 }
 

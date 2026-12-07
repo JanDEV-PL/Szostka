@@ -1,6 +1,9 @@
-// Class features against a local Firebase imitation: create, invite, join, leaderboard, send a set.
+// Class features against the Firebase emulator with the real security rules:
+// create, invite, join, leaderboard, send a set, owner bans a member and deletes a set.
 import { chromium, phone, welcome, playLesson, BASE, OUT } from './lib.mjs';
-const DB = process.env.DB || 'http://localhost:9876';
+const DB = process.env.DB || 'http://127.0.0.1:9000/?ns=demo-kujon-default-rtdb';
+const KEY = 'emulator-key';
+const check = (ok, msg) => { if (!ok) throw new Error(msg); console.log('ok:', msg); };
 const out = OUT;
 const errors = [];
 const b = await chromium.launch();
@@ -20,11 +23,18 @@ await A.waitForSelector('text=Załóż klasę');
 await A.screenshot({ path: `${out}/c04-noclass.png`, fullPage: true });
 await A.click('a:has-text("Załóż klasę")');
 await A.fill('input[name=db]', 'https://zla-baza.example.com');
+await A.fill('input[name=key]', KEY);
 await A.fill('input[name=name]', '7b');
 await A.click('button:has-text("Utwórz klasę")');
 await A.waitForSelector('.form-result .error');
 console.log('bad url msg:', await A.textContent('.form-result'));
+await A.fill('input[name=db]', 'https://kujon-test-default-rtdb.europe-west1.firebasedatabase.app');
+await A.fill('input[name=key]', 'nie-klucz');
+await A.click('button:has-text("Utwórz klasę")');
+await A.waitForSelector('.form-result .error:has-text("AIza")');
+console.log('bad key msg:', await A.textContent('.form-result'));
 await A.fill('input[name=db]', DB);
+await A.fill('input[name=key]', KEY);
 await A.click('button:has-text("Utwórz klasę")');
 await A.waitForSelector('.invite .share-url', { timeout: 15000 });
 const invite = await A.$eval('.invite .share-url', (i) => i.value);
@@ -69,6 +79,8 @@ await A.waitForTimeout(800);
 await A.screenshot({ path: `${out}/c08-board.png`, fullPage: true });
 const order = await A.$$eval('.ranking li', (li) => li.map((l) => l.querySelector('.r-main b').textContent + '=' + l.querySelector('.r-xp').textContent));
 console.log('board', order);
+check(order.length === 3, 'three people on the board');
+check(await A.$$eval('.r-ban', (x) => x.length) === 2, 'owner sees ban buttons for the two others');
 
 // B sees the news on home, imports
 await B.goto(BASE + '?r#/');
@@ -94,5 +106,32 @@ console.log('concept lesson started with', chips);
 await C.goto(BASE + '?z#/class'); await C.waitForSelector('.podium'); await C.waitForTimeout(800);
 await C.screenshot({ path: `${out}/c12-board-dark.png`, fullPage: true });
 await C.goto(BASE + '#/stats'); await C.screenshot({ path: `${out}/c13-stats-dark.png`, fullPage: true });
+
+// Ola cannot moderate: no ban buttons, and no delete on Janek's set
+await B.goto(BASE + '?m#/class'); await B.waitForSelector('.podium'); await B.waitForSelector('.set-card');
+check(await B.$$eval('.r-ban', (x) => x.length) === 0, 'member sees no ban buttons');
+check(await B.$$eval('[data-act^="delSet"]', (x) => x.length) === 0, 'member cannot delete someone else\'s set');
+
+// Janek bans Kuba; Kuba's next visit shows the banned screen
+await A.goto(BASE + '?b#/class'); await A.waitForSelector('.podium');
+A.once('dialog', (d) => d.accept());
+await A.click('.ranking li:has-text("Kuba") .r-ban');
+await A.waitForSelector('.toast:has-text("usunięty")');
+await A.waitForFunction(() => document.querySelectorAll('.ranking li').length === 2);
+check(true, 'banned member removed from the board');
+await C.goto(BASE + '?y#/class');
+await C.waitForSelector('text=Nie jesteś już w tej klasie', { timeout: 15000 });
+await C.screenshot({ path: `${out}/c14-banned-dark.png`, fullPage: true });
+const cOk = await C.evaluate(() => JSON.parse(localStorage.getItem('kujon.state.v1')).courses.length);
+check(cOk >= 1, 'banned member keeps their own courses');
+
+// Janek deletes the set he sent
+A.once('dialog', (d) => d.accept());
+await A.click('[data-act^="delSet"]');
+await A.waitForFunction(() => !document.querySelector('.set-card'));
+check(true, 'owner deleted the set');
+await A.screenshot({ path: `${out}/c15-after-moderation.png`, fullPage: true });
+
 console.log('errors', JSON.stringify(errors));
+if (errors.length) process.exitCode = 1;
 await b.close();

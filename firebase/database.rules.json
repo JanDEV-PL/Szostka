@@ -1,0 +1,73 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "classes": {
+      "$code": {
+        ".read": "auth != null && $code.matches(/^[A-Z0-9]{6}$/)",
+
+        "info": {
+          ".write": "auth != null && !data.exists() && $code.matches(/^[A-Z0-9]{6}$/)",
+          ".validate": "newData.hasChildren(['name', 'owner', 'createdAt'])",
+          "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
+          "owner": { ".validate": "newData.val() === auth.uid" },
+          "createdAt": { ".validate": "newData.val() === now" },
+          "$other": { ".validate": false }
+        },
+
+        "banned": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === root.child('classes').child($code).child('info/owner').val() && $uid !== auth.uid",
+            ".validate": "newData.val() === true"
+          }
+        },
+
+        "members": {
+          "$uid": {
+            ".write": "auth != null && root.child('classes').child($code).child('info').exists() && ((auth.uid === $uid && !root.child('classes').child($code).child('banned').child($uid).exists()) || (!newData.exists() && auth.uid === root.child('classes').child($code).child('info/owner').val()))",
+            ".validate": "newData.hasChildren(['name', 'avatar', 'xp', 'week', 'weekXp', 'streak', 'level', 'updated'])",
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+            "avatar": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8" },
+            "week": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)" },
+            "streak": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3650" },
+            "level": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000" },
+            "updated": { ".validate": "newData.val() === now" },
+            "xp": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && (data.exists() ? (newData.val() >= data.val() && newData.val() - data.val() <= 3000 && newData.val() - data.val() <= (now - data.parent().child('updated').val()) / 1000 + 60) : newData.val() <= 60)"
+            },
+            "weekXp": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7000 && (data.exists() && newData.parent().child('week').val() === data.parent().child('week').val() ? newData.val() <= data.val() + (newData.parent().child('xp').val() - data.parent().child('xp').val()) : newData.val() <= newData.parent().child('xp').val() - (data.parent().child('xp').exists() ? data.parent().child('xp').val() : 0))"
+            },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "limits": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === now && (!data.exists() || now - data.val() >= 60000)"
+          }
+        },
+
+        "sets": {
+          "$set": {
+            ".write": "auth != null && ((!data.exists() && root.child('classes').child($code).child('members').child(auth.uid).exists() && !root.child('classes').child($code).child('banned').child(auth.uid).exists()) || (data.exists() && !newData.exists() && (auth.uid === data.child('uid').val() || auth.uid === root.child('classes').child($code).child('info/owner').val())))",
+            ".validate": "newData.hasChildren(['subject', 'topic', 'count', 'uid', 'by', 'createdAt', 'data']) && newData.parent().parent().child('limits').child(auth.uid).val() === now",
+            "subject": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40" },
+            "topic": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80" },
+            "testDate": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)" },
+            "count": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 500" },
+            "uid": { ".validate": "newData.val() === auth.uid" },
+            "by": { ".validate": "newData.val() === root.child('classes').child($code).child('members').child(auth.uid).child('name').val()" },
+            "avatar": { ".validate": "newData.isString() && newData.val().length <= 8" },
+            "createdAt": { ".validate": "newData.val() === now" },
+            "data": { ".validate": "newData.isString() && newData.val().length <= 200000" },
+            "$other": { ".validate": false }
+          }
+        },
+
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
-# Runs the end-to-end suite: static server + Firebase imitation + Playwright scripts.
-# Needs Node 20+ and the `playwright` package (with Chromium) resolvable from this folder.
+# Runs the whole suite: Firebase emulator (real security rules) + static server + Playwright.
+# Needs Node 20+, Java 11+, firebase-tools (npx) and `playwright` with Chromium.
+# If emulators already run on 9000/9099 (FB_RUNNING=1), they are reused.
 set -euo pipefail
 cd "$(dirname "$0")"
 mkdir -p out
-python3 -m http.server 8765 --directory .. >/dev/null 2>&1 & WEB=$!
-node fbmock.mjs >/dev/null 2>&1 & DBP=$!
-trap 'kill $WEB $DBP' EXIT
+PIDS=()
+trap 'kill "${PIDS[@]}" 2>/dev/null || true' EXIT
+python3 -m http.server 8765 --directory .. >/dev/null 2>&1 & PIDS+=($!)
+if [ "${FB_RUNNING:-0}" != 1 ]; then
+  (cd .. && npx -y firebase-tools emulators:start --only auth,database --project demo-kujon) >out/emulators.log 2>&1 & PIDS+=($!)
+  until curl -s -o /dev/null http://127.0.0.1:9000 && curl -s -o /dev/null http://127.0.0.1:9099; do sleep 1; done
+fi
 sleep 1
-for t in smoke week class; do
+for t in security smoke week class; do
   echo "== $t"
   node "$t.test.mjs"
 done

@@ -1,55 +1,146 @@
-// Class features (leaderboard, sets sent to the class) on top of a Firebase
-// Realtime Database used purely through its REST API: no SDK, no server of ours.
-// The database URL travels inside the invite link, so classmates set up nothing.
+// Class features (leaderboard, sets sent to the class) on a Firebase Realtime
+// Database, used through plain REST: no SDK and no server of ours.
 //
-// Layout:
-//   classes/{code}/info              { name, createdAt }            (write-once)
-//   classes/{code}/members/{id}      { name, avatar, xp, week, weekXp, streak, level, updated }
-//   classes/{code}/sets/{pushId}     { subject, topic, testDate, by, avatar, count, createdAt, data } (write-once)
+// Security lives in firebase/database.rules.json; this client only has to play
+// by those rules:
+//  - every device signs in anonymously and may write only its own member record;
+//  - XP may only grow, at a believable rate (see `allowedXp`), so the client
+//    reports XP earned *since joining the class* and catches up gradually;
+//  - sets are write-once, rate-limited (one a minute) and tied to the sender;
+//  - the class owner can remove sets and ban members.
+// The database URL and the (public) web API key travel inside the invite link,
+// so classmates configure nothing.
 
 import { state, save, profileStats } from './store.js';
 
-const TIMEOUT_MS = 10_000;
+const TIMEOUT_MS = 12_000;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I
+const TS = { '.sv': 'timestamp' };
+// Must mirror the limits in database.rules.json.
+const XP_BURST = 60;
+const XP_PER_SECOND = 1;
+const XP_MAX_STEP = 3000;
+const WEEK_XP_MAX = 7000;
 
-/** Accepts Firebase RTDB hosts only (plus localhost for development). */
+export class ClassError extends Error {
+  constructor(message, kind = 'other') {
+    super(message);
+    this.kind = kind;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Connection settings
+
+const isLocal = (host) => host === 'localhost' || host === '127.0.0.1';
+
+/** Accepts Firebase RTDB URLs only (plus the local emulator). Keeps `?ns=` for the emulator. */
 export function normalizeDbUrl(input) {
   let url;
   try {
     url = new URL(String(input).trim());
   } catch {
-    throw new Error('To nie wygląda na adres. Skopiuj go z konsoli Firebase (zaczyna się od https://).');
+    throw new ClassError('To nie wygląda na adres. Skopiuj go z konsoli Firebase (zaczyna się od https://).');
   }
-  const okHost = /\.(firebaseio\.com|firebasedatabase\.app)$/.test(url.hostname);
-  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
-  if (!(okHost && url.protocol === 'https:') && !local) {
-    throw new Error('Adres musi być adresem Realtime Database z Firebase, np. https://twoja-baza-default-rtdb.europe-west1.firebasedatabase.app');
+  if (isLocal(url.hostname)) {
+    const ns = url.searchParams.get('ns');
+    return ns ? `${url.origin}?ns=${encodeURIComponent(ns)}` : url.origin;
+  }
+  if (url.protocol !== 'https:' || !/\.(firebaseio\.com|firebasedatabase\.app)$/.test(url.hostname)) {
+    throw new ClassError('Adres musi być adresem Realtime Database z Firebase, np. https://twoja-baza-default-rtdb.europe-west1.firebasedatabase.app');
   }
   return url.origin;
 }
 
-async function fb(db, path, { method = 'GET', body } = {}) {
+export function normalizeApiKey(input, db) {
+  const key = String(input || '').trim();
+  if (isLocal(new URL(db).hostname) && key) return key;
+  if (!/^AIza[0-9A-Za-z_-]{35}$/.test(key)) {
+    throw new ClassError('Klucz API wygląda inaczej: zaczyna się od „AIza” i ma 39 znaków. Znajdziesz go w ustawieniach projektu Firebase.');
+  }
+  return key;
+}
+
+const authBase = (db) => {
+  const u = new URL(db);
+  return isLocal(u.hostname) ? `http://${u.hostname}:9099/` : 'https://';
+};
+
+// ---------------------------------------------------------------------------
+// Anonymous sign-in (one identity per Firebase project, kept across leave/join
+// so a ban survives leaving and rejoining)
+
+const authStore = () => (state.fbAuth ||= {});
+
+async function authRequest(db, path, apiKey, body, form = false) {
+  let res;
+  try {
+    res = await fetch(`${authBase(db)}${path}?key=${encodeURIComponent(apiKey)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': form ? 'application/x-www-form-urlencoded' : 'application/json' },
+      body: form ? new URLSearchParams(body) : JSON.stringify(body),
+    });
+  } catch {
+    throw new ClassError('Brak połączenia z Firebase. Sprawdź internet.', 'network');
+  }
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const msg = json?.error?.message || '';
+    if (msg.includes('ADMIN_ONLY_OPERATION') || msg.includes('OPERATION_NOT_ALLOWED')) {
+      throw new ClassError('W Firebase nie jest włączone logowanie anonimowe (Authentication → Sign-in method → Anonimowe).', 'setup');
+    }
+    if (msg.includes('API_KEY') || msg.includes('API key')) throw new ClassError('Klucz API jest nieprawidłowy.', 'setup');
+    throw new ClassError(`Firebase odrzucił logowanie (${msg || res.status}).`, 'auth');
+  }
+  return json;
+}
+
+async function token(db, apiKey) {
+  const store = authStore();
+  let a = store[apiKey];
+  if (!a) {
+    const j = await authRequest(db, 'identitytoolkit.googleapis.com/v1/accounts:signUp', apiKey, { returnSecureToken: true });
+    a = { uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, expiresAt: Date.now() + Number(j.expiresIn || 3600) * 1000 };
+  } else if (Date.now() > a.expiresAt - 120_000) {
+    const j = await authRequest(db, 'securetoken.googleapis.com/v1/token', apiKey, { grant_type: 'refresh_token', refresh_token: a.refreshToken }, true);
+    a = { uid: j.user_id, idToken: j.id_token, refreshToken: j.refresh_token, expiresAt: Date.now() + Number(j.expires_in || 3600) * 1000 };
+  } else {
+    return a;
+  }
+  store[apiKey] = a;
+  save();
+  return a;
+}
+
+/** This device's id in the current class (its Firebase uid). */
+export const myUid = () => authStore()[state.classroom?.apiKey]?.uid ?? null;
+
+// ---------------------------------------------------------------------------
+// REST
+
+async function fb(cfg, path, { method = 'GET', body } = {}) {
+  const a = await token(cfg.db, cfg.apiKey);
+  const url = new URL(cfg.db);
+  url.pathname = `/${path}.json`;
+  url.searchParams.set('auth', a.idToken);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  let res;
   try {
-    const res = await fetch(`${db}/${path}.json`, {
-      method,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: ctrl.signal,
-    });
-    if (res.status === 401 || res.status === 403) throw new Error('Baza odrzuciła zapis. Sprawdź reguły bezpieczeństwa w Firebase.');
-    if (!res.ok) throw new Error(`Błąd bazy (${res.status}).`);
-    return await res.json();
-  } catch (err) {
-    if (err.name === 'AbortError' || err instanceof TypeError) throw new Error('Brak połączenia z bazą klasy. Sprawdź internet.');
-    throw err;
+    res = await fetch(url, { method, body: body === undefined ? undefined : JSON.stringify(body), signal: ctrl.signal });
+  } catch {
+    throw new ClassError('Brak połączenia z bazą klasy. Sprawdź internet.', 'network');
   } finally {
     clearTimeout(timer);
   }
+  if (res.status === 401 || res.status === 403) throw new ClassError('Baza odmówiła dostępu.', 'denied');
+  if (res.status === 404) throw new ClassError('Nie znaleziono bazy. Sprawdź adres.', 'setup');
+  if (!res.ok) throw new ClassError(`Błąd bazy (${res.status}).`);
+  return res.json();
 }
 
 const cls = () => state.classroom;
-const base = () => `classes/${cls().code}`;
+const base = (c = cls()) => `classes/${c.code}`;
 
 // ---------------------------------------------------------------------------
 // Invite links
@@ -57,39 +148,73 @@ const base = () => `classes/${cls().code}`;
 const b64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const unb64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 
-export const inviteLink = () => `${location.origin}${location.pathname}#k=${b64(`${cls().db}|${cls().code}`)}`;
+export const inviteLink = () => {
+  const c = cls();
+  return `${location.origin}${location.pathname}#k=${b64(`${c.db}|${c.apiKey}|${c.code}`)}`;
+};
 
-export function parseInvite(token) {
-  const [db, code] = unb64(token).split('|');
-  if (!db || !/^[A-Z0-9]{6}$/.test(code || '')) throw new Error('Link zaproszenia jest uszkodzony.');
-  return { db: normalizeDbUrl(db), code };
+export function parseInvite(tokenStr) {
+  let parts;
+  try {
+    parts = unb64(tokenStr).split('|');
+  } catch {
+    parts = [];
+  }
+  const [dbRaw, keyRaw, code] = parts;
+  if (!dbRaw || !keyRaw || !/^[A-Z0-9]{6}$/.test(code || '')) throw new ClassError('Link zaproszenia jest uszkodzony albo nieaktualny. Poproś o nowy.');
+  const db = normalizeDbUrl(dbRaw);
+  return { db, apiKey: normalizeApiKey(keyRaw, db), code };
 }
 
 // ---------------------------------------------------------------------------
-// Joining
+// Creating / joining / leaving
 
-export async function classInfo(db, code) {
-  const info = await fb(db, `classes/${code}/info`);
-  if (!info) throw new Error('Nie ma takiej klasy. Poproś o nowy link.');
+export async function classInfo(cfg) {
+  const info = await fb(cfg, `${base(cfg)}/info`);
+  if (!info) throw new ClassError('Nie ma takiej klasy. Poproś o nowy link.');
   return info;
 }
 
-export async function createClass(dbInput, name) {
+export async function createClass(dbInput, keyInput, name) {
   const db = normalizeDbUrl(dbInput);
-  // Probe first, so a wrong URL fails with a clear message instead of a half-made class.
-  await fb(db, 'classes/__probe__/info');
+  const apiKey = normalizeApiKey(keyInput, db);
   let code;
+  let cfg;
   for (let i = 0; i < 5; i++) {
     code = Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => CODE_ALPHABET[b % CODE_ALPHABET.length]).join('');
-    if (!(await fb(db, `classes/${code}/info`))) break;
+    cfg = { db, apiKey, code };
+    try {
+      if (!(await fb(cfg, `${base(cfg)}/info`))) break;
+    } catch (err) {
+      if (err.kind === 'denied') throw new ClassError('Baza odmówiła dostępu. Czy wkleiłeś reguły z instrukcji i kliknąłeś „Opublikuj”?', 'setup');
+      throw err;
+    }
   }
-  await fb(db, `classes/${code}/info`, { method: 'PUT', body: { name: name.trim().slice(0, 40), createdAt: Date.now() } });
-  await joinClass(db, code, name.trim());
-  return code;
+  try {
+    await fb(cfg, `${base(cfg)}/info`, { method: 'PUT', body: { name: name.trim().slice(0, 40), owner: myUidFor(apiKey), createdAt: TS } });
+  } catch (err) {
+    if (err.kind === 'denied') throw new ClassError('Baza odmówiła zapisu. Sprawdź, czy reguły z instrukcji są opublikowane.', 'setup');
+    throw err;
+  }
+  await joinClass(cfg, name.trim());
 }
 
-export async function joinClass(db, code, name) {
-  state.classroom = { db, code, name, seenSets: [], importedSets: {} };
+const myUidFor = (apiKey) => authStore()[apiKey]?.uid;
+
+export async function joinClass(cfg, name) {
+  const info = await classInfo(cfg);
+  if (await fb(cfg, `${base(cfg)}/banned/${myUidFor(cfg.apiKey)}`)) {
+    throw new ClassError('Zostałeś usunięty z tej klasy przez jej założyciela.', 'banned');
+  }
+  state.classroom = {
+    ...cfg,
+    name: name || info.name,
+    owner: info.owner === myUidFor(cfg.apiKey),
+    base: profileStats().xp, // the class ranking counts XP earned after joining
+    synced: null,
+    seenSets: [],
+    importedSets: {},
+  };
   save();
   await syncMe();
 }
@@ -99,7 +224,7 @@ export async function leaveClass() {
   state.classroom = null;
   save();
   try {
-    await fb(c.db, `classes/${c.code}/members/${state.profile.id}`, { method: 'DELETE' });
+    await fb(c, `${base(c)}/members/${myUidFor(c.apiKey)}`, { method: 'DELETE' });
   } catch { /* leaving locally is what matters */ }
 }
 
@@ -107,39 +232,94 @@ export async function leaveClass() {
 // Scores
 
 let syncTimer = null;
-/** Pushes this student's current stats. Safe to call often; failures are silent. */
+/** Pushes this student's stats soon. Safe to call often; failures are silent. */
 export function syncSoon() {
   if (!cls()) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => syncMe().catch((err) => console.warn('sync', err)), 800);
+  syncTimer = setTimeout(() => syncMe().catch((err) => console.warn('sync', err.message)), 800);
 }
 
-export async function syncMe() {
-  if (!cls() || !state.profile.name) return;
-  const s = profileStats();
-  await fb(cls().db, `${base()}/members/${state.profile.id}`, {
-    method: 'PUT',
-    body: {
-      name: state.profile.name,
-      avatar: state.profile.avatar,
-      xp: s.xp,
-      week: s.week,
-      weekXp: s.weekXp,
-      streak: s.streak,
-      level: s.level,
-      updated: Date.now(),
-    },
-  });
+/** How much class XP the rules will accept right now on top of the last sync. */
+function allowedXp(synced) {
+  if (!synced) return XP_BURST;
+  // A few seconds of margin for the difference between our clock and the server's.
+  const elapsed = Math.max(0, (Date.now() - synced.at) / 1000 - 5);
+  return Math.min(XP_MAX_STEP, Math.floor(elapsed * XP_PER_SECOND) + XP_BURST - 1);
+}
+
+export async function syncMe(retry = true) {
+  const c = cls();
+  if (!c || !state.profile.name || c.banned) return;
+  const stats = profileStats();
+  const earned = Math.max(0, stats.xp - c.base);
+  const prev = c.synced;
+  const xp = Math.min(earned, (prev?.xp ?? 0) + allowedXp(prev));
+  const gained = xp - (prev?.xp ?? 0);
+  const weekXp = Math.min(WEEK_XP_MAX, prev && prev.week === stats.week ? prev.weekXp + gained : Math.min(gained, stats.weekXp));
+  const record = {
+    name: state.profile.name.slice(0, 24),
+    avatar: state.profile.avatar,
+    xp,
+    week: stats.week,
+    weekXp,
+    streak: Math.min(3650, stats.streak),
+    level: stats.level,
+    updated: TS,
+  };
+  try {
+    await fb(c, `${base(c)}/members/${myUid()}`, { method: 'PUT', body: record });
+    c.synced = { xp, weekXp, week: stats.week, at: Date.now() };
+    save();
+  } catch (err) {
+    if (err.kind !== 'denied') throw err;
+    await recover(c);
+    if (retry && !c.banned) await syncMe(false);
+  }
+}
+
+/** A write was refused: find out why (ban, removal, out-of-sync counters) and fix our state. */
+async function recover(c) {
+  const uid = myUid();
+  if (await fb(c, `${base(c)}/banned/${uid}`)) {
+    c.banned = true;
+    save();
+    return;
+  }
+  const server = await fb(c, `${base(c)}/members/${uid}`);
+  if (server) {
+    // Our idea of the last sync drifted; continue from what the server holds.
+    c.synced = { xp: Number(server.xp) || 0, weekXp: Number(server.weekXp) || 0, week: server.week, at: Date.now() };
+  } else {
+    // Removed from the ranking: start over from zero.
+    c.base = profileStats().xp;
+    c.synced = null;
+  }
+  save();
 }
 
 export async function fetchBoard() {
-  const members = (await fb(cls().db, `${base()}/members`)) || {};
+  const c = cls();
+  const [members, banned, info] = await Promise.all([
+    fb(c, `${base(c)}/members`),
+    fb(c, `${base(c)}/banned`),
+    fb(c, `${base(c)}/info`),
+  ]);
+  if (info) {
+    c.owner = info.owner === myUid();
+    c.name = info.name;
+  }
+  if (banned?.[myUid()] && !c.banned) {
+    c.banned = true;
+    save();
+  }
   const week = profileStats().week;
-  return Object.entries(members)
-    .filter(([, m]) => m && typeof m.name === 'string')
+  const me = myUid();
+  return Object.entries(members || {})
+    .filter(([id, m]) => m && typeof m.name === 'string' && !banned?.[id])
     .map(([id, m]) => ({
       id,
-      me: id === state.profile.id,
+      me: id === me,
+      owner: id === info?.owner,
       name: m.name.slice(0, 24),
       avatar: typeof m.avatar === 'string' ? [...m.avatar].slice(0, 2).join('') : '🙂',
       xp: Number(m.xp) || 0,
@@ -147,40 +327,63 @@ export async function fetchBoard() {
       weekXp: m.week === week ? Number(m.weekXp) || 0 : 0,
       streak: Number(m.streak) || 0,
       level: Number(m.level) || 1,
-      updated: Number(m.updated) || 0,
     }));
+}
+
+/** Owner only: removes a member from the ranking and blocks them from rejoining. */
+export async function banMember(uid) {
+  const c = cls();
+  await fb(c, `${base(c)}/banned/${uid}`, { method: 'PUT', body: true });
+  await fb(c, `${base(c)}/members/${uid}`, { method: 'DELETE' });
 }
 
 // ---------------------------------------------------------------------------
 // Sets sent to the class
 
+const pushId = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => CODE_ALPHABET[b % 32]).join('');
+
 export async function sendSet(course, data) {
-  await fb(cls().db, `${base()}/sets`, {
-    method: 'POST',
-    body: {
-      subject: course.subject,
-      topic: course.topic,
-      testDate: course.testDate,
-      count: course.items.length,
-      by: state.profile.name,
-      avatar: state.profile.avatar,
-      createdAt: Date.now(),
-      data,
-    },
-  });
+  const c = cls();
+  if (data.length > 200_000) throw new ClassError('Ten zestaw jest za duży, żeby wysłać go klasie. Wyślij go linkiem.');
+  await syncMe(); // the rules check the sender's name against their member record
+  const set = {
+    subject: course.subject.slice(0, 40),
+    topic: course.topic.slice(0, 80),
+    testDate: course.testDate,
+    count: Math.min(500, course.items.length),
+    uid: myUid(),
+    by: state.profile.name.slice(0, 24),
+    avatar: state.profile.avatar,
+    createdAt: TS,
+    data,
+  };
+  try {
+    await fb(c, base(c), { method: 'PATCH', body: { [`sets/${pushId()}`]: set, [`limits/${myUid()}`]: TS } });
+  } catch (err) {
+    if (err.kind === 'denied') throw new ClassError('Można wysłać jeden zestaw na minutę. Spróbuj za chwilę.');
+    throw err;
+  }
 }
 
 export async function fetchSets() {
-  const sets = (await fb(cls().db, `${base()}/sets`)) || {};
+  const c = cls();
+  const sets = (await fb(c, `${base(c)}/sets`)) || {};
+  const me = myUid();
   return Object.entries(sets)
-    .filter(([, s]) => s && typeof s.data === 'string')
-    .map(([id, s]) => ({ id, ...s }))
-    .sort((a, b) => b.createdAt - a.createdAt);
+    .filter(([, s]) => s && typeof s.data === 'string' && typeof s.subject === 'string')
+    .map(([id, s]) => ({ ...s, id, mine: s.uid === me, createdAt: Number(s.createdAt) || 0 }))
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .slice(0, 40);
+}
+
+export async function deleteSet(id) {
+  const c = cls();
+  await fb(c, `${base(c)}/sets/${id}`, { method: 'DELETE' });
 }
 
 export function markSetsSeen(ids) {
   const c = cls();
-  c.seenSets = [...new Set([...(c.seenSets || []), ...ids])];
+  c.seenSets = [...new Set([...(c.seenSets || []), ...ids])].slice(-200);
   save();
 }
 
@@ -189,29 +392,8 @@ export function markImported(setId, courseId) {
   markSetsSeen([setId]);
 }
 
-/** Security rules to paste into Firebase (shown in the in-app setup guide). */
-export const RULES = `{
-  "rules": {
-    "classes": {
-      "$code": {
-        ".read": true,
-        "info": {
-          ".write": "!data.exists()",
-          ".validate": "newData.child('name').isString() && newData.child('name').val().length <= 40"
-        },
-        "members": {
-          "$member": {
-            ".write": true,
-            ".validate": "!newData.exists() || (newData.child('name').isString() && newData.child('name').val().length <= 24 && newData.child('xp').isNumber())"
-          }
-        },
-        "sets": {
-          "$set": {
-            ".write": "!data.exists()",
-            ".validate": "newData.child('data').isString() && newData.child('data').val().length < 300000"
-          }
-        }
-      }
-    }
-  }
-}`;
+/** The rules shown in the setup guide come from the same file Firebase gets. */
+export async function loadRules() {
+  const res = await fetch('firebase/database.rules.json');
+  return res.text();
+}

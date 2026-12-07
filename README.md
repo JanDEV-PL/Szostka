@@ -22,15 +22,34 @@ Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”)
 Dane klasy trzyma darmowa baza Firebase Realtime Database (Google), z którą aplikacja rozmawia bezpośrednio przez REST, bez żadnego SDK.
 Adres bazy jest zaszyty w linku zaproszenia, więc bazę zakłada **jedna osoba**, a reszta tylko klika link.
 
-Zakładanie bazy (ok. 5 minut, bez karty płatniczej):
+Zakładanie bazy (ok. 5 minut, bez karty płatniczej; plan Spark nie ma rozliczeń, więc nic nie może naliczyć opłaty):
 
 1. https://console.firebase.google.com → „Utwórz projekt” (Analytics można wyłączyć).
-2. Kompilacja → Realtime Database → Utwórz bazę danych → lokalizacja Europa → tryb **zablokowany**.
-3. Karta „Reguły”: wklej reguły z aplikacji (Klasa → Załóż klasę → „Kopiuj reguły”, są też w `js/classroom.js`) i opublikuj.
-4. W Kujonie: Klasa → Załóż klasę → wklej adres bazy z karty „Dane” → nazwa klasy → wyślij link zaproszenia na grupę.
+2. Kompilacja → Authentication → Rozpocznij → Metoda logowania → włącz **Anonimowe**.
+3. Kompilacja → Realtime Database → Utwórz bazę danych → lokalizacja Europa → tryb **zablokowany**.
+4. Karta „Reguły”: wklej zawartość `firebase/database.rules.json` (albo w aplikacji: Klasa → Załóż klasę → „Kopiuj reguły”) i opublikuj.
+5. Ustawienia projektu → „Klucz internetowego interfejsu API” (zaczyna się od `AIza`).
+6. W Kujonie: Klasa → Załóż klasę → adres bazy z karty „Dane” + klucz API + nazwa klasy → wyślij link zaproszenia na grupę.
 
-Reguły pozwalają czytać i zapisywać tylko `classes/{kod}`, a kod (6 znaków) jest tylko w linku.
-Nie ma logowania, więc osoba z linkiem może teoretycznie zmienić wyniki. Do szkolnego rankingu to wystarcza.
+Opcjonalnie: w Google Cloud Console → Dane logowania ogranicz klucz API do strony `https://<login>.github.io/*`.
+
+## Bezpieczeństwo klasy
+
+Każdy telefon loguje się do Firebase anonimowo i dostaje własny, niepodrabialny identyfikator.
+Reguły bazy (`firebase/database.rules.json`) sprawdzają każdy zapis po stronie Google, więc zmieniony kod aplikacji niczego nie obejdzie:
+
+- Nikt nie zmieni ani nie usunie cudzego wyniku, imienia ani zestawu. Nie da się też przejąć ani skasować klasy.
+- Bez kodu klasy (6 znaków, tylko w linku) nie da się niczego czytać. Listy wszystkich klas nie da się pobrać.
+- XP może tylko rosnąć: przy dołączeniu najwyżej 60, potem najwyżej o tyle, ile sekund minęło od ostatniego zapisu (+60), maks. 3000 na raz i 7000 tygodniowo.
+  Czas mierzy serwer, więc przestawienie zegara w telefonie nic nie daje.
+- Dane członka mają sztywny format (imię do 24 znaków, bez dodatkowych pól). Wszystko z bazy jest wyświetlane jako tekst, więc nie da się wstrzyknąć HTML ani skryptu.
+- Zestaw można wysłać raz na minutę, do 200 kB, i tylko pod własnym imieniem. Aplikacja odrzuca zestawy, które po rozpakowaniu mają ponad 2 MB albo ponad 500 zadań.
+- Założyciel (👑) może usunąć dowolny zestaw i usunąć oraz zablokować osobę z rankingu (⛔). Zablokowany nie wróci, nawet po ponownym dołączeniu.
+
+Czego się nie da zablokować bez serwera: uparty oszust może sztucznie nabijać XP, ale tylko w tempie limitów wyżej, czyli mniej więcej tyle, ile bardzo pilny uczeń.
+Na to jest przycisk ⛔.
+
+Testy ataków (`tests/security.test.mjs`) uruchamiają ponad 40 prób włamania na emulatorze Firebase z prawdziwymi regułami.
 
 ## Jak planuje naukę
 
@@ -44,7 +63,7 @@ Nie ma logowania, więc osoba z linkiem może teoretycznie zmienić wyniki. Do s
 
 ```sh
 python3 -m http.server 8000      # potem http://localhost:8000
-tests/run.sh                     # testy E2E (Playwright + lokalna imitacja Firebase)
+tests/run.sh                     # testy ataków + E2E (Playwright + emulator Firebase, potrzebna Java)
 ```
 
 Publikacja: dowolny hosting plików statycznych, np. GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
