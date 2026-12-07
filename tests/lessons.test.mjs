@@ -1,7 +1,7 @@
 // Theory lessons: shown once before the first new task of a concept, always at the start of
 // practice of one chosen concept; readable and editable; travel with a shared set; lessons can
 // be added later to a set that has none; a truncated chatbot answer still loads what arrived.
-import { chromium, phone, welcome, BASE, OUT } from './lib.mjs';
+import { chromium, phone, welcome, pickVariant, BASE, OUT } from './lib.mjs';
 
 const errors = [];
 const check = (ok, msg) => {
@@ -38,7 +38,7 @@ for (let step = 0; step < 80; step++) {
   }
   if (await page.$('[data-l="rate:2"]:has-text("Zapamiętane")')) { await page.click('[data-l="rate:2"]'); continue; }
   if (type === 'flashcard') { await page.click('[data-l="check"]'); await page.click('[data-l="rate:2"]'); continue; }
-  if (type === 'choice' || type === 'truefalse') await page.click('.option >> nth=0');
+  if (['choice', 'truefalse', 'cloze-bank', 'flash-pick'].includes(type)) await page.click('.option >> nth=0');
   else if (type === 'cloze') await page.fill('.cloze-input', 'x');
   else if (type === 'order') while (await page.$('.order-pool .tile')) await page.click('.order-pool .tile >> nth=0');
   else if (type === 'match') {
@@ -138,7 +138,7 @@ check(!(await p2.$('a:has-text("Dodaj krótkie lekcje")')), 'offer disappears on
 // A set published in sets/ opens from a short link; an unknown name only shows a message.
 await p2.goto(`${BASE}?z#z=chemia-atom`);
 await p2.waitForSelector('form[data-form=import]');
-check(/72 zadania i 8 lekcji/.test(await p2.textContent('form[data-form=import]')), 'short link opens a published set');
+check(/82 zadania i 8 lekcji/.test(await p2.textContent('form[data-form=import]')), 'short link opens a published set');
 check(await p2.inputValue('input[name=topic]') === 'Budowa atomu i wiązania chemiczne', 'published set fills the topic');
 await p2.goto(`${BASE}?z2#z=nie-ma-takiego`);
 await p2.waitForSelector('.toast:has-text("nie ma takiego zestawu")');
@@ -155,7 +155,7 @@ await p2.screenshot({ path: `${OUT}/t03-ready-import.png`, fullPage: true });
 await p2.click('text=Dodaj do moich');
 await p2.waitForSelector('.course-hero');
 const picked = await p2.evaluate(() => (new Promise((r) => setTimeout(r, 300))).then(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.at(-1)));
-check(picked.items.length === 72 && picked.lessons.length === 8, 'ready set picked in the app is added with its lessons');
+check(picked.items.length === 82 && picked.lessons.length === 8, 'ready set picked in the app is added with its lessons');
 
 // Two first-try misses in one concept bring its lesson back before the next task.
 await p2.goto(`${BASE}?r#/c/${picked.id}`);
@@ -175,12 +175,18 @@ for (let step = 0; step < 30 && !refresher; step++) {
   if (type === 'truefalse') await p2.click(`.option[data-v="${!item.answer}"]`);
   else if (type === 'choice') await p2.click(`.option:not([data-i="${item.answer}"]) >> nth=0`);
   else if (type === 'cloze') await p2.fill('.cloze-input', 'zzz');
+  else if (type === 'cloze-bank') await pickVariant(p2, (await p2.evaluate(([cid, text]) => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.find((c) => c.id === cid).items.find((it) => it.q.startsWith(text)), [picked.id, await p2.$eval('.cloze', (e) => e.childNodes[0].textContent)])).accept[0], false);
+  else if (type === 'flash-pick') await pickVariant(p2, item.answer, false);
   else if (type === 'order') for (const t of [...item.sequence].reverse()) await p2.locator('.order-pool .tile').filter({ hasText: new RegExp(`^${t}$`) }).first().click();
   else if (type === 'match') {
-    const n = item.pairs.length;
-    for (let i = 0; i < n; i++) {
-      await p2.click(`[data-side=l] .tile:not([disabled]) >> nth=0`);
-      await p2.click(`[data-side=r] .tile:not([disabled]) >> nth=0`);
+    // Two wrong picks make it a miss; then pair them up by index to finish.
+    for (let k = 0; k < 2; k++) {
+      await p2.click('[data-side=l] .tile[data-i="0"]');
+      await p2.click('[data-side=r] .tile[data-i="1"]');
+    }
+    for (let i = 0; i < item.pairs.length; i++) {
+      await p2.click(`[data-side=l] .tile[data-i="${i}"]`);
+      await p2.click(`[data-side=r] .tile[data-i="${i}"]`);
     }
   }
   if (await p2.$('[data-l="check"]:not([disabled])')) await p2.click('[data-l="check"]');

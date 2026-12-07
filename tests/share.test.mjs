@@ -54,21 +54,21 @@ await page.waitForFunction(() => navigator.serviceWorker.controller);
 const parts = [JSON.stringify({ lessons: set.lessons }), JSON.stringify({ tasks: set.tasks.slice(0, 40) }), JSON.stringify({ tasks: set.tasks.slice(40) })].join('\n\n');
 await share(page, 'odpowiedz.json', parts);
 await page.waitForSelector('.shared-list');
-check(/odpowiedz\.json/.test(await page.textContent('main')) && /72 zadania i 8 lekcji/.test(await page.textContent('main')), 'shared file is received and described');
+check(/odpowiedz\.json/.test(await page.textContent('main')) && /82 zadania i 8 lekcji/.test(await page.textContent('main')), 'shared file is received and described');
 await page.click('[data-act=sharedNew]');
 await page.waitForSelector('.parse-ok:has-text("odebranego pliku")');
 await page.fill('input[name=subject]', 'Chemia');
 await page.fill('input[name=topic]', 'Atom z udostępnienia');
 await page.click('text=Dalej');
-await page.waitForSelector('.parse-ok:has-text("Dodano 72 zadania")');
+await page.waitForSelector('.parse-ok:has-text("Dodano 82 zadania")');
 let list = await courses(page);
-check(list.length === 1 && list[0].items.length === 72 && list[0].lessons.length === 8, 'new test created and filled from the shared file');
+check(list.length === 1 && list[0].items.length === 82 && list[0].lessons.length === 8, 'new test created and filled from the shared file');
 
 // Next share goes into the existing test: nothing is duplicated, and it is consumed once.
 await share(page, 'jeszcze.json', JSON.stringify({ tasks: set.tasks.slice(0, 3) }));
 await page.click('.shared-list [data-act^=sharedTo]');
 await page.waitForSelector('.parse-ok:has-text("nic nowego")');
-check((await courses(page))[0].items.length === 72, 'sharing into an existing test adds only new tasks');
+check((await courses(page))[0].items.length === 82, 'sharing into an existing test adds only new tasks');
 await page.goto(`${BASE}?again#/shared`);
 await page.waitForSelector('.toast:has-text("Nic nie odebrano")');
 check(true, 'a share is used only once');

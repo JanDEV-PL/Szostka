@@ -10,7 +10,11 @@ Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”)
 
 ## Funkcje
 
-- 6 typów zadań: fiszki, wybór ABCD, prawda/fałsz, luki, pary, kolejność. Błędy wracają w tej samej lekcji.
+- 9 typów zadań: fiszki, wybór ABCD, prawda/fałsz, luki, pary, kolejność, kilka poprawnych, grupy (przydziel do kategorii) i znajdź błąd. Błędy wracają w tej samej lekcji.
+- Do fiszki można wpisać, co się pamięta: po odsłonięciu trafione ważne słowa są zaznaczone w odpowiedzi. Nowa luka najpierw jest do wybrania z kilku słów, potem do wpisania. Co druga powtórka fiszki to wybór jej odpowiedzi. Łatwiejsze formy liczą się słabiej, według szansy zgadnięcia.
+- Wpisana odpowiedź, której klucz nie przewidział (np. „CHNOPS” zamiast „CHONPS”), da się uznać przyciskiem „Mam dobrze”: liczy się jako dobra i jest odtąd zaliczana.
+- **Gry** z własnych zadań: Błyskawica (60 s, mnożnik za serię), Memory (pary) i Deszcz odpowiedzi (spadające odpowiedzi, 3 życia). Rekordy, XP i lista pomyłek na koniec. Gry nie zmieniają planu ani modelu pamięci.
+- Sprawdzian zrobiony z gotowego zestawu dostaje nowości dodane później do zestawu (zadania, lekcje, dodatkowe poprawne odpowiedzi), bez utraty postępów.
 - **Lekcje:** do każdego zagadnienia krótka teoria (wyjaśnienie, „Zapamiętaj”, przykład), pokazywana przed pierwszym nowym zadaniem z tego zagadnienia i na początku ćwiczenia wybranego zagadnienia.
   Do starszych zestawów lekcje dopisuje osobne polecenie dla czatu, a „Więcej zadań” prosi czat o nowe pytania, inne niż te, które już są.
 - Planer powtórek pod datę sprawdzianu i ocenę, dzielący dzienny limit czasu między przedmioty według priorytetu.

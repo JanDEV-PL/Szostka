@@ -19,6 +19,8 @@ async function answer(page, right) {
   const q = await page.$eval('.ex', (e) => {
     const c = e.querySelector('.cloze');
     if (c) return c.childNodes[0].textContent + '___' + c.childNodes[2].textContent;
+    const words = [...e.querySelectorAll('.error-text .word')];
+    if (words.length) return words.map((w) => w.textContent).join(' ');
     return (e.querySelector('.ex-q') || e.querySelector('.ex-kicker')).textContent.trim();
   });
   const t = byQ.get(q);
@@ -26,6 +28,16 @@ async function answer(page, right) {
   if (type === 'choice') await page.click(right ? `.option[data-i="${t.answer}"]` : `.option:not([data-i="${t.answer}"]) >> nth=0`);
   else if (type === 'truefalse') await page.click(`.option[data-v="${right ? t.answer : !t.answer}"]`);
   else if (type === 'cloze') await page.fill('.cloze-input', right ? t.accept[0] : 'zzz');
+  else if (type === 'multi') {
+    if (right) for (const i of t.answers) await page.click(`.option[data-i="${i}"]`);
+    else await page.click(`.option[data-i="${t.options.findIndex((_, i) => !t.answers.includes(i))}"]`);
+  } else if (type === 'error') await page.click(`.word[data-bad="${right ? 1 : 0}"] >> nth=0`);
+  else if (type === 'sort') {
+    while (await page.$('.sort-pool .tile')) {
+      const g = right ? await page.$eval('.tile.picked', (x) => x.dataset.g) : '0';
+      await page.click(`.sort-group[data-g="${g}"]`);
+    }
+  }
   else if (type === 'order') for (const s of right ? t.sequence : [...t.sequence].reverse()) await page.locator('.order-pool .tile').filter({ hasText: exact(s) }).first().click();
   else if (type === 'match') {
     if (right) {

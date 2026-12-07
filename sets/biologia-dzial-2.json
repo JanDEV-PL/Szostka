@@ -182,7 +182,8 @@
       "type": "cloze",
       "q": "Zbiór sześciu najważniejszych pierwiastków biogennych określa się skrótem ___.",
       "accept": [
-        "CHONPS"
+        "CHONPS",
+        "CHNOPS"
       ],
       "difficulty": 1,
       "concept": "Chemiczne podstawy życia",
@@ -826,6 +827,209 @@
       "difficulty": 3,
       "concept": "Podziały komórkowe",
       "explain": "Zapamiętaj skrót PMAT: profaza, metafaza, anafaza, telofaza."
+    },
+    {
+      "type": "multi",
+      "q": "Które pierwiastki należą do szóstki CHONPS?",
+      "options": [
+        "Węgiel",
+        "Wapń",
+        "Azot",
+        "Fosfor",
+        "Żelazo",
+        "Siarka"
+      ],
+      "answers": [
+        0,
+        2,
+        3,
+        5
+      ],
+      "difficulty": 1,
+      "concept": "Chemiczne podstawy życia",
+      "explain": "C, H, O, N, P, S: węgiel, wodór, tlen, azot, fosfor, siarka."
+    },
+    {
+      "type": "error",
+      "q": "Woda jest dobrym rozpuszczalnikiem, ponieważ jej cząsteczki są niepolarne.",
+      "wrong": "niepolarne",
+      "fix": "polarne (są dipolami)",
+      "difficulty": 2,
+      "concept": "Woda i sole mineralne",
+      "explain": "Polarne cząsteczki wody otaczają jony i inne cząsteczki polarne."
+    },
+    {
+      "type": "sort",
+      "q": "Podziel cukry na grupy",
+      "groups": [
+        {
+          "name": "Monosacharydy",
+          "items": [
+            "Glukoza",
+            "Fruktoza",
+            "Ryboza"
+          ]
+        },
+        {
+          "name": "Disacharydy",
+          "items": [
+            "Sacharoza",
+            "Laktoza",
+            "Maltoza"
+          ]
+        },
+        {
+          "name": "Polisacharydy",
+          "items": [
+            "Skrobia",
+            "Celuloza",
+            "Glikogen"
+          ]
+        }
+      ],
+      "difficulty": 2,
+      "concept": "Węglowodany",
+      "explain": "Mono- to jedna cząsteczka cukru, di- dwie, poli- bardzo wiele."
+    },
+    {
+      "type": "error",
+      "q": "Białka zbudowane są z nukleotydów połączonych wiązaniami peptydowymi.",
+      "wrong": "nukleotydów",
+      "fix": "aminokwasów",
+      "difficulty": 1,
+      "concept": "Białka",
+      "explain": "Z nukleotydów zbudowane są kwasy nukleinowe."
+    },
+    {
+      "type": "multi",
+      "q": "Jakie funkcje pełnią lipidy?",
+      "options": [
+        "Magazyn energii",
+        "Budulec błon komórkowych",
+        "Izolacja termiczna",
+        "Przenoszenie informacji genetycznej",
+        "Przyspieszanie reakcji jak enzymy"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "difficulty": 2,
+      "concept": "Lipidy",
+      "explain": "Informację genetyczną niosą kwasy nukleinowe, a enzymami są głównie białka."
+    },
+    {
+      "type": "sort",
+      "q": "DNA czy RNA?",
+      "groups": [
+        {
+          "name": "DNA",
+          "items": [
+            "Deoksyryboza",
+            "Tymina",
+            "Podwójna helisa"
+          ]
+        },
+        {
+          "name": "RNA",
+          "items": [
+            "Ryboza",
+            "Uracyl",
+            "Zwykle jedna nić"
+          ]
+        }
+      ],
+      "difficulty": 2,
+      "concept": "Kwasy nukleinowe",
+      "explain": "W RNA zamiast tyminy jest uracyl, a cukrem jest ryboza."
+    },
+    {
+      "type": "sort",
+      "q": "Co ma tylko komórka roślinna, a co obie?",
+      "groups": [
+        {
+          "name": "Tylko roślinna",
+          "items": [
+            "Celulozowa ściana komórkowa",
+            "Chloroplasty",
+            "Duża wakuola"
+          ]
+        },
+        {
+          "name": "Roślinna i zwierzęca",
+          "items": [
+            "Jądro komórkowe",
+            "Mitochondria",
+            "Rybosomy"
+          ]
+        }
+      ],
+      "difficulty": 2,
+      "concept": "Budowa komórki",
+      "explain": "Mitochondria ma także komórka roślinna: ona też oddycha."
+    },
+    {
+      "type": "error",
+      "q": "Mitochondria są miejscem fotosyntezy w komórce.",
+      "wrong": "fotosyntezy",
+      "fix": "oddychania komórkowego",
+      "difficulty": 1,
+      "concept": "Organella komórkowe",
+      "explain": "Fotosynteza zachodzi w chloroplastach."
+    },
+    {
+      "type": "multi",
+      "q": "Z czego zbudowana jest błona komórkowa?",
+      "options": [
+        "Fosfolipidy",
+        "Białka",
+        "Celuloza",
+        "Cholesterol",
+        "Chityna"
+      ],
+      "answers": [
+        0,
+        1,
+        3
+      ],
+      "difficulty": 2,
+      "concept": "Błony biologiczne",
+      "explain": "Celuloza buduje ścianę komórkową roślin, chityna ścianę grzybów."
+    },
+    {
+      "type": "error",
+      "q": "Dyfuzja prosta wymaga nakładu energii z ATP.",
+      "wrong": "wymaga",
+      "fix": "nie wymaga",
+      "difficulty": 2,
+      "concept": "Transport przez błony",
+      "explain": "Dyfuzja to transport bierny: zgodnie z gradientem stężeń, bez ATP."
+    },
+    {
+      "type": "sort",
+      "q": "Mitoza czy mejoza?",
+      "groups": [
+        {
+          "name": "Mitoza",
+          "items": [
+            "2 komórki potomne",
+            "Tyle samo chromosomów co komórka macierzysta",
+            "Wzrost i regeneracja"
+          ]
+        },
+        {
+          "name": "Mejoza",
+          "items": [
+            "4 komórki potomne",
+            "O połowę mniej chromosomów",
+            "Powstawanie gamet"
+          ]
+        }
+      ],
+      "difficulty": 2,
+      "concept": "Podziały komórkowe",
+      "explain": "Mejoza zmniejsza liczbę chromosomów o połowę, żeby po zapłodnieniu wróciła do normy."
     }
   ]
 }

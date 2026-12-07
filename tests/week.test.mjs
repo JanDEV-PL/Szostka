@@ -1,5 +1,5 @@
 // A simulated week of daily study with a fake clock: plan, readiness and the test day.
-import { chromium, devices, welcome, BASE, OUT } from './lib.mjs';
+import { chromium, devices, welcome, pickVariant, BASE, OUT } from './lib.mjs';
 const { DEMO } = await import(new URL('../js/demo.js', import.meta.url));
 const byQ = new Map(DEMO.tasks.map((t) => [t.q, t]));
 const out = OUT;
@@ -28,12 +28,14 @@ async function lesson() {
     const intro = await page.$('[data-l="rate:2"]:has-text("Zapamiętane")');
     if (intro) { await intro.click(); continue; }
     const qText = await page.$eval('.ex', (e) => (e.querySelector('.ex-q') || e.querySelector('.card-front') || e.querySelector('.ex-kicker')).textContent.trim());
-    const clozeText = type === 'cloze' ? await page.$eval('.cloze', (e) => e.childNodes[0].textContent + '___' + e.childNodes[2].textContent) : '';
-    const task = byQ.get(type === 'cloze' ? clozeText : qText);
+    const clozeText = type.startsWith('cloze') ? await page.$eval('.cloze', (e) => e.childNodes[0].textContent + '___' + e.childNodes[2].textContent) : '';
+    const task = byQ.get(type.startsWith('cloze') ? clozeText : qText);
     if (!task) throw new Error('unknown task ' + type + ' ' + qText + clozeText);
     const right = coin() < 0.85; n++;
     if (type === 'flashcard') { await page.click('[data-l="check"]'); await page.click(right ? '[data-l="rate:2"]' : '[data-l="rate:0"]'); continue; }
-    if (type === 'choice') {
+    if (type === 'cloze-bank' || type === 'flash-pick') {
+      await pickVariant(page, type === 'cloze-bank' ? task.accept[0] : task.answer, right);
+    } else if (type === 'choice') {
       const target = right ? task.options[task.answer] : task.options[(task.answer + 1) % task.options.length];
       await page.locator('.option', { hasText: target }).first().click();
     } else if (type === 'truefalse') {

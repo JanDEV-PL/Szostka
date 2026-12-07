@@ -47,7 +47,7 @@ for (let step = 0; step < 60; step++) {
   if (shots < 7 && type) { await page.screenshot({ path: `${out}/l-${String(step).padStart(2,'0')}-${type}.png` }); shots++; }
   if (await page.$('[data-l="rate:2"]')) { await page.click('[data-l="rate:2"]'); continue; }
   if (await page.$('[data-l="check"]:has-text("Pokaż")')) { await page.click('[data-l="check"]'); await page.click(step % 3 ? '[data-l="rate:2"]' : '[data-l="rate:0"]'); continue; }
-  if (type === 'choice' || type === 'truefalse') { await page.click('.option >> nth=0'); }
+  if (['choice', 'truefalse', 'cloze-bank', 'flash-pick'].includes(type)) { await page.click('.option >> nth=0'); }
   else if (type === 'cloze') { await page.fill('.cloze-input', step % 2 ? 'kapilary' : 'nie wiem'); }
   else if (type === 'order') { while (await page.$('.order-pool .tile')) await page.click('.order-pool .tile >> nth=0'); }
   else if (type === 'match') {

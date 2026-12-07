@@ -16,7 +16,10 @@ const GENERAL = 'Ogólne';
 const conceptOf = (it) => it.concept || GENERAL;
 
 /** The part of a task that decides what counts as right; changing it makes the task new again. */
-const KEY_FIELDS = { flashcard: ['answer'], choice: ['options', 'answer'], truefalse: ['answer'], cloze: ['q', 'accept'], match: ['pairs'], order: ['sequence'] };
+const KEY_FIELDS = {
+  flashcard: ['answer'], choice: ['options', 'answer'], truefalse: ['answer'], cloze: ['q', 'accept'], match: ['pairs'], order: ['sequence'],
+  multi: ['options', 'answers'], sort: ['groups'], error: ['q', 'wrong', 'fix'],
+};
 const answerKey = (it) => JSON.stringify([it.type, ...KEY_FIELDS[it.type].map((f) => it[f])]);
 
 function summary(it) {
@@ -27,6 +30,9 @@ function summary(it) {
     cloze: () => it.accept.join(' / '),
     match: () => it.pairs.map((p) => p.join(' → ')).join('; '),
     order: () => it.sequence.join(' → '),
+    multi: () => it.answers.map((i) => it.options[i]).join(', '),
+    sort: () => it.groups.map((g) => `${g.name}: ${g.items.join(', ')}`).join('; '),
+    error: () => `${it.wrong} → ${it.fix}`,
   }[it.type]?.() ?? '';
 }
 
@@ -105,6 +111,9 @@ const BLANK = {
   cloze: { accept: [] },
   match: { pairs: [['', ''], ['', ''], ['', '']] },
   order: { sequence: [] },
+  multi: { options: ['', '', '', ''], answers: [] },
+  sort: { groups: [{ name: '', items: [] }, { name: '', items: [] }] },
+  error: { wrong: '', fix: '' },
 };
 
 const Q_LABEL = {
@@ -114,6 +123,9 @@ const Q_LABEL = {
   cloze: 'Zdanie z luką: w miejscu luki wpisz ___ (trzy podkreślniki)',
   match: 'Polecenie',
   order: 'Polecenie',
+  multi: 'Pytanie',
+  sort: 'Polecenie',
+  error: 'Zdanie z jednym błędem',
 };
 
 function answerFields(it) {
@@ -143,6 +155,18 @@ function answerFields(it) {
           <div class="rows" data-rows="pairs">${it.pairs.map(([l, r]) => pairRow(l, r)).join('')}</div>
           <button type="button" class="btn btn-ghost btn-sm" data-act="addRow:pairs">＋ Para</button>
         </fieldset>`;
+    case 'multi':
+      return `
+        <fieldset><legend>Odpowiedzi: zaznacz wszystkie poprawne</legend>
+          <div class="rows" data-rows="options">${it.options.map((o, i) => optionRow(o, it.answers.includes(i), 'checkbox')).join('')}</div>
+          <button type="button" class="btn btn-ghost btn-sm" data-act="addRow:checks">＋ Odpowiedź</button>
+        </fieldset>`;
+    case 'sort':
+      return `<label>Grupy: każda w osobnej linii, nazwa, dwukropek i elementy po przecinku<textarea name="groups" rows="4" required placeholder="Ssaki: pies, wieloryb&#10;Ptaki: wróbel, pingwin">${esc(it.groups.filter((g) => g.name).map((g) => `${g.name}: ${g.items.join(', ')}`).join('\n'))}</textarea>
+        <span class="muted small">W lekcji elementy zostaną wymieszane.</span></label>`;
+    case 'error':
+      return `<label>Błędny fragment (skopiuj ze zdania)<input name="wrong" required maxlength="100" value="${esc(it.wrong)}"></label>
+        <label>Poprawnie<input name="fix" required maxlength="100" value="${esc(it.fix)}"></label>`;
     case 'order':
       return `<label>Elementy w POPRAWNEJ kolejności, każdy w osobnej linii<textarea name="sequence" rows="6" required>${esc(it.sequence.join('\n'))}</textarea>
         <span class="muted small">W lekcji zostaną wymieszane.</span></label>`;
@@ -150,9 +174,9 @@ function answerFields(it) {
   return '';
 }
 
-const optionRow = (text, correct) => `
+const optionRow = (text, correct, kind = 'radio') => `
   <div class="row">
-    <input type="radio" name="correct" aria-label="Poprawna" ${correct ? 'checked' : ''}>
+    <input type="${kind}" name="correct" aria-label="Poprawna" ${correct ? 'checked' : ''}>
     <input name="opt" maxlength="300" value="${esc(text)}" placeholder="Odpowiedź">
     <button type="button" class="icon-btn" data-act="delRow" aria-label="Usuń">✕</button>
   </div>`;
@@ -181,10 +205,21 @@ function readForm(form, type) {
   if (type === 'truefalse') raw.answer = fd.get('answer') === 'true';
   if (type === 'cloze') raw.accept = lines(fd.get('accept'));
   if (type === 'order') raw.sequence = lines(fd.get('sequence'));
-  if (type === 'choice') {
+  if (type === 'choice' || type === 'multi') {
     const rows = $$('[data-rows="options"] .row', form).filter((r) => r.querySelector('[name=opt]').value.trim());
     raw.options = rows.map((r) => r.querySelector('[name=opt]').value);
-    raw.answer = rows.findIndex((r) => r.querySelector('[name=correct]').checked);
+    if (type === 'choice') raw.answer = rows.findIndex((r) => r.querySelector('[name=correct]').checked);
+    else raw.answers = rows.map((r, i) => (r.querySelector('[name=correct]').checked ? i : -1)).filter((i) => i >= 0);
+  }
+  if (type === 'sort') {
+    raw.groups = lines(fd.get('groups')).map((line) => {
+      const at = line.indexOf(':');
+      return { name: line.slice(0, at).trim(), items: line.slice(at + 1).split(',').map((x) => x.trim()).filter(Boolean) };
+    });
+  }
+  if (type === 'error') {
+    raw.wrong = fd.get('wrong');
+    raw.fix = fd.get('fix');
   }
   if (type === 'match') {
     raw.pairs = $$('[data-rows="pairs"] .row', form)
@@ -195,6 +230,7 @@ function readForm(form, type) {
 }
 
 const FRIENDLY = {
+  'błędnego fragmentu nie ma w zdaniu': 'Błędny fragment musi być skopiowany dokładnie ze zdania.',
   'zły numer poprawnej odpowiedzi': 'Zaznacz, która odpowiedź jest poprawna.',
   'luka bez „___” lub bez odpowiedzi': 'Wpisz ___ w miejscu luki i podaj co najmniej jedną odpowiedź.',
 };
@@ -217,7 +253,7 @@ function viewTaskForm(courseId, itemId) {
           <label>Rodzaj zadania
             <select name="type" data-change="type">${Object.entries(TYPE_NAMES).map(([k, v]) => `<option value="${k}" ${k === type ? 'selected' : ''}>${v}</option>`).join('')}</select>
           </label>` : `<p class="muted small">Rodzaj: <b>${TYPE_NAMES[type]}</b></p>`}
-        <label><span class="q-label">${Q_LABEL[type]}</span><textarea name="q" rows="3" maxlength="1000" ${type === 'match' || type === 'order' ? '' : 'required'}>${esc(draft.q)}</textarea></label>
+        <label><span class="q-label">${Q_LABEL[type]}</span><textarea name="q" rows="3" maxlength="1000" ${['match', 'order', 'sort'].includes(type) ? '' : 'required'}>${esc(draft.q)}</textarea></label>
         <div class="answer-fields">${answerFields(draft)}</div>
         <label>Wyjaśnienie (pokazuje się po odpowiedzi)<textarea name="explain" rows="2" maxlength="1000">${esc(draft.explain)}</textarea></label>
         <label>Zagadnienie<input name="concept" maxlength="60" list="concepts" value="${esc(draft.concept)}" placeholder="np. Izotopy"></label>
@@ -237,12 +273,13 @@ function viewTaskForm(courseId, itemId) {
       Object.assign(draft, { type, ...BLANK[type] });
       $('.answer-fields', form).innerHTML = answerFields(draft);
       $('.q-label', form).textContent = Q_LABEL[type];
-      form.q.required = type !== 'match' && type !== 'order';
+      form.q.required = !['match', 'order', 'sort'].includes(type);
     },
     addRow: (kind) => {
-      const box = $(`[data-rows="${kind}"]`);
-      if (box.children.length >= 6) return toast('Najwyżej 6.');
-      box.insertAdjacentHTML('beforeend', kind === 'options' ? optionRow('', false) : pairRow('', ''));
+      const box = $(`[data-rows="${kind === 'checks' ? 'options' : kind}"]`);
+      const max = kind === 'checks' ? 8 : 6;
+      if (box.children.length >= max) return toast(`Najwyżej ${max}.`);
+      box.insertAdjacentHTML('beforeend', kind === 'options' ? optionRow('', false) : kind === 'checks' ? optionRow('', false, 'checkbox') : pairRow('', ''));
       box.lastElementChild.querySelector('input:not([type=radio])').focus();
     },
     delRow: (_, btn) => {

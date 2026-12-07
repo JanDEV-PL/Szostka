@@ -14,7 +14,7 @@ const TEST_HOUR = 8;
 const MAX_SIM_DAYS = 90;
 
 /** Rough seconds a task takes, used to turn minutes into a number of tasks. */
-export const TASK_SECONDS = { flashcard: 12, choice: 15, truefalse: 8, cloze: 20, match: 40, order: 35 };
+export const TASK_SECONDS = { flashcard: 12, choice: 15, truefalse: 8, cloze: 20, match: 40, order: 35, multi: 22, sort: 40, error: 18 };
 const NEW_COST = 1.6; // first contact: reading + likely retry
 const REVIEW_COST = 1.15; // average overhead of lapses and re-asks
 
@@ -46,6 +46,8 @@ export const recall = (S, days) => Math.pow(0.9, Math.max(0, days) / (S * memory
 export function guessChance(item) {
   if (item.type === 'truefalse') return 0.5;
   if (item.type === 'choice') return 1 / Math.max(2, item.options?.length ?? 4);
+  if (item.type === 'multi') return 1 / (2 ** Math.max(2, item.options?.length ?? 4) - 1);
+  if (item.type === 'error') return 1 / Math.max(4, item.q.split(/\s+/).length);
   return 0;
 }
 
@@ -67,11 +69,11 @@ export const taskCost = (item) => TASK_SECONDS[item.type] ?? 15;
  * rating: 0 = wrong, 1 = hard, 2 = good, 3 = easy.
  * Pure: also used by the simulator on copied records.
  */
-export function nextSrs(course, item, srs, rating, now) {
+export function nextSrs(course, item, srs, rating, now, guess = guessChance(item)) {
   let S;
   let lapses = srs?.lapses ?? 0;
   // A right answer counts only as far as it could not have been guessed.
-  const sure = 1 - guessChance(item);
+  const sure = 1 - guess;
   if (!srs) {
     S = rating === 0 ? 0.15 : 0.15 + ([0, 0.6, 1.2, 3][rating] - 0.15) * sure;
   } else if (rating === 0) {
@@ -107,9 +109,10 @@ function dueAfter(course, S, now) {
   return due;
 }
 
-export function applyReview(course, item, rating, now = Date.now()) {
-  calibrate(item, rating, now);
-  item.srs = nextSrs(course, item, item.srs, rating, now);
+/** guess: chance of a lucky right answer when the task was shown in an easier form (see lesson.js). */
+export function applyReview(course, item, rating, now = Date.now(), guess = guessChance(item)) {
+  calibrate(item, rating, now, guess);
+  item.srs = nextSrs(course, item, item.srs, rating, now, guess);
 }
 
 /**
@@ -117,11 +120,10 @@ export function applyReview(course, item, rating, now = Date.now()) {
  * than predicted stretches intervals, forgetting more often shrinks them. Small steps,
  * so one lucky or bad day barely moves it.
  */
-function calibrate(item, rating, now) {
+function calibrate(item, rating, now, g) {
   const srs = item.srs;
   if (!srs || now - srs.last < CALIB_MIN_GAP) return;
   const p = recall(srs.S, (now - srs.last) / DAY_MS);
-  const g = guessChance(item);
   const expected = p + (1 - p) * g;
   const hit = rating > 0 ? 1 : 0;
   const m = (state.memory ??= { factor: 1, reviews: 0 });
@@ -179,7 +181,7 @@ export function applyPlacement(course, concept, results, now = Date.now()) {
   return { passed, right, total: results.length, skipped };
 }
 
-const TYPE_ORDER = { flashcard: 0, truefalse: 1, choice: 2, match: 3, cloze: 4, order: 5 };
+const TYPE_ORDER = { flashcard: 0, truefalse: 1, choice: 2, multi: 3, error: 3, match: 4, sort: 4, cloze: 5, order: 6 };
 
 /**
  * Order in which new material is met: concept by concept, in the order the set

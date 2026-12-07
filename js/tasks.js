@@ -4,6 +4,7 @@
 // exported from the app can be pasted back in exactly like LLM output.
 
 import { GRADE_NAMES } from './srs.js';
+import { normalizeAnswer as normalizeKey } from './util.js';
 
 export const TYPE_NAMES = {
   flashcard: 'Fiszka',
@@ -12,6 +13,9 @@ export const TYPE_NAMES = {
   cloze: 'Luka',
   match: 'Pary',
   order: 'Kolejność',
+  multi: 'Kilka poprawnych',
+  sort: 'Grupy',
+  error: 'Znajdź błąd',
 };
 
 const TASKS_FOR_GRADE = { 2: 20, 3: 28, 4: 36, 5: 45, 6: 55 };
@@ -27,7 +31,10 @@ const EXAMPLE = `{
     { "type": "truefalse", "q": "Produktem ubocznym fotosyntezy jest tlen.", "answer": true, "difficulty": 1, "concept": "Fotosynteza", "explain": "Tlen pochodzi z rozkładu wody." },
     { "type": "cloze", "q": "Zielony barwnik roślin to ___.", "accept": ["chlorofil"], "difficulty": 2, "concept": "Barwniki", "explain": "Chloros (gr.) = zielony." },
     { "type": "match", "q": "Połącz organellum z funkcją", "pairs": [["Mitochondrium", "Oddychanie komórkowe"], ["Chloroplast", "Fotosynteza"], ["Rybosom", "Synteza białek"]], "difficulty": 2, "concept": "Organella", "explain": "" },
-    { "type": "order", "q": "Ułóż etapy od pierwszego do ostatniego", "sequence": ["Pochłonięcie światła", "Rozkład wody", "Wytworzenie ATP", "Cykl Calvina"], "difficulty": 3, "concept": "Etapy fotosyntezy", "explain": "Najpierw faza jasna, potem ciemna." }
+    { "type": "order", "q": "Ułóż etapy od pierwszego do ostatniego", "sequence": ["Pochłonięcie światła", "Rozkład wody", "Wytworzenie ATP", "Cykl Calvina"], "difficulty": 3, "concept": "Etapy fotosyntezy", "explain": "Najpierw faza jasna, potem ciemna." },
+    { "type": "multi", "q": "Które z tych są substratami fotosyntezy?", "options": ["Woda", "Tlen", "Dwutlenek węgla", "Glukoza", "Energia świetlna"], "answers": [0, 2, 4], "difficulty": 2, "concept": "Fotosynteza", "explain": "Tlen i glukoza to produkty." },
+    { "type": "sort", "q": "Podziel na substraty i produkty fotosyntezy", "groups": [{ "name": "Substraty", "items": ["CO₂", "H₂O"] }, { "name": "Produkty", "items": ["O₂", "Glukoza"] }], "difficulty": 1, "concept": "Fotosynteza", "explain": "" },
+    { "type": "error", "q": "Fotosynteza zachodzi w mitochondriach komórek roślinnych.", "wrong": "mitochondriach", "fix": "chloroplastach", "difficulty": 2, "concept": "Fotosynteza", "explain": "Mitochondria służą do oddychania." }
   ]
 }`;
 
@@ -72,9 +79,11 @@ ${existingList(course)}
 - Każde zadanie sprawdza jedną konkretną rzecz.
 - "concept" to nazwa zagadnienia (2–4 słowa), czyli działu materiału, a nie pojedynczego faktu. ${more ? 'Każde zagadnienie ma mieć co najmniej 3 zadania. Pisz' : `Podziel materiał na ${concepts} zagadnień, każde z co najmniej 3 zadaniami, i pisz`} ich nazwy zawsze identycznie (np. wszystkie zadania o izotopach mają "concept": "Izotopy"). Aplikacja robi z nich ścieżkę nauki.
 - "difficulty": 1 = podstawy (definicje, fakty), 2 = zrozumienie i zastosowanie, 3 = trudne, łączenie wiadomości. Proporcje mniej więcej ${a}% / ${b}% / ${c}%.
-- Mieszaj typy: "flashcard" do pojęć i faktów, "choice" do odróżniania podobnych rzeczy, "truefalse" do typowych błędnych przekonań, "cloze" do kluczowych terminów, "match" do przyporządkowań (2–6 par), "order" do etapów, procesów i chronologii (3–7 elementów).
+- Mieszaj typy, żeby nauka była ciekawa: "flashcard" do pojęć i faktów, "choice" do odróżniania podobnych rzeczy, "truefalse" do typowych błędnych przekonań, "cloze" do kluczowych terminów, "match" do przyporządkowań (2–6 par), "order" do etapów, procesów i chronologii (3–7 elementów), "multi" gdy poprawnych odpowiedzi jest kilka, "sort" do podziału na 2–3 grupy (4–10 elementów razem), "error" do wyłapywania typowych pomyłek.
+- W "multi" "answers" to lista numerów WSZYSTKICH poprawnych odpowiedzi (od 0), co najmniej jedna poprawna i jedna błędna.
+- W "error" "q" to zdanie z jednym błędem merytorycznym, "wrong" to dokładnie ten błędny fragment (1–3 słowa, skopiowany ze zdania), a "fix" to poprawna wersja.
 - W "choice" złe odpowiedzi mają być wiarygodne (typowe pomyłki uczniów). "answer" to numer poprawnej odpowiedzi liczony od 0.
-- W "cloze" zaznacz dokładnie jedną lukę jako ___ (trzy podkreślniki), a w "accept" podaj wszystkie akceptowalne odpowiedzi (krótkie, 1–3 słowa, łatwe do wpisania na telefonie).
+- W "cloze" zaznacz dokładnie jedną lukę jako ___ (trzy podkreślniki), a w "accept" podaj WSZYSTKIE odpowiedzi, które nauczyciel by uznał (krótkie, 1–3 słowa, łatwe do wpisania na telefonie): synonimy, formy gramatyczne, skróty w każdej spotykanej kolejności liter (np. "CHONPS" i "CHNOPS"), zapis słowny i liczbowy.
 - W "match" każdy element po prawej stronie ma być inny (bez powtórek typu dwa razy „Jonowe”).
 - "order" tylko wtedy, gdy kolejność jest jednoznaczna (etapy procesu, chronologia). Podaj elementy w POPRAWNEJ kolejności — aplikacja sama je wymiesza.
 - "explain": 1–2 zdania wyjaśnienia albo skojarzenie/mnemotechnika ułatwiająca zapamiętanie.
@@ -125,6 +134,9 @@ const TYPE_ALIASES = {
   cloze: 'cloze', luka: 'cloze', fill: 'cloze', gap: 'cloze',
   match: 'match', pary: 'match', pairs: 'match', matching: 'match',
   order: 'order', kolejnosc: 'order', 'kolejność': 'order', sequence: 'order', ordering: 'order',
+  multi: 'multi', multiple: 'multi', checkbox: 'multi', wielokrotny: 'multi',
+  sort: 'sort', groups: 'sort', grupy: 'sort', categorize: 'sort', categories: 'sort', kategorie: 'sort',
+  error: 'error', mistake: 'error', blad: 'error', 'błąd': 'error', find_error: 'error',
 };
 
 // Generous caps keep a malicious set from freezing the phone with giant strings.
@@ -255,6 +267,33 @@ export function validateTask(raw) {
       if (sequence.length < 3 || new Set(sequence).size !== sequence.length) throw new Error('kolejność wymaga 3+ różnych elementów');
       return { ...base, q: q || 'Ułóż we właściwej kolejności', sequence: sequence.slice(0, 8) };
     }
+    case 'multi': {
+      const options = strList(raw.options ?? raw.odpowiedzi);
+      const list = raw.answers ?? raw.correct ?? raw.answer;
+      const answers = [...new Set((Array.isArray(list) ? list : [list]).map(Number))].filter((i) => Number.isInteger(i) && i >= 0 && i < options.length).sort((a, b) => a - b);
+      if (!q || options.length < 3 || options.length > 8) throw new Error('„kilka poprawnych” wymaga pytania i 3–8 odpowiedzi');
+      if (!answers.length || answers.length === options.length) throw new Error('„kilka poprawnych” wymaga co najmniej jednej poprawnej i jednej błędnej odpowiedzi');
+      return { ...base, options, answers };
+    }
+    case 'sort': {
+      const groups = (Array.isArray(raw.groups ?? raw.grupy) ? (raw.groups ?? raw.grupy) : [])
+        .map((g) => ({ name: str(g?.name ?? g?.nazwa).slice(0, 60), items: strList(g?.items ?? g?.elementy).slice(0, 8) }))
+        .filter((g) => g.name && g.items.length);
+      const all = groups.flatMap((g) => g.items.map(normalizeKey));
+      if (groups.length < 2 || groups.length > 4) throw new Error('grupy wymagają 2–4 grup z elementami');
+      if (all.length < 3 || new Set(all).size !== all.length) throw new Error('grupy wymagają 3+ różnych elementów');
+      return { ...base, q: q || 'Przydziel do grup', groups };
+    }
+    case 'error': {
+      const wrong = str(raw.wrong ?? raw.error ?? raw.blad ?? raw['błąd']);
+      const fix = str(raw.fix ?? raw.correct ?? raw.poprawnie);
+      if (!q || !wrong || !fix) throw new Error('„znajdź błąd” wymaga zdania, błędnego fragmentu i poprawki');
+      const words = q.split(/\s+/).map(normalizeKey);
+      const bad = wrong.split(/\s+/).map(normalizeKey);
+      const found = words.some((_, i) => bad.every((b, k) => words[i + k] === b));
+      if (!found) throw new Error('błędnego fragmentu nie ma w zdaniu');
+      return { ...base, wrong, fix };
+    }
   }
   throw new Error('nieobsługiwany typ');
 }
@@ -376,7 +415,7 @@ function parseOne(text) {
 // ---------------------------------------------------------------------------
 // Sharing a set (no server: the whole set travels inside the link)
 
-const TASK_FIELDS = ['type', 'q', 'answer', 'options', 'accept', 'pairs', 'sequence', 'difficulty', 'concept', 'explain'];
+const TASK_FIELDS = ['type', 'q', 'answer', 'answers', 'options', 'accept', 'pairs', 'sequence', 'groups', 'wrong', 'fix', 'difficulty', 'concept', 'explain'];
 
 export function setToJson(course) {
   const tasks = course.items.map((it) => Object.fromEntries(TASK_FIELDS.filter((f) => it[f] !== undefined && it[f] !== '').map((f) => [f, it[f]])));

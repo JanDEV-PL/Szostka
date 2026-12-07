@@ -10,7 +10,7 @@ import {
   GRADE_THRESHOLD, GRADE_NAMES, PRIORITY_NAMES,
 } from './srs.js';
 import {
-  buildPrompt, buildLessonsPrompt, conceptsWithoutLesson, parseTasks, setToJson, encodeShare, decodeShare,
+  buildPrompt, buildLessonsPrompt, conceptsWithoutLesson, parseTasks, setToJson, encodeShare, decodeShare, TYPE_NAMES,
 } from './tasks.js';
 import { ring, planChart, curveChart, bucketsBar, heatmap, courseColor } from './charts.js';
 import { runLesson, theoryHtml } from './lesson.js';
@@ -25,16 +25,18 @@ import { VERSION } from './version.js';
 import { syncSoon } from './classroom.js';
 import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
 import { editorRoutes } from './editor.js';
+import { gameRoutes } from './games.js';
 import { publishReminderData } from './reminders.js';
 import {
   esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural, readTextFile,
-  WEEKDAYS_SHORT, copyText, downloadFile,
+  WEEKDAYS_SHORT, copyText, downloadFile, normalizeAnswer,
 } from './util.js';
 
 
 setRoutes([
   ...journalRoutes,
   ...editorRoutes,
+  ...gameRoutes,
   [/^#?\/?$/, viewHome],
   [/^#\/welcome$/, viewWelcome],
   [/^#\/new$/, () => viewCourseForm(null)],
@@ -184,7 +186,7 @@ function viewHome() {
           ${todayMinutes !== usualMinutes ? '<button class="today-reset" data-act="todayMin:usual">Jak zwykle</button>' : ''}
         </div>
         ${finished
-          ? `<a class="btn btn-outline-light btn-wide" href="#/learn/all/extra">Dodatkowa powtórka</a>`
+          ? `<a class="btn btn-light btn-wide" href="#/games">🎮 Zagraj w grę z zadaniami</a><a class="btn btn-outline-light btn-wide" href="#/learn/all/extra">Dodatkowa powtórka</a>`
           : `<a class="btn btn-light btn-wide btn-big" href="#/learn/all/plan">▶ Zacznij lekcję</a>`}
       </section>`;
   }
@@ -780,6 +782,7 @@ function viewCourse(id) {
           : `<p class="muted">Ten sprawdzian już był. Jeśli będzie poprawka, zmień datę w edycji.</p>`}
       </section>
 
+      <div class="set-update"></div>
       <h2 class="section">Ścieżka zagadnień</h2>
       <section class="card-box">
         <p class="muted small">Stuknij zagadnienie, żeby przeczytać lekcję i przećwiczyć tylko je. 👑 to zagadnienie, które umiesz pewnie.</p>
@@ -837,6 +840,59 @@ function viewCourse(id) {
         nativeShare: () => navigator.share({ title: `${c.subject}: ${c.topic}`, text: `Zadania na sprawdzian: ${c.subject} (${c.topic})`, url }).catch(() => {}),
         download: () => downloadFile(`${c.subject}-${c.topic}.json`.replace(/[^\p{L}\p{N}.-]+/gu, '_'), setToJson(c)),
       });
+    },
+  });
+  offerSetUpdate(c);
+}
+
+/**
+ * A test made from a ready set gets what was added to that set later: new tasks, lessons
+ * and answers a typed task now also accepts. Progress stays as it is.
+ */
+async function offerSetUpdate(c) {
+  const same = (a, b) => normalizeAnswer(a) === normalizeAnswer(b);
+  let set;
+  try {
+    const res = await fetch('sets/index.json', { cache: 'no-cache' });
+    const entry = (res.ok ? await res.json() : []).find((s) => same(s.subject, c.subject) && same(s.topic, c.topic));
+    if (!entry) return;
+    set = parseTasks(await fetchPublishedSet(entry.name));
+  } catch {
+    return; // offline: nothing to offer
+  }
+  const box = $('.set-update');
+  if (!box || getCourse(c.id) !== c) return;
+  const sig = (it) => `${it.type}|${it.q}`.toLowerCase();
+  const have = new Map(c.items.map((it) => [sig(it), it]));
+  const fresh = set.tasks.filter((t) => !have.has(sig(t)));
+  const fixes = set.tasks.filter((t) => t.type === 'cloze' && have.get(sig(t))?.type === 'cloze'
+    && t.accept.some((a) => !have.get(sig(t)).accept.some((b) => same(a, b))));
+  const lessons = set.lessons.filter((l) => !(c.lessons || []).some((x) => same(x.concept, l.concept) && same(x.title, l.title)));
+  if (!fresh.length && !fixes.length && !lessons.length) return;
+  const news = [
+    fresh.length && `${fresh.length} ${plural(fresh.length, 'nowe zadanie', 'nowe zadania', 'nowych zadań')}`,
+    lessons.length && `${lessons.length} ${plural(lessons.length, 'nowa lekcja', 'nowe lekcje', 'nowych lekcji')}`,
+    fixes.length && `poprawione odpowiedzi w ${fixes.length} ${plural(fixes.length, 'zadaniu', 'zadaniach', 'zadaniach')}`,
+  ].filter(Boolean);
+  const kinds = [...new Set(fresh.map((t) => TYPE_NAMES[t.type]))];
+  box.innerHTML = `
+    <section class="card-box set-news">
+      <h2>📦 Nowości w gotowym zestawie</h2>
+      <p>${news.join(', ')}${kinds.length ? ` (${kinds.join(', ').toLowerCase()})` : ''}.</p>
+      <p class="muted small">Twoje postępy zostają.</p>
+      <button class="btn btn-primary btn-wide" data-act="setUpdate">Dodaj do mojego sprawdzianu</button>
+    </section>`;
+  addActions({
+    setUpdate: () => {
+      for (const t of fixes) {
+        const mine = have.get(sig(t));
+        for (const a of t.accept) if (!mine.accept.some((b) => same(a, b))) mine.accept.push(a);
+      }
+      const added = addItems(c.id, fresh);
+      if (lessons.length) addLessons(c.id, lessons);
+      save();
+      toast(`Dodano: ${added} ${plural(added, 'zadanie', 'zadania', 'zadań')}${lessons.length ? ` i ${lessons.length} ${plural(lessons.length, 'lekcję', 'lekcje', 'lekcji')}` : ''}.`);
+      route();
     },
   });
 }

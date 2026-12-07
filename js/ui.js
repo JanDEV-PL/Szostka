@@ -146,6 +146,7 @@ export const nav = (active) => `
   <nav class="tabbar">
     ${[
       ['home', '#/', '🏠', 'Nauka'],
+      ['games', '#/games', '🎮', 'Gry'],
       ['class', '#/class', '🏆', 'Klasa'],
       ['stats', '#/stats', '📊', 'Postępy'],
       ['settings', '#/settings', '⚙️', 'Ustawienia'],

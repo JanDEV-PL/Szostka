@@ -151,7 +151,7 @@ async function playOne(p) {
     await p.click('[data-l="check"]');
     return p.click('[data-l="rate:2"]');
   }
-  if (type === 'choice' || type === 'truefalse') await p.click('.option >> nth=0');
+  if (['choice', 'truefalse', 'cloze-bank', 'flash-pick'].includes(type)) await p.click('.option >> nth=0');
   else if (type === 'cloze') await p.fill('.cloze-input', 'x');
   else if (type === 'order') for (const t of await p.$$('.order-pool .tile')) await t.click();
   else if (type === 'match') {

@@ -24,6 +24,7 @@ function defaults() {
     history: [], // finished lessons, oldest first: see recordSession()
     classroom: null, // { db, code, name, seenSets: [], importedSets: { setId: courseId } }
     memory: { factor: 1, reviews: 0 }, // personal memory speed, see calibrate() in srs.js
+    games: { scope: 'all', best: {}, played: 0 }, // see games.js; best: { 'mode|scope': score }
   };
 }
 
@@ -57,6 +58,7 @@ function migrate(data) {
     history: Array.isArray(data.history) ? data.history : [],
     profile: { ...base.profile, ...(data.profile || {}) },
     memory: { ...base.memory, ...(data.memory || {}) },
+    games: { ...base.games, ...(data.games || {}) },
     // Before drafts (schema 2) a cancelled new test stayed on the list, empty.
     courses: (data.courses || []).filter((c) => (data.schema ?? 1) >= 2 || c.items?.length || c.lessons?.length),
     schema: SCHEMA,

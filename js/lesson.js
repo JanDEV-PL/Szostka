@@ -2,7 +2,7 @@
 // later in the same lesson. Only the first attempt per task updates the memory model.
 
 import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes, dayKey } from './util.js';
-import { applyReview, taskCost, streak } from './srs.js';
+import { applyReview, taskCost, streak, guessChance } from './srs.js';
 import { state, logToday, save, profileStats, levelInfo, recordSession, lessonsFor } from './store.js';
 import { syncSoon } from './classroom.js';
 import { courseColor } from './charts.js';
@@ -57,6 +57,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
   let recorded = false;
   let examNext = ''; // where the placement result sends the student next
   const misses = new Map(); // concept key -> items missed on the first try this lesson
+  let lastMiss = null; // the last wrong typed answer, while its feedback is shown
   const refreshed = new Set(); // concept keys whose lesson was already brought back
 
   /** Writes the lesson to the study journal once, also when it is left early. */
@@ -107,6 +108,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
       return;
     }
     if (act === 'theory') return theoryDone();
+    if (act === 'mine') return acceptMine();
     if (act.startsWith('rate:')) return grade(Number(act.slice(5)), { selfGraded: true });
   };
   const onKey = (e) => {
@@ -182,7 +184,9 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     if (pos >= queue.length) return finish();
     const entry = queue[pos];
     if (entry.theory) return showTheory(entry);
-    const ex = EXERCISES[entry.intro ? 'intro' : entry.item.type];
+    const variant = exam ? null : easierForm(entry);
+    const shown = variant ?? entry.item;
+    const ex = EXERCISES[entry.intro ? 'intro' : shown.type];
     phase = 'answer';
     const tag = exam ? '⏩ Test' : entry.intro ? 'Nowe' : entry.attempt ? 'Powtórka błędu' : entry.isNew ? 'Nowe' : '';
     body.innerHTML = `
@@ -190,9 +194,9 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
         <span class="chip" style="--chip:${courseColor(entry.course)}">${esc(entry.course.subject)}</span>
         ${tag ? `<span class="chip chip-soft">${tag}</span>` : ''}
       </div>
-      <div class="ex" data-type="${entry.item.type}">${ex.render(entry.item)}</div>`;
+      <div class="ex" data-type="${shown.type}">${ex.render(shown)}</div>`;
     current = { entry, ex, started: Date.now(), ctl: null };
-    current.ctl = ex.bind(body.querySelector('.ex'), entry.item, {
+    current.ctl = ex.bind(body.querySelector('.ex'), shown, {
       ready: (ok) => {
         const b = foot.querySelector('[data-l="check"]');
         if (b) b.disabled = !ok;
@@ -201,7 +205,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
       grade,
     });
     foot.className = 'lesson-foot';
-    foot.innerHTML = ex.footer ? ex.footer(entry.item) : `<button class="btn btn-primary btn-wide" data-l="check" disabled>Sprawdź</button>`;
+    foot.innerHTML = ex.footer ? ex.footer(shown) : `<button class="btn btn-primary btn-wide" data-l="check" disabled>Sprawdź</button>`;
     body.querySelector('[autofocus]')?.focus();
   }
 
@@ -250,11 +254,16 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     const correct = r > 0;
     const first = !firstResult.has(item.id);
     spent += seconds;
+    // A typed answer marked wrong may be right after all ("CHNOPS" for "CHONPS"):
+    // keep what is needed to take the verdict back.
+    lastMiss = !correct && verdict.typed != null
+      ? { entry, first, given: verdict.typed, srs: item.srs, memory: { ...state.memory }, queued: [] }
+      : null;
     if (first) {
       firstResult.set(item.id, correct);
       entryOf.set(item.id, entry);
       if (exam) examResults.push({ course, item, rating: r });
-      else applyReview(course, item, r);
+      else applyReview(course, item, r, Date.now(), verdict.guess ?? guessChance(item));
       save();
     }
     const gained = correct ? (first ? 10 : 5) : 0;
@@ -262,11 +271,16 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     xpEl.textContent = `${xp} XP`;
     logToday({ answers: 1, correct: correct ? 1 : 0, seconds, xp: gained });
 
-    if (first && !correct && !exam) refreshAfterMisses(entry);
+    if (first && !correct && !exam) {
+      const refresher = refreshAfterMisses(entry);
+      lastMiss?.queued.push(...refresher);
+    }
     if (correct || exam) {
       doneCount++;
     } else if (entry.attempt < MAX_RETRIES) {
-      queue.splice(Math.min(queue.length, pos + 1 + RETRY_GAP), 0, { ...entry, attempt: entry.attempt + 1 });
+      const retry = { ...entry, attempt: entry.attempt + 1 };
+      queue.splice(Math.min(queue.length, pos + 1 + RETRY_GAP), 0, retry);
+      lastMiss?.queued.push(retry);
     } else {
       doneCount++;
     }
@@ -284,11 +298,58 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     const key = `${course.id}|${concept}`;
     const n = (misses.get(key) ?? 0) + 1;
     misses.set(key, n);
-    if (n < REFRESH_AFTER || refreshed.has(key)) return;
+    if (n < REFRESH_AFTER || refreshed.has(key)) return [];
     const lessons = lessonsFor(course, concept);
-    if (!lessons.length) return;
+    if (!lessons.length) return [];
     refreshed.add(key);
-    queue.splice(pos + 1, 0, ...lessons.map((l) => ({ course, theory: l, refresher: true, item: { id: l.id, type: 'theory' } })));
+    const added = lessons.map((l) => ({ course, theory: l, refresher: true, item: { id: l.id, type: 'theory' } }));
+    queue.splice(pos + 1, 0, ...added);
+    return added;
+  }
+
+  /**
+   * "I was right": takes back a wrong verdict on a typed answer, counts it as right and
+   * accepts that answer from now on.
+   */
+  function acceptMine() {
+    const m = lastMiss;
+    if (!m || phase !== 'feedback') return;
+    lastMiss = null;
+    const { entry, given } = m;
+    const { item, course } = entry;
+    const answer = given.trim().slice(0, 100);
+    if (!item.accept.some((a) => normalizeAnswer(a) === normalizeAnswer(answer))) item.accept.push(answer);
+    if (m.first) {
+      item.srs = m.srs;
+      state.memory = m.memory;
+      firstResult.set(item.id, true);
+      if (exam) examResults.at(-1).rating = 2;
+      else applyReview(course, item, 2);
+      const key = `${course.id}|${item.concept || 'Ogólne'}`;
+      misses.set(key, Math.max(0, (misses.get(key) ?? 1) - 1));
+    }
+    for (const q of m.queued) {
+      const i = queue.indexOf(q, pos + 1);
+      if (i > pos) queue.splice(i, 1);
+      if (q.theory) refreshed.delete(`${course.id}|${item.concept || 'Ogólne'}`);
+    }
+    // A queued retry meant the task was not done yet.
+    if (m.queued.some((q) => !q.theory)) doneCount++;
+    const gained = m.first ? 10 : 5;
+    xp += gained;
+    xpEl.textContent = `${xp} XP`;
+    logToday({ correct: 1, xp: gained });
+    save();
+    updateProgress();
+    body.querySelector('.cloze-input')?.classList.replace('wrong', 'right');
+    foot.className = 'lesson-foot fb fb-ok';
+    foot.innerHTML = `
+      <div class="fb-text" role="status">
+        <strong>Uznane 👍</strong>
+        <p class="fb-note">„${esc(answer)}” będzie odtąd zaliczane w tym zadaniu.</p>
+      </div>
+      <button class="btn btn-primary btn-wide" data-l="next">Dalej</button>`;
+    foot.querySelector('[data-l="next"]').focus({ preventScroll: true });
   }
 
   function feedback(correct, verdict, item) {
@@ -302,11 +363,13 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
         ${!correct && verdict.solution ? `<p>Poprawnie: <b>${verdict.solution}</b></p>` : ''}
         ${note}${explain}
       </div>
+      ${lastMiss ? '<button class="btn btn-ghost btn-wide btn-mine" data-l="mine">Mam dobrze, uznaj moją odpowiedź</button>' : ''}
       <button class="btn btn-primary btn-wide" data-l="next">Dalej</button>`;
     foot.querySelector('[data-l="next"]').focus({ preventScroll: true });
   }
 
   function next() {
+    lastMiss = null;
     pos++;
     show();
   }
@@ -423,14 +486,44 @@ const EXERCISES = {
   flashcard: {
     render: (it) => `
       <p class="ex-kicker">Przypomnij sobie odpowiedź</p>
-      <div class="card"><div class="card-front">${esc(it.q)}</div><div class="card-back" hidden>${esc(it.answer)}</div></div>`,
+      <div class="card"><div class="card-front">${esc(it.q)}</div><div class="card-back" hidden>${esc(it.answer)}</div></div>
+      <label class="recall">
+        <span class="muted small">Wpisz, co pamiętasz (możesz pominąć)</span>
+        <textarea class="recall-input" rows="2" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Twoja odpowiedź"></textarea>
+      </label>`,
     bind(el, it, api) {
+      const input = el.querySelector('.recall-input');
+      const button = () => el.closest('.lesson').querySelector('.lesson-foot [data-l="check"]');
+      input.addEventListener('input', () => {
+        const b = button();
+        if (b) b.textContent = input.value.trim() ? 'Sprawdź' : 'Pokaż odpowiedź';
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey && input.value.trim()) {
+          e.preventDefault();
+          e.stopPropagation();
+          api.submit();
+        }
+      });
       return {
         check() {
-          el.querySelector('.card-back').hidden = false;
+          const typed = input.value.trim();
+          const back = el.querySelector('.card-back');
+          back.hidden = false;
           el.querySelector('.card').classList.add('flipped');
+          if (typed) {
+            // What the student wrote next to the answer, with the answer's words they got marked.
+            const { html, hit, of } = markRecalled(it.answer, typed);
+            back.innerHTML = html;
+            input.closest('.recall').outerHTML = `
+              <div class="recall-mine"><span class="muted small">Twoja odpowiedź</span><p>${esc(typed)}</p>
+              ${of ? `<p class="muted small">Trafione ważne słowa: <b>${hit} z ${of}</b></p>` : ''}</div>`;
+          } else {
+            input.closest('.recall').remove();
+          }
           const foot = el.closest('.lesson').querySelector('.lesson-foot');
           foot.innerHTML = `
+            <p class="foot-hint">${typed ? 'Porównaj i oceń uczciwie:' : 'Jak poszło?'}</p>
             <div class="rate">
               <button class="btn btn-bad" data-l="rate:0">Nie wiedziałem</button>
               <button class="btn btn-ghost" data-l="rate:1">Z trudem</button>
@@ -444,26 +537,20 @@ const EXERCISES = {
     footer: () => `<button class="btn btn-primary btn-wide" data-l="check">Pokaż odpowiedź</button>`,
   },
 
+  // A flashcard answered by picking its answer among other cards' answers.
+  'flash-pick': {
+    render: (it) => `<p class="ex-kicker">Wybierz poprawną odpowiedź</p><h3 class="ex-q">${esc(it.q)}</h3><div class="options options-long"></div>`,
+    bind(el, it, api) {
+      return pickOne(el, it, api);
+    },
+  },
+
   choice: {
     render(it) {
       return `<p class="ex-kicker">Wybierz poprawną odpowiedź</p><h3 class="ex-q">${esc(it.q)}</h3><div class="options"></div>`;
     },
     bind(el, it, api) {
-      const order = shuffle(it.options.map((_, i) => i));
-      el.querySelector('.options').innerHTML = order
-        .map((i, k) => `<button class="option" data-i="${i}"><kbd>${k + 1}</kbd>${esc(it.options[i])}</button>`)
-        .join('');
-      pickable(el, '.option', api);
-      keyPick(el, '.option', api);
-      return {
-        check() {
-          const picked = el.querySelector('.option.picked');
-          if (!picked) return null;
-          const ok = Number(picked.dataset.i) === it.answer;
-          lock(el, '.option', (b) => (Number(b.dataset.i) === it.answer ? 'right' : b === picked ? 'wrong' : ''));
-          return { rating: ok ? 2 : 0, solution: esc(it.options[it.answer]) };
-        },
-      };
+      return pickOne(el, it, api);
     },
   },
 
@@ -515,7 +602,144 @@ const EXERCISES = {
           const verdict = gradeTyped(given, it.accept);
           input.disabled = true;
           input.classList.add(verdict.rating > 0 ? 'right' : 'wrong');
-          return { ...verdict, solution: esc(it.accept[0]) };
+          return { ...verdict, typed: given, solution: esc(it.accept[0]) };
+        },
+      };
+    },
+  },
+
+  // A new cloze, the first time: the missing word picked from a few, typed later on.
+  'cloze-bank': {
+    render(it) {
+      const gap = it.q.indexOf('___');
+      return `<p class="ex-kicker">Wybierz brakujące słowo</p>
+        <p class="cloze">${esc(it.q.slice(0, gap))}<span class="gap" aria-label="luka">?</span>${esc(it.q.slice(gap + 3))}</p>
+        <div class="options options-row bank"></div>`;
+    },
+    bind(el, it, api) {
+      const ctl = pickOne(el, it, api, '.bank');
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('.option');
+        if (b && !b.disabled) el.querySelector('.gap').textContent = it.options[b.dataset.i];
+      });
+      return ctl;
+    },
+  },
+
+  multi: {
+    render: (it) => `<p class="ex-kicker">Zaznacz wszystkie poprawne</p><h3 class="ex-q">${esc(it.q)}</h3><div class="options"></div>`,
+    bind(el, it, api) {
+      const order = shuffle(it.options.map((_, i) => i));
+      el.querySelector('.options').innerHTML = order
+        .map((i) => `<button class="option option-check" data-i="${i}" aria-pressed="false">${esc(it.options[i])}</button>`)
+        .join('');
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('.option');
+        if (!b || b.disabled) return;
+        b.classList.toggle('picked');
+        b.setAttribute('aria-pressed', b.classList.contains('picked'));
+        api.ready(!!el.querySelector('.option.picked'));
+      });
+      return {
+        check() {
+          const picked = new Set([...el.querySelectorAll('.option.picked')].map((b) => Number(b.dataset.i)));
+          if (!picked.size) return null;
+          const right = new Set(it.answers);
+          const wrong = [...picked].filter((i) => !right.has(i)).length + it.answers.filter((i) => !picked.has(i)).length;
+          lock(el, '.option', (b) => {
+            const i = Number(b.dataset.i);
+            return right.has(i) ? (picked.has(i) ? 'right' : 'missed') : picked.has(i) ? 'wrong' : '';
+          });
+          return {
+            rating: wrong === 0 ? 2 : wrong === 1 && it.options.length >= 5 ? 1 : 0,
+            note: wrong ? `Pomyłki: ${wrong}` : '',
+            solution: it.answers.map((i) => esc(it.options[i])).join(', '),
+          };
+        },
+      };
+    },
+  },
+
+  sort: {
+    render: (it) => `
+      <p class="ex-kicker">${esc(it.q)}</p>
+      <div class="sort-groups">${it.groups.map((g, gi) => `
+        <div class="sort-group" data-g="${gi}"><button class="sort-name" data-g="${gi}">${esc(g.name)}</button><div class="sort-items"></div></div>`).join('')}
+      </div>
+      <div class="sort-pool"></div>`,
+    bind(el, it, api) {
+      const pool = el.querySelector('.sort-pool');
+      const all = shuffle(it.groups.flatMap((g, gi) => g.items.map((t) => [t, gi])));
+      pool.innerHTML = all.map(([t, gi]) => `<button class="tile" data-g="${gi}">${esc(t)}</button>`).join('');
+      let picked = null;
+      const pick = (tile) => {
+        picked?.classList.remove('picked');
+        picked = tile === picked ? null : tile;
+        picked?.classList.add('picked');
+        el.classList.toggle('sorting', !!picked);
+      };
+      el.addEventListener('click', (e) => {
+        const tile = e.target.closest('.tile');
+        if (tile?.disabled) return;
+        const group = e.target.closest('.sort-group');
+        if (tile && tile.parentElement === pool) return pick(tile);
+        if (tile && !picked) {
+          // Tapping a sorted item, with nothing to place, puts it back.
+          pool.append(tile);
+          pick(tile);
+          api.ready(false);
+          return;
+        }
+        if (group && picked) {
+          group.querySelector('.sort-items').append(picked);
+          pick(null);
+          // Next one picked automatically: tap, tap, tap.
+          if (pool.firstElementChild) pick(pool.firstElementChild);
+          api.ready(!pool.children.length);
+        }
+      });
+      pick(pool.firstElementChild);
+      return {
+        check() {
+          if (pool.children.length) return null;
+          let wrong = 0;
+          for (const t of el.querySelectorAll('.sort-items .tile')) {
+            const ok = t.dataset.g === t.closest('.sort-group').dataset.g;
+            if (!ok) wrong++;
+            t.disabled = true;
+            t.classList.add(ok ? 'right' : 'wrong');
+          }
+          return {
+            rating: wrong === 0 ? 2 : wrong === 1 ? 1 : 0,
+            note: wrong ? `Źle przydzielone: ${wrong}` : '',
+            solution: it.groups.map((g) => `<b>${esc(g.name)}:</b> ${g.items.map(esc).join(', ')}`).join('<br>'),
+          };
+        },
+      };
+    },
+    footer: () => `<p class="foot-hint">Wybrany element trafi do grupy, którą stukniesz.</p><button class="btn btn-primary btn-wide" data-l="check" disabled>Sprawdź</button>`,
+  },
+
+  error: {
+    render(it) {
+      const [from, to] = errorSpan(it);
+      const words = it.q.split(/\s+/);
+      return `<p class="ex-kicker">Znajdź błąd i stuknij go</p>
+        <p class="error-text">${words.map((w, i) => `<button class="word" data-i="${i}" data-bad="${i >= from && i < to ? 1 : 0}">${esc(w)}</button>`).join(' ')}</p>`;
+    },
+    bind(el, it, api) {
+      pickable(el, '.word', api);
+      return {
+        check() {
+          const picked = el.querySelector('.word.picked');
+          if (!picked) return null;
+          const ok = picked.dataset.bad === '1';
+          lock(el, '.word', (b) => (b.dataset.bad === '1' ? 'wrong-word' : b === picked ? 'miss' : ''));
+          return {
+            rating: ok ? 2 : 0,
+            note: ok ? `Poprawnie: ${it.wrong} → ${it.fix}` : '',
+            solution: `<s>${esc(it.wrong)}</s> → ${esc(it.fix)}`,
+          };
         },
       };
     },
@@ -613,6 +837,108 @@ const EXERCISES = {
   },
 };
 
+/** One right option among several (choice, and the easier forms of other tasks). */
+function pickOne(el, it, api, sel = '.options') {
+  const order = shuffle(it.options.map((_, i) => i));
+  el.querySelector(sel).innerHTML = order
+    .map((i, k) => `<button class="option" data-i="${i}"><kbd>${k + 1}</kbd>${esc(it.options[i])}</button>`)
+    .join('');
+  pickable(el, '.option', api);
+  keyPick(el, '.option', api);
+  return {
+    check() {
+      const picked = el.querySelector('.option.picked');
+      if (!picked) return null;
+      const ok = Number(picked.dataset.i) === it.answer;
+      lock(el, '.option', (b) => (Number(b.dataset.i) === it.answer ? 'right' : b === picked ? 'wrong' : ''));
+      return { rating: ok ? 2 : 0, solution: esc(it.options[it.answer]), ...(it.guess != null && { guess: it.guess }) };
+    },
+  };
+}
+
+/**
+ * Other answers of the same kind in a course, for wrong options: the same concept first,
+ * never one that would also be right.
+ */
+export function distractors(course, item, valueOf, exclude) {
+  const bad = new Set(exclude.map(normalizeAnswer));
+  const seen = new Set();
+  const same = [];
+  const rest = [];
+  for (const x of course.items) {
+    const v = x.id === item.id ? null : valueOf(x);
+    const k = v && normalizeAnswer(v);
+    if (!k || bad.has(k) || seen.has(k)) continue;
+    seen.add(k);
+    ((x.concept || '') === (item.concept || '') ? same : rest).push(v);
+  }
+  return [...shuffle(same), ...shuffle(rest)];
+}
+
+/** A task as one right answer among `others`, marked with how guessable that is. */
+export function asChoice(item, type, right, others, n = 4) {
+  const options = shuffle([right, ...others.slice(0, n - 1)]);
+  return { ...item, type, options, answer: options.indexOf(right), guess: 1 / options.length };
+}
+
+/**
+ * Variety that also eases the start: a new cloze is first met with the word to pick, not
+ * to type; every other review of a flashcard asks to pick its answer instead of self-rating.
+ * Both count as weaker evidence, by their chance of guessing.
+ */
+function easierForm({ item, course, attempt }) {
+  if (attempt) return null;
+  if (item.type === 'cloze' && !item.srs) {
+    const others = distractors(course, item, (x) => (x.type === 'cloze' ? x.accept[0] : null), item.accept);
+    if (others.length >= 2) return asChoice(item, 'cloze-bank', item.accept[0], others);
+  }
+  if (item.type === 'flashcard' && item.srs && item.srs.reps % 2 === 1) {
+    const others = distractors(course, item, (x) => (x.type === 'flashcard' ? x.answer : null), [item.answer]);
+    if (others.length >= 3) return asChoice(item, 'flash-pick', item.answer, others);
+  }
+  return null;
+}
+
+const STOPWORDS = new Set(['oraz', 'albo', 'jest', 'które', 'który', 'która', 'przez', 'tylko', 'jako', 'jego', 'jej', 'ich', 'tego', 'tych', 'się', 'może', 'można', 'gdy', 'kiedy', 'czyli', 'także', 'również', 'bardzo']);
+const wordKey = (w) => stripDiacritics(normalizeAnswer(w));
+const commonPrefix = (a, b) => {
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return i;
+};
+// Polish inflects: "węgiel" and "węgla", "tlen" and "tlenu" are the same word here.
+const sameWord = (a, b) => a === b || (Math.min(a.length, b.length) >= 4 && commonPrefix(a, b) >= Math.max(3, Math.min(a.length, b.length) - 2));
+
+/** The answer with the important words the student recalled marked, and how many. */
+export function markRecalled(answer, typed) {
+  const mine = typed.split(/[^\p{L}\p{N}]+/u).map(wordKey).filter(Boolean);
+  let hit = 0;
+  let of = 0;
+  const html = answer.split(/([\p{L}\p{N}]+)/u).map((part, i) => {
+    if (i % 2 === 0) return esc(part);
+    const w = wordKey(part);
+    // Long words, numbers and symbols like "C", "Na" or "DNA" carry the meaning.
+    const important = (w.length >= 4 && !STOPWORDS.has(w)) || /^\d+$/.test(part) || /^[A-Z][a-z]?$|^[A-Z]{2,}$/.test(part);
+    if (!important) return esc(part);
+    of++;
+    if (!mine.some((m) => sameWord(m, w))) return esc(part);
+    hit++;
+    return `<mark>${esc(part)}</mark>`;
+  }).join('');
+  return { html, hit, of };
+}
+
+/** Word positions [from, to) of the mistake in a find-the-error task. */
+export function errorSpan(it) {
+  const clean = (w) => normalizeAnswer(w);
+  const words = it.q.split(/\s+/).map(clean);
+  const bad = it.wrong.split(/\s+/).map(clean);
+  for (let i = 0; i + bad.length <= words.length; i++) {
+    if (bad.every((b, k) => words[i + k] === b)) return [i, i + bad.length];
+  }
+  return [-1, -1];
+}
+
 function lock(el, sel, cls) {
   el.querySelectorAll(sel).forEach((b) => {
     b.disabled = true;
@@ -654,7 +980,7 @@ export function gradeTyped(given, accepted) {
   return best;
 }
 
-function confetti(n) {
+export function confetti(n) {
   return Array.from({ length: n }, (_, i) => {
     const angle = (i / n) * Math.PI * 2;
     const dist = 90 + Math.random() * 70;

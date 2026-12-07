@@ -14,6 +14,14 @@ export async function phone(browser, errors, tag, opts = {}) {
   return page;
 }
 
+/** Answers an easier form (a few options, one right) right or wrong. */
+export async function pickVariant(page, rightText, right) {
+  const texts = await page.$$eval('.option', (os) => os.map((o) => o.textContent.replace(/^\d/, '').trim()));
+  const i = right ? texts.indexOf(rightText) : texts.findIndex((t) => t !== rightText);
+  if (i < 0) throw new Error(`no option ${rightText} in ${texts.join(' | ')}`);
+  await page.click(`.option >> nth=${i}`);
+}
+
 export async function welcome(page, name, avatarIdx = 0) {
   await page.waitForSelector('form[data-form=welcome]');
   await page.fill('input[name=name]', name);
@@ -35,14 +43,15 @@ export async function playLesson(page, accuracy = 0.85, seed = 7) {
     const intro = await page.$('[data-l="rate:2"]:has-text("Zapamiętane")');
     if (intro) { await intro.click(); continue; }
     const qText = await page.$eval('.ex', (e) => (e.querySelector('.ex-q') || e.querySelector('.card-front') || e.querySelector('.ex-kicker')).textContent.trim());
-    const clozeText = type === 'cloze' ? await page.$eval('.cloze', (e) => e.childNodes[0].textContent + '___' + e.childNodes[2].textContent) : '';
-    const task = byQ.get(type === 'cloze' ? clozeText : qText);
+    const clozeText = type.startsWith('cloze') ? await page.$eval('.cloze', (e) => e.childNodes[0].textContent + '___' + e.childNodes[2].textContent) : '';
+    const task = byQ.get(type.startsWith('cloze') ? clozeText : qText);
     if (!task) throw new Error('unknown task ' + type + ' ' + qText + clozeText);
     const right = coin() < accuracy; n++;
     if (type === 'flashcard') { await page.click('[data-l="check"]'); await page.click(right ? '[data-l="rate:2"]' : '[data-l="rate:0"]'); continue; }
     if (type === 'choice') await page.locator('.option', { hasText: right ? task.options[task.answer] : task.options[(task.answer + 1) % task.options.length] }).first().click();
     else if (type === 'truefalse') await page.click(`.option[data-v="${right ? task.answer : !task.answer}"]`);
     else if (type === 'cloze') await page.fill('.cloze-input', right ? task.accept[0] : 'xyz');
+    else if (type === 'cloze-bank' || type === 'flash-pick') await pickVariant(page, type === 'cloze-bank' ? task.accept[0] : task.answer, right);
     else if (type === 'order') for (const s of right ? task.sequence : [...task.sequence].reverse()) await page.locator('.order-pool .tile', { hasText: s }).first().click();
     else if (type === 'match') for (const [l, r] of task.pairs) { await page.locator('[data-side=l] .tile', { hasText: l }).click(); await page.locator('[data-side=r] .tile', { hasText: r }).click(); }
     if (await page.$('[data-l="check"]:not([disabled])')) await page.click('[data-l="check"]');

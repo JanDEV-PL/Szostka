@@ -62,13 +62,13 @@ for (const [i, part] of parts.entries()) {
   check(true, `part ${i + 1} loaded on paste`);
 }
 let c = await courseOf(page, 0);
-check(c.items.length === 72 && c.lessons.length === 8, `all ${parts.length} parts loaded: ${c.items.length} tasks, ${c.lessons.length} lessons`);
-check(/Razem w sprawdzianie: 72 zadania, 8 lekcji/.test(await page.textContent('.parse-ok')), 'running total is shown');
+check(c.items.length === 82 && c.lessons.length === 8, `all ${parts.length} parts loaded: ${c.items.length} tasks, ${c.lessons.length} lessons`);
+check(/Razem w sprawdzianie: 82 zadania, 8 lekcji/.test(await page.textContent('.parse-ok')), 'running total is shown');
 
 // The same part again adds nothing.
 await paste(page, parts.at(-1));
 await page.waitForSelector('.parse-ok:has-text("nic nowego")');
-check((await courseOf(page, 0)).items.length === 72, 'a part pasted twice is not duplicated');
+check((await courseOf(page, 0)).items.length === 82, 'a part pasted twice is not duplicated');
 
 // A broken part explains itself and keeps the way forward.
 await paste(page, '```json\n{"tasks": [ {"type": "cloze"');
@@ -83,14 +83,14 @@ await page.fill('textarea.paste', parts.join('\n\nTu część następna:\n\n'));
 await page.click('text=Wczytaj zadania');
 await page.waitForSelector('.parse-ok');
 c = await courseOf(page, 1);
-check(c.items.length === 72 && c.lessons.length === 8, 'all parts in one paste are merged');
+check(c.items.length === 82 && c.lessons.length === 8, 'all parts in one paste are merged');
 
 // Without the clipboard: a file saved from the chat.
 await newCourse(page, 'Atom z pliku');
 await pickFile(page, 'odpowiedz.txt', 'text/plain', parts.join('\n\n'));
 await page.waitForSelector('.parse-ok');
 c = await courseOf(page, 2);
-check(c.items.length === 72 && c.lessons.length === 8, 'answer loaded from a file');
+check(c.items.length === 82 && c.lessons.length === 8, 'answer loaded from a file');
 
 // Files a chat saves: parts one after another without fences, or a list of parts.
 // The picker has no type filter, since Android greys out .json files it cannot classify.
@@ -111,7 +111,7 @@ await pickFile(page, 'odpowiedz.json', 'application/json', parts.join('\n\n'), a
 });
 await page.waitForSelector('.parse-ok');
 c = await courseOf(page, 3);
-check(c.items.length === 72 && c.lessons.length === 8, 'a file picked while the app was in the background and re-rendered still loads');
+check(c.items.length === 82 && c.lessons.length === 8, 'a file picked while the app was in the background and re-rendered still loads');
 // Other screens are not re-rendered on return either (only home, and only on a new day).
 for (const hash of [`#/c/${c.id}`, '#/stats', '#/settings']) {
   await page.goto(`${BASE}?r${hash.length}${hash}`);
@@ -131,7 +131,7 @@ for (const [name, text] of Object.entries(files)) {
   await page.waitForSelector('.parse-ok');
   const n = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.length - 1);
   c = await courseOf(page, n);
-  check(c.items.length === 72 && c.lessons.length === 8, `${name}: ${c.items.length} tasks, ${c.lessons.length} lessons`);
+  check(c.items.length === 82 && c.lessons.length === 8, `${name}: ${c.items.length} tasks, ${c.lessons.length} lessons`);
 }
 
 // Files that cannot work say why instead of doing nothing.
