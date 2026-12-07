@@ -10,6 +10,7 @@ import { state, save } from './store.js';
 import { render, topbar } from './ui.js';
 import { esc, dayKey, plural } from './util.js';
 import { confetti } from './lesson.js';
+import { decorSvg, fixturesHtml } from './furniture.js';
 import { tone, later, ask, scopeCourses, quickQuestions } from './games.js';
 
 export const petRoutes = [[/^#\/pet$/, () => viewPet()]];
@@ -547,6 +548,7 @@ function viewPet(opts = {}) {
       ${growthHtml(p)}
       <section class="pet-room room-${p.tab} ${p.wall ? `wall-${p.wall}` : ''} ${p.asleep ? 'night' : ''}">
         <div class="room-decor" aria-hidden="true"></div>
+        ${fixturesHtml(p.tab, p.asleep)}
         ${p.asleep ? '' : '<button class="room-arrow prev" data-act="step:-1" aria-label="Poprzedni pokój">‹</button><button class="room-arrow next" data-act="step:1" aria-label="Następny pokój">›</button>'}
         ${decorHtml(p)}
         <div class="pet-wish" hidden></div>
@@ -612,9 +614,10 @@ function viewPet(opts = {}) {
 }
 
 /** Room ornaments bought in the shop, in up to four fixed spots. */
+const BIG_DECOR = new Set(['sofa', 'piano', 'aquarium', 'console', 'castle']);
 function decorHtml(p) {
   if (!p.decor.length) return '';
-  return `<div class="room-items" aria-hidden="true">${p.decor.map((id, i) => `<span class="room-item spot-${i}">${shopItem(id)?.icon ?? ''}</span>`).join('')}</div>`;
+  return `<div class="room-items" aria-hidden="true">${p.decor.map((id, i) => `<span class="room-item spot-${i} ${BIG_DECOR.has(id) ? 'big' : ''}">${decorSvg(id)}</span>`).join('')}</div>`;
 }
 
 /** The growth bar: the stage, and how much knowledge the next one needs. */
@@ -679,7 +682,7 @@ function barHtml(p) {
         const on = s.slot === 'wall' ? p.wall === s.id : s.slot === 'decor' ? p.decor.includes(s.id) : p.wear[s.slot] === s.id;
         const lock = !owned && locked(p, s);
         const label = lock ? `🔒 etap ${s.stage}` : owned ? (on ? (s.slot === 'decor' || s.slot === 'wall' ? 'w pokoju' : 'założone') : (s.name ?? 'twoje')) : `🪙 ${s.price}`;
-        return `<button class="tray-item ${on ? 'on' : ''} ${lock ? 'locked' : ''} ${!owned && !lock && s.price > p.coins ? 'pricey' : ''}" data-act="item:${s.id}" data-item="${s.id}" title="${esc(s.name ?? '')}${lock ? ` · 🪙 ${s.price}` : ''}"><span>${s.icon}</span><small>${label}</small></button>`;
+        return `<button class="tray-item ${on ? 'on' : ''} ${lock ? 'locked' : ''} ${!owned && !lock && s.price > p.coins ? 'pricey' : ''}" data-act="item:${s.id}" data-item="${s.id}" title="${esc(s.name ?? '')}${lock ? ` · 🪙 ${s.price}` : ''}"><span>${s.slot === 'decor' ? decorSvg(s.id) : s.icon}</span><small>${label}</small></button>`;
       };
       return `
         <div class="closet">
