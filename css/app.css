@@ -1513,7 +1513,8 @@ a.play-game { text-decoration: none; }
 /* League rank shields */
 .tier { display: inline-flex; vertical-align: middle; }
 .tier svg { width: 1.05em; height: 1.2em; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25)); }
-.tier-big svg { width: 0.8em; height: 0.95em; }
+.tier.tier-big { display: grid; place-items: center; }
+.tier-big svg { width: 0.8em; height: 0.95em; display: block; }
 .r-tier { position: absolute; right: -6px; bottom: -4px; font-size: 1rem; line-height: 0; }
 .rank-medal { font-size: 1.25rem; }
 
