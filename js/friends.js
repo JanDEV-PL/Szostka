@@ -12,14 +12,10 @@ import { state, save, profileStats, weekId } from './store.js';
 import { fb, b64, unb64, uidFor, allowedXp, normalizeDbUrl, normalizeApiKey, ClassError, XP_LIMITS, onScores } from './classroom.js';
 import { addDays, daysBetween, dayKey } from './util.js';
 import { lookOf } from './profile.js';
+import { TIERS, weekMoves, xpIn, clampTier } from './tiers.js';
 
-export const TIERS = [
-  { icon: '🥉', name: 'Brązowa' },
-  { icon: '🥈', name: 'Srebrna' },
-  { icon: '🥇', name: 'Złota' },
-  { icon: '💎', name: 'Diamentowa' },
-  { icon: '👑', name: 'Mistrzowska' },
-];
+export { TIERS, weekMoves };
+
 export const MAX_FRIENDS = 50;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I
 const CODE_LENGTH = 8;
@@ -44,23 +40,6 @@ export const formatCode = (code) => `${code.slice(0, 4)}-${code.slice(4)}`;
 
 // ---------------------------------------------------------------------------
 // The league
-
-/** Up a tier: the top third (at least one), with some XP. Down: the bottom third, or no XP. */
-export function weekMoves(people) {
-  const n = people.length;
-  const up = Math.max(1, Math.floor(n / 3));
-  const down = n >= 3 ? Math.max(1, Math.floor(n / 3)) : 0;
-  return new Map(people.map((p) => {
-    const place = 1 + people.filter((o) => o.xp > p.xp).length; // ties share a place
-    let move = 0;
-    if (n >= 2 && p.xp > 0 && place <= up) move = 1;
-    else if (n >= 2 && (p.xp <= 0 || place > n - down)) move = -1;
-    return [p.id, { place, move }];
-  }));
-}
-
-/** XP someone earned in the week starting `week`, from what their record says. */
-const xpIn = (p, week) => (p.week === week ? p.weekXp : p.lastWeek === week ? p.lastWeekXp : 0);
 
 export const daysLeft = (today = dayKey()) => Math.max(1, daysBetween(today, addDays(weekId(today), 7)));
 
@@ -185,7 +164,7 @@ async function settleWeek(prev) {
   const friends = await fetchFriends(); // offline: throws, and the week is settled next time
   const people = [{ id: 'me', xp: prev.weekXp }, ...friends.map((f) => ({ id: f.id, xp: xpIn(f, prev.week) }))];
   const { place, move } = weekMoves(people).get('me');
-  const tier = Math.max(0, Math.min(TIERS.length - 1, c.tier + move));
+  const tier = clampTier(c.tier + move);
   c.result = { week: prev.week, place, of: people.length, move: tier - c.tier, tier, seen: false };
   c.tier = tier;
   save();
@@ -268,7 +247,7 @@ const clean = (id, p) => ({
   lastWeekXp: Number(p.lastWeekXp) || 0,
   streak: Number(p.streak) || 0,
   level: Number(p.level) || 1,
-  tier: Math.max(0, Math.min(TIERS.length - 1, Number(p.tier) || 0)),
+  tier: clampTier(p.tier),
   ...lookOf(p),
   updated: Number(p.updated) || 0,
 });

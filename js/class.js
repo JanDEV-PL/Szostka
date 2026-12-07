@@ -1,23 +1,22 @@
 // Class views: create/join a class, leaderboard, sets shared with the class.
 
-import { state, save, weekId } from './store.js';
+import { state, save } from './store.js';
 import {
   normalizeDbUrl, normalizeApiKey, readFirebaseConfig, createClass, joinClass, leaveClass, classInfo, parseInvite, inviteLink,
-  syncMe, fetchBoard, fetchSets, sendSet, deleteSet, banMember, markSetsSeen, markImported, loadRules,
+  syncMe, fetchClassLeague, fetchSets, sendSet, deleteSet, banMember, markSetsSeen, markImported, loadRules,
 } from './classroom.js';
 import { encodeShare, decodeShare, parseTasks, setToJson } from './tasks.js';
 import { render, addActions, go, nav, topbar, toast, spinner, subjectIcon, setPendingImport } from './ui.js';
 import { profileFields, saveProfile } from './profile.js';
-import { leagueTabs } from './league.js';
-import { esc, $, copyText, formatDay, plural, dayKey, addDays, daysBetween } from './util.js';
+import { leagueTabs, leagueHeadHtml, leagueListHtml, resultHtml } from './league.js';
+import { clampTier } from './tiers.js';
+import { esc, $, copyText, formatDay, plural } from './util.js';
 
 export const classRoutes = [
   [/^#\/class$/, viewClass],
   [/^#\/class\/setup$/, viewSetup],
   [/^#\/join\/([\w-]+)$/, viewJoin],
 ];
-
-let boardMode = 'week';
 
 // ---------------------------------------------------------------------------
 // Class tab
@@ -33,12 +32,8 @@ async function viewClass() {
     <main class="page">
       ${leagueTabs('class')}
       <div class="invite-box"></div>
-      <div class="seg-control board-toggle" role="radiogroup" aria-label="Zakres rankingu">
-        <label><input type="radio" name="bm" value="week" data-act="mode:week" ${boardMode === 'week' ? 'checked' : ''}><span>Ten tydzień</span></label>
-        <label><input type="radio" name="bm" value="all" data-act="mode:all" ${boardMode === 'all' ? 'checked' : ''}><span>Od początku</span></label>
-        <label><input type="radio" name="bm" value="streak" data-act="mode:streak" ${boardMode === 'streak' ? 'checked' : ''}><span>Seria 🔥</span></label>
-      </div>
-      <div class="board">${spinner('Ładuję ranking…')}</div>
+      <div class="class-result">${resultHtml(c.leagueResult, { act: 'seenResult', alone: 'Liga rusza, gdy dołączy klasa.' })}</div>
+      <div class="board">${spinner('Ładuję ligę…')}</div>
       <h2 class="section">Zestawy od klasy</h2>
       <div class="sets">${spinner()}</div>
       <details class="class-more">
@@ -50,9 +45,10 @@ async function viewClass() {
     </main>
     ${nav('class')}`, {
     invite: () => showInvite(),
-    mode: (m) => {
-      boardMode = m;
-      loadBoard();
+    seenResult: () => {
+      c.leagueResult.seen = true;
+      save();
+      $('.class-result').innerHTML = '';
     },
     leave: async () => {
       if (!confirm(`Opuścić klasę „${c.name}”? Znikniesz z rankingu.`)) return;
@@ -72,7 +68,7 @@ async function viewClass() {
       if (!m || !confirm(`Usunąć ${m.name} z klasy i zablokować? Ta osoba zniknie z rankingu i nie będzie mogła wrócić.`)) return;
       try {
         await banMember(uid);
-        board = board.filter((x) => x.id !== uid);
+        board = await fetchClassLeague().catch(() => board.filter((x) => x.id !== uid));
         loadBoard();
         toast(`${m.name} usunięty(-a) z klasy.`);
       } catch (err) {
@@ -97,7 +93,9 @@ async function viewClass() {
   };
   try {
     await syncMe().catch((err) => console.warn('sync', err.message));
-    board = await fetchBoard();
+    board = await fetchClassLeague();
+    const res = $('.class-result');
+    if (res && !res.innerHTML.trim()) res.innerHTML = resultHtml(c.leagueResult, { act: 'seenResult', alone: 'Liga rusza, gdy dołączy klasa.' });
     if (state.classroom?.banned) return viewBanned();
     loadBoard();
   } catch (err) {
@@ -114,118 +112,29 @@ async function viewClass() {
   }
 }
 
-const MODES = {
-  week: { key: 'weekXp', unit: 'XP' },
-  all: { key: 'xp', unit: 'XP' },
-  streak: { key: 'streak', unit: 'dni' },
-};
-const XP_PER_TASK = 10; // a right first answer
-const ONLINE_MS = 5 * 60_000; // a score sent this recently: learning right now
-
-/**
- * Places as they were on the last day the student looked, per mode, so the board can
- * show who went up or down since. The week's places only compare within the same week.
- */
-function placeChanges(mode, sorted) {
+/** The class league: my tier, the week's standings, owner's tools. */
+function boardHtml(people) {
   const c = state.classroom;
-  const today = dayKey();
-  const tag = mode === 'week' ? weekId() : '';
-  const seen = (c.ranks ??= {})[mode] ?? {};
-  if (seen.day !== today) {
-    seen.prev = seen.tag === tag ? seen.now : null;
-    seen.day = today;
-  }
-  seen.tag = tag;
-  seen.now = Object.fromEntries(sorted.map((m, i) => [m.id, i + 1]));
-  c.ranks[mode] = seen;
-  save();
-  // undefined: nothing to compare with yet; null: someone new since.
-  return (m) => (!seen.prev ? undefined : seen.prev[m.id] ? seen.prev[m.id] - seen.now[m.id] : null);
-}
-
-const moveHtml = (d) => (d === undefined ? '' : d === null ? '<span class="move new" title="Nowa osoba albo pierwszy raz tu zaglądasz">•</span>'
-  : d > 0 ? `<span class="move up" title="W górę o ${d}">▲${d}</span>`
-  : d < 0 ? `<span class="move down" title="W dół o ${-d}">▼${-d}</span>`
-  : '<span class="move same" title="Bez zmian">–</span>');
-
-function meCard(sorted, mode, moveOf) {
-  const { key, unit } = MODES[mode];
-  const i = sorted.findIndex((m) => m.me);
-  if (i < 0) return '';
-  const me = sorted[i];
-  const d = moveOf(me);
-  let goal;
-  if (mode === 'streak') {
-    goal = i > 0 && sorted[i - 1][key] > me[key]
-      ? `Jeszcze ${sorted[i - 1][key] - me[key] + 1} ${plural(sorted[i - 1][key] - me[key] + 1, 'dzień', 'dni', 'dni')} nauki z rzędu, a wyprzedzisz miejsce ${i} (${esc(sorted[i - 1].name)}).`
-      : 'Ucz się codziennie, żeby utrzymać serię.';
-  } else if (i === 0) {
-    const lead = me[key] - (sorted[1]?.[key] ?? 0);
-    goal = lead > 0 ? `Prowadzisz! Miejsce 2 (${esc(sorted[1].name)}) ma o <b>${lead} XP</b> mniej.` : 'Prowadzisz, ale ex aequo. Jedno zadanie robi różnicę!';
-  } else {
-    const gap = sorted[i - 1][key] - me[key] + 1;
-    const tasks = Math.ceil(gap / XP_PER_TASK);
-    goal = `Do miejsca ${i} (${esc(sorted[i - 1].name)}) brakuje <b>${gap} XP</b>, czyli ok. ${tasks} ${plural(tasks, 'dobrej odpowiedzi', 'dobrych odpowiedzi', 'dobrych odpowiedzi')}.`;
-  }
-  const daysLeft = daysBetween(dayKey(), addDays(weekId(), 7));
-  return `
-    <section class="me-rank">
-      <div class="me-rank-top">
-        <span class="me-rank-place">#${i + 1}</span>
-        <span class="me-rank-text"><b>Twoje miejsce</b><span>z ${sorted.length} ${plural(sorted.length, 'osoby', 'osób', 'osób')} · ${me[key]} ${unit}</span></span>
-        ${d ? `<span class="me-rank-move ${d > 0 ? 'up' : 'down'}">${d > 0 ? `▲ ${d}` : `▼ ${-d}`}<small>od ostatniego razu</small></span>` : ''}
-      </div>
-      <p>${goal}</p>
-      ${mode === 'week' ? `<p class="me-rank-week">⏳ ${daysLeft <= 1 ? 'Ranking tygodnia zeruje się jutro' : `Do końca tygodnia: ${daysLeft} ${plural(daysLeft, 'dzień', 'dni', 'dni')}`}</p>` : ''}
-    </section>`;
-}
-
-function boardHtml(members) {
-  const mode = MODES[boardMode] ? boardMode : 'week';
-  const { key, unit } = MODES[mode];
-  const sorted = [...members].sort((a, b) => b[key] - a[key] || b.xp - a.xp || a.name.localeCompare(b.name));
-  if (sorted.length < 2) {
-    return `
+  const head = leagueHeadHtml(clampTier(c.tier), 'Liga klasowa: gra cała klasa');
+  const rulesNote = c.leagueOff
+    ? (c.owner
+      ? '<p class="warn">⚠️ Baza klasy ma stare reguły, więc ligi (awanse i spadki) jeszcze nie działają. Otwórz <b>Więcej → Kopiuj reguły bazy</b> i opublikuj je w Firebase.</p>'
+      : '<p class="muted small">Awanse i spadki ruszą, gdy założyciel klasy zaktualizuje reguły bazy.</p>')
+    : '';
+  if (people.length < 2) {
+    return `${head}
       <section class="card-box empty-board">
         <div class="big-emoji" aria-hidden="true">👥</div>
         <p><b>Na razie nikogo tu nie ma oprócz ciebie.</b></p>
-        <p class="muted">Wyślij klasie link zaproszenia, żeby zacząć rywalizację.</p>
+        <p class="muted">Wyślij klasie link zaproszenia, żeby zacząć ligę.</p>
         <button class="btn btn-primary" data-act="invite">Zaproś klasę</button>
       </section>`;
   }
-  const moveOf = placeChanges(mode, sorted);
-  const top = Math.max(1, sorted[0][key]);
-  const podium = sorted.slice(0, 3);
-  const order = [podium[1], podium[0], podium[2]].filter(Boolean); // 2nd, 1st, 3rd
-  const place = (m) => sorted.indexOf(m) + 1;
-  const medal = ['', '🥇', '🥈', '🥉'];
-  return `
-    ${meCard(sorted, mode, moveOf)}
-    <section class="podium">
-      ${order.map((m) => `
-        <div class="podium-col p${place(m)} ${m.me ? 'me' : ''}">
-          ${place(m) === 1 ? '<span class="crown" aria-hidden="true">👑</span>' : ''}
-          <span class="podium-avatar">${esc(m.avatar)}</span>
-          <span class="podium-name">${esc(m.name)}</span>
-          <span class="podium-xp">${m[key]} ${unit}</span>
-          <div class="podium-block"><span>${medal[place(m)]}</span></div>
-        </div>`).join('')}
-    </section>
-    <ol class="ranking">
-      ${sorted.map((m, i) => `
-        <li class="${m.me ? 'me' : ''}">
-          <span class="rank">${i + 1}${moveHtml(moveOf(m))}</span>
-          <span class="r-avatar">${esc(m.avatar)}${m.updated && Date.now() - m.updated < ONLINE_MS ? '<i class="online" title="Uczy się teraz"></i>' : ''}</span>
-          <span class="r-main">
-            <b>${esc(m.name)}${m.me ? ' (ty)' : ''}${m.owner ? ' <span title="Założyciel klasy">👑</span>' : ''}</b>
-            <span class="muted small">Poziom ${m.level}${m.streak && mode !== 'streak' ? ` · 🔥 ${m.streak}` : ''}</span>
-            <span class="r-bar"><i style="width:${Math.round((m[key] / top) * 100)}%"></i></span>
-          </span>
-          <span class="r-xp">${m[key]}<small> ${unit}</small></span>
-          ${state.classroom.owner && !m.me ? `<button class="icon-btn r-ban" data-act="ban:${esc(m.id)}" aria-label="Usuń ${esc(m.name)} z klasy" title="Usuń z klasy">⛔</button>` : ''}
-        </li>`).join('')}
-    </ol>
-    <p class="muted small center">${mode === 'streak' ? 'Seria to dni nauki z rzędu (gry się nie liczą).' : 'XP za dobre odpowiedzi i gry. Ranking tygodniowy zeruje się w poniedziałek.'} Zielona kropka: uczy się teraz.</p>`;
+  return `${head}${rulesNote}${leagueListHtml(people, {
+    who: 'cała klasa',
+    online: true,
+    extra: (m) => (c.owner && !m.me ? `<button class="icon-btn r-ban" data-act="ban:${esc(m.id)}" aria-label="Usuń ${esc(m.name)} z klasy" title="Usuń z klasy">⛔</button>` : ''),
+  })}`;
 }
 
 let cachedSets = [];

@@ -12,6 +12,8 @@
 // so classmates configure nothing.
 
 import { state, save, profileStats } from './store.js';
+import { dayKey } from './util.js';
+import { clampTier, settle, standings } from './tiers.js';
 
 const TIMEOUT_MS = 12_000;
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I
@@ -276,6 +278,10 @@ export async function syncMe(retry = true) {
   const c = cls();
   if (!c || !state.profile.name || c.banned) return;
   const stats = profileStats();
+  // A new week: settle the one that ended (places in the class, the move up or down).
+  if (c.synced && c.synced.week !== stats.week && c.leagueResult?.week !== c.synced.week) {
+    await settleClassWeek(c.synced).catch((err) => console.warn('class league', err.message));
+  }
   const earned = Math.max(0, stats.xp - c.base);
   const prev = c.synced;
   // Never below the last sync: the other device may have XP that has not come here yet.
@@ -292,15 +298,53 @@ export async function syncMe(retry = true) {
     level: stats.level,
     updated: TS,
   };
+  const prevWeek = prev && prev.week !== stats.week ? { week: prev.week, xp: prev.weekXp } : null;
+  const last = prevWeek ?? c.last ?? null;
+  // The league's fields: left out for a day when the database still has rules from before.
+  const league = c.leagueOff === dayKey() ? {} : { tier: clampTier(c.tier), ...(last ? { lastWeek: last.week, lastWeekXp: last.xp } : {}) };
+  const put = (body) => fb(c, `${base(c)}/members/${myUid()}`, { method: 'PUT', body });
   try {
-    await fb(c, `${base(c)}/members/${myUid()}`, { method: 'PUT', body: record });
+    try {
+      await put({ ...record, ...league });
+    } catch (err) {
+      if (err.kind !== 'denied' || !Object.keys(league).length) throw err;
+      await put(record); // old rules: no league fields allowed yet
+      c.leagueOff = dayKey();
+    }
     c.synced = { xp, weekXp, week: stats.week, at: Date.now() };
+    if (Object.keys(league).length) {
+      c.last = last;
+      delete c.leagueOff;
+    }
     save();
   } catch (err) {
     if (err.kind !== 'denied') throw err;
     await recover(c);
     if (retry && !c.banned) await syncMe(false);
   }
+}
+
+/** The week in `prev` ended: my place in the class, and my new tier. */
+async function settleClassWeek(prev) {
+  const c = cls();
+  const members = await fetchBoard(); // offline: throws, and the week is settled next time
+  const people = [{ id: 'me', week: prev.week, weekXp: prev.weekXp }, ...members.filter((m) => !m.me).map((m) => m.raw)];
+  c.leagueResult = settle(people, prev.week, clampTier(c.tier));
+  c.tier = c.leagueResult.tier;
+  save();
+}
+
+/** Class members in this week's league: places, moves and tiers, best first. */
+export async function fetchClassLeague() {
+  const c = cls();
+  const week = profileStats().week;
+  const members = await fetchBoard();
+  const people = members.map((m) => ({
+    ...m, ...m.raw, id: m.id,
+    // Mine as this device knows it, which can be ahead of the last write.
+    ...(m.me && { tier: clampTier(c.tier), week, weekXp: c.synced?.week === week ? c.synced.weekXp : 0 }),
+  }));
+  return standings(people, week);
 }
 
 /** A write was refused: find out why (ban, removal, out-of-sync counters) and fix our state. */
@@ -315,10 +359,14 @@ async function recover(c) {
   if (server) {
     // Our idea of the last sync drifted; continue from what the server holds.
     c.synced = { xp: Number(server.xp) || 0, weekXp: Number(server.weekXp) || 0, week: server.week, at: Date.now() };
+    if (c.leagueResult?.week !== server.week) c.tier = clampTier(server.tier);
+    c.last = server.lastWeek ? { week: server.lastWeek, xp: Number(server.lastWeekXp) || 0 } : null;
   } else {
     // Removed from the ranking: start over from zero.
     c.base = profileStats().xp;
     c.synced = null;
+    c.tier = 0;
+    c.last = null;
   }
   save();
 }
@@ -354,6 +402,9 @@ export async function fetchBoard() {
       streak: Number(m.streak) || 0,
       level: Number(m.level) || 1,
       updated: Number(m.updated) || 0,
+      tier: clampTier(m.tier),
+      // What the record says, for the league's week by week standings.
+      raw: { id, week: m.week, weekXp: Number(m.weekXp) || 0, lastWeek: m.lastWeek, lastWeekXp: Number(m.lastWeekXp) || 0 },
     }));
 }
 

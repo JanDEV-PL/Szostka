@@ -75,36 +75,21 @@ await A.click('button:has-text("Wyślij do klasy")');
 await A.waitForSelector('.toast:has-text("Wysłano")');
 // A looks at the board
 await A.goto(BASE + '?r#/class');
-await A.waitForSelector('.podium');
+await A.waitForSelector('.league-list');
 await A.waitForTimeout(800);
 await A.screenshot({ path: `${out}/c08-board.png`, fullPage: true });
 const order = await A.$$eval('.ranking li', (li) => li.map((l) => l.querySelector('.r-main b').textContent + '=' + l.querySelector('.r-xp').textContent));
 console.log('board', order);
-check(order.length === 3, 'three people on the board');
+check(order.length === 3, 'three people in the class league');
 check(await A.$$eval('.r-ban', (x) => x.length) === 2, 'owner sees ban buttons for the two others');
-// Your place, what it takes to go up, who learned today, and the other boards.
-const meRank = await A.textContent('.me-rank');
-check(/Twoje miejsce/.test(meRank) && /(brakuje \d+ XP|Prowadzisz)/.test(meRank) && /tygodnia/.test(meRank), `your place card: ${meRank.replace(/\s+/g, ' ').trim()}`);
+check(/Liga Brązowa/.test(await A.textContent('.league-head')) && /cała klasa/.test(await A.textContent('.league-head')), 'everyone starts in the bronze class league');
+// Where I stand, who learned today, the zones.
+const meRank = await A.textContent('.league-stand');
+check(/Twoje miejsce/.test(meRank) && /(awansu|spadku|Prowadzisz|spadasz)/.test(meRank), `your place card: ${meRank.replace(/\s+/g, ' ').trim()}`);
 check(await A.$$eval('.ranking .online', (x) => x.length) === 3 && await A.$$eval('.r-bar i', (x) => x.length) === 3, 'everyone who learned today is marked, with bars against the leader');
-await A.click('.board-toggle label:has-text("Seria")');
-await A.waitForSelector('.r-xp:has-text("dni")');
-check(/dni/.test(await A.textContent('.me-rank')), 'a board of streaks');
-// Places moved since yesterday show as arrows.
-await A.click('.board-toggle label:has-text("Od początku")');
-await A.waitForSelector('.r-xp:has-text("XP")');
-await A.waitForTimeout(400);
-await A.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
-  const r = state.classroom.ranks.all;
-  const ids = Object.keys(r.now);
-  r.day = '2000-01-01';
-  r.now = Object.fromEntries(ids.map((id, i) => [id, ids.length - i])); // reversed order "yesterday"
-  flush();
-}));
-await A.goto(BASE + '?mv#/class');
-await A.click('.board-toggle label:has-text("Od początku")');
-await A.waitForSelector('.move');
-check(await A.$$eval('.move.up, .move.down', (x) => x.length) >= 2, 'moves since the last visit are shown');
-await A.screenshot({ path: `${out}/c08b-board-moves.png`, fullPage: true });
+check(await A.$$eval('.zone-up', (x) => x.length) === 1 && await A.$$eval('.zone-down', (x) => x.length) === 1, 'one goes up, one goes down');
+check(!(await A.$('.warn')), 'the database has the league rules');
+const leader = order[0].split(' ')[0];
 
 // B sees the news on home, imports
 await B.goto(BASE + '?r#/');
@@ -127,17 +112,32 @@ await C.screenshot({ path: `${out}/c11-course-dark.png`, fullPage: true });
 await C.click('.node >> nth=2'); await C.waitForSelector('.ex');
 const chips = await C.$eval('.ex', (e) => e.dataset.type);
 console.log('concept lesson started with', chips);
-await C.goto(BASE + '?z#/class'); await C.waitForSelector('.podium'); await C.waitForTimeout(800);
+await C.goto(BASE + '?z#/class'); await C.waitForSelector('.league-list'); await C.waitForTimeout(800);
 await C.screenshot({ path: `${out}/c12-board-dark.png`, fullPage: true });
 await C.goto(BASE + '#/stats'); await C.screenshot({ path: `${out}/c13-stats-dark.png`, fullPage: true });
 
 // Ola cannot moderate: no ban buttons, and no delete on Janek's set
-await B.goto(BASE + '?m#/class'); await B.waitForSelector('.podium'); await B.waitForSelector('.set-card');
+await B.goto(BASE + '?m#/class'); await B.waitForSelector('.league-list'); await B.waitForSelector('.set-card');
 check(await B.$$eval('.r-ban', (x) => x.length) === 0, 'member sees no ban buttons');
 check(await B.$$eval('[data-act^="delSet"]', (x) => x.length) === 0, 'member cannot delete someone else\'s set');
 
+// A week later on Ola's phone: the week is settled, the class league moves people.
+await B.clock.install({ time: Date.now() + 7 * 86_400_000 });
+await B.goto(BASE + '?wk#/class');
+await B.waitForSelector('.week-result', { timeout: 15000 });
+const wk = await B.textContent('.week-result');
+console.log('week result', wk.replace(/\s+/g, ' ').trim(), 'leader was', leader);
+check(/miejsce na 3/.test(wk) && (leader.startsWith('Ola') ? /Awans! Liga Srebrna/.test(wk) : /Liga Brązowa/.test(wk)), 'end of week: place among 3 and the move');
+await B.waitForSelector('.league-list');
+check((await B.$$eval('.r-xp', (x) => x.map((e) => parseInt(e.textContent)))).every((x) => x === 0), 'a new week starts from zero');
+await B.screenshot({ path: `${out}/c12b-week-result.png`, fullPage: true });
+await B.click('.week-result [data-act=seenResult]');
+check(!(await B.$('.week-result')), 'the result is shown once');
+const tierB = await B.evaluate(() => import('./js/store.js').then(({ state }) => state.classroom.tier));
+check(tierB === (leader.startsWith('Ola') ? 1 : 0), `Ola's tier is saved (${tierB})`);
+
 // Janek bans Kuba; Kuba's next visit shows the banned screen
-await A.goto(BASE + '?b#/class'); await A.waitForSelector('.podium');
+await A.goto(BASE + '?b#/class'); await A.waitForSelector('.league-list');
 A.once('dialog', (d) => d.accept());
 await A.click('.ranking li:has-text("Kuba") .r-ban');
 await A.waitForSelector('.toast:has-text("usunięty")');

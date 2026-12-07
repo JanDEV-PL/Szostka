@@ -75,6 +75,13 @@ await expect('hacker claims week XP he did not gain', false, req(hacker, 'PUT', 
 await sleep(2000);
 await expect('hacker gains a believable +60 XP', true, req(hacker, 'PUT', `${C}/members/${hacker.uid}`, member('H', 100, 100)));
 await expect('Ola gains +55 XP after a lesson', true, req(ola, 'PUT', `${C}/members/${ola.uid}`, member('Ola', 55)));
+// The class league: a tier moves only one step, only when a week ends.
+await expect('class league: hacker jumps to a high tier', false, req(hacker, 'PUT', `${C}/members/${hacker.uid}`, member('H', 100, 100, { tier: 4 })));
+await expect('class league: tier 1 mid-week', false, req(hacker, 'PUT', `${C}/members/${hacker.uid}`, member('H', 100, 100, { tier: 1 })));
+await expect('class league: tier 0 is fine', true, req(hacker, 'PUT', `${C}/members/${hacker.uid}`, member('H', 100, 100, { tier: 0 })));
+await expect('class league: a new week, tier +2', false, req(hacker, 'PUT', `${C}/members/${hacker.uid}`, member('H', 100, 0, { week: '2026-12-14', tier: 2, lastWeek: '2026-12-07', lastWeekXp: 100 })));
+await expect('class league: a new week, a made-up last week', false, req(hacker, 'PUT', `${C}/members/${hacker.uid}`, member('H', 100, 0, { week: '2026-12-14', tier: 1, lastWeek: '2026-12-07', lastWeekXp: 900 })));
+await expect('class league: a new week, tier +1', true, req(hacker, 'PUT', `${C}/members/${hacker.uid}`, member('H', 100, 0, { week: '2026-12-14', tier: 1, lastWeek: '2026-12-07', lastWeekXp: 100 })));
 
 console.log('-- sets');
 const set = (by, uid) => ({ subject: 'Biologia', topic: 'Krew', count: 3, uid, by, createdAt: TS, data: 'zABC', testDate: '2026-12-20' });

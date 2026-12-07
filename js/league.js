@@ -36,7 +36,7 @@ async function copyRules() {
   }
 }
 
-const tierHtml = (t, cls = '') => `<span class="tier ${cls} tier-${t}" title="Liga ${TIERS[t].name}">${TIERS[t].icon}</span>`;
+export const tierHtml = (t, cls = '') => `<span class="tier ${cls} tier-${t}" title="Liga ${TIERS[t].name}">${TIERS[t].icon}</span>`;
 
 // ---------------------------------------------------------------------------
 // The league
@@ -140,62 +140,100 @@ function addHtml() {
     </section>`;
 }
 
-function resultHtml(r) {
+/** The end of a week, shown once: up, down or staying, and the place. */
+export function resultHtml(r, { act = 'seen', alone = 'Liga rusza, gdy dodasz znajomych.' } = {}) {
   if (!r || r.seen) return '';
   const t = TIERS[r.tier];
   const head = r.move > 0 ? `Awans! Liga ${t.name} ${t.icon}` : r.move < 0 ? `Spadek do ligi ${t.name} ${t.icon}` : `Zostajesz w lidze ${t.name} ${t.icon}`;
-  const solo = r.of < 2;
   return `
     <section class="hero-card week-result ${r.move > 0 ? 'up' : r.move < 0 ? 'down' : ''}">
       ${r.move > 0 ? '<div class="big-emoji" aria-hidden="true">🎉</div>' : ''}
       <p class="hero-kicker">Koniec tygodnia</p>
       <h2>${head}</h2>
-      <p>${solo ? 'Liga rusza, gdy dodasz znajomych.' : `${r.place}. miejsce na ${r.of}.`}${r.move < 0 ? ' W tym tygodniu odrobisz to nauką!' : ''}</p>
-      <button class="btn btn-primary" data-act="seen">Dalej</button>
+      <p>${r.of < 2 ? alone : `${r.place}. miejsce na ${r.of}.`}${r.move < 0 ? ' W tym tygodniu odrobisz to nauką!' : ''}</p>
+      <button class="btn btn-primary" data-act="${act}">Dalej</button>
     </section>`;
 }
 
-function leagueHtml(people) {
-  const f = state.friends;
-  const t = TIERS[f.tier];
+/** My tier and the days left in the week. */
+export function leagueHeadHtml(tier, sub = '') {
+  const t = TIERS[tier];
   const left = daysLeft();
-  const n = people.length;
-  const header = `
-    <section class="league-head tier-bg-${f.tier}">
-      ${tierHtml(f.tier, 'tier-big')}
+  return `
+    <section class="league-head tier-bg-${tier}">
+      ${tierHtml(tier, 'tier-big')}
       <div><h2>Liga ${t.name}</h2>
-        <p>⏳ ${left <= 1 ? 'Tydzień kończy się dziś' : `Do końca tygodnia: ${left} ${plural(left, 'dzień', 'dni', 'dni')}`}</p></div>
+        <p>⏳ ${left <= 1 ? 'Tydzień kończy się dziś' : `Do końca tygodnia: ${left} ${plural(left, 'dzień', 'dni', 'dni')}`}</p>
+        ${sub ? `<p class="small">${sub}</p>` : ''}</div>
     </section>`;
-  if (n < 2) {
-    return `${header}
-      <section class="card-box empty-board">
-        <div class="big-emoji" aria-hidden="true">👋</div>
-        <p><b>Na razie jesteś tu sam(a).</b></p>
-        <p class="muted">Dodaj znajomych, a co tydzień zmierzycie się w XP. Najlepsi awansują do wyższej ligy.</p>
-        <button class="btn btn-primary" data-act="add">Dodaj znajomych</button>
-      </section>`;
-  }
+}
+
+const XP_PER_TASK = 10; // a right first answer
+
+/** Where I stand: the zone I am in and what it takes to get into the one above. */
+function standHtml(people) {
+  const n = people.length;
+  const meAt = people.findIndex((p) => p.me);
+  if (meAt < 0 || n < 2) return '';
+  const me = people[meAt];
+  const up = Math.max(1, Math.floor(n / 3));
+  const lastUp = people[up - 1];
+  const need = (target) => Math.max(1, target.weekXp - me.weekXp + 1);
+  const tasks = (xp) => `${xp} XP, czyli ok. ${Math.ceil(xp / XP_PER_TASK)} ${plural(Math.ceil(xp / XP_PER_TASK), 'dobrej odpowiedzi', 'dobrych odpowiedzi', 'dobrych odpowiedzi')}`;
+  let text;
+  if (me.move > 0) text = meAt === 0 ? '🚀 Prowadzisz! Jesteś w strefie awansu.' : `🚀 Strefa awansu! Do ${meAt}. miejsca (${esc(people[meAt - 1].name)}) brakuje ${tasks(need(people[meAt - 1]))}.`;
+  else if (me.weekXp <= 0) text = '😴 Bez XP w tym tygodniu spadasz. Jedna lekcja to zmienia!';
+  else if (me.move < 0) text = `⚠️ Strefa spadku. Do bezpiecznego miejsca brakuje ${tasks(need(people[Math.max(0, n - Math.max(1, Math.floor(n / 3)) - 1)]))}.`;
+  else text = `Do strefy awansu brakuje ${tasks(need(lastUp))}.`;
+  return `<section class="me-rank league-stand"><div class="me-rank-top"><span class="me-rank-place">#${me.place}</span>
+    <span class="me-rank-text"><b>Twoje miejsce</b><span>z ${n} · ${me.weekXp} XP w tym tygodniu</span></span></div><p>${text}</p></section>`;
+}
+
+/**
+ * The week's standings with the zones (top third up, bottom third down). extra(p): what to
+ * add to someone's row (a remove button); who: whose league it is, for the note below.
+ */
+export function leagueListHtml(people, { extra = () => '', who = 'ty i twoi znajomi', online = false } = {}) {
+  const n = people.length;
   const top = Math.max(1, ...people.map((p) => p.weekXp));
   const live = people.some((p) => p.weekXp > 0); // zones mean nothing while everyone has 0
   const up = Math.max(1, Math.floor(n / 3));
   const down = n >= 3 ? Math.max(1, Math.floor(n / 3)) : 0;
-  return `${header}
+  return `${live ? standHtml(people) : ''}
     <ol class="ranking league-list">
       ${people.map((p) => `
         <li class="${p.me ? 'me' : ''} ${!live ? '' : p.move > 0 ? 'zone-up' : p.move < 0 ? 'zone-down' : ''}">
           <span class="rank">${p.place}</span>
-          <span class="r-avatar">${avatarHtml(p)}</span>
+          <span class="r-avatar">${avatarHtml(p)}${online && p.updated && Date.now() - p.updated < 5 * 60_000 ? '<i class="online" title="Uczy się teraz"></i>' : ''}</span>
           <span class="r-main">
-            <b>${esc(p.name)}${p.me ? ' (ty)' : ''} ${tierHtml(p.tier)}</b>
+            <b>${esc(p.name)}${p.me ? ' (ty)' : ''}${p.owner ? ' <span title="Założyciel klasy">👑</span>' : ''} ${tierHtml(p.tier)}</b>
             ${p.motto ? `<span class="r-motto">„${esc(p.motto)}”</span>` : ''}
             <span class="muted small">Poziom ${p.level}${p.streak ? ` · 🔥 ${p.streak}` : ''}</span>
             <span class="r-bar"><i style="width:${Math.round((p.weekXp / top) * 100)}%"></i></span>
           </span>
           <span class="r-xp">${p.weekXp}<small> XP</small></span>
-          ${p.me ? '' : `<button class="icon-btn r-ban" data-act="unfriend:${esc(p.id)}" aria-label="Usuń ${esc(p.name)} ze znajomych" title="Usuń ze znajomych">✕</button>`}
+          ${extra(p)}
         </li>`).join('')}
     </ol>
-    <p class="muted small center">XP z tego tygodnia. W niedzielę o północy ${up === 1 ? 'pierwsze miejsce awansuje' : `${up} pierwsze miejsca awansują`} do wyższej ligi${down ? `, ${down === 1 ? 'ostatnie spada' : `${down} ostatnie spadają`}` : ''}; kto nic nie zdobędzie, też spada. Każdy ma swoją ligę: ty i twoi znajomi.</p>`;
+    <p class="muted small center">XP z tego tygodnia. W niedzielę o północy ${up === 1 ? 'pierwsze miejsce awansuje' : `${up} pierwsze miejsca awansują`} do wyższej ligi${down ? `, ${down === 1 ? 'ostatnie spada' : `${down} ostatnie spadają`}` : ''}; kto nic nie zdobędzie, też spada. W lidze: ${who}.</p>`;
+}
+
+function leagueHtml(people) {
+  const f = state.friends;
+  const header = leagueHeadHtml(f.tier);
+  if (people.length < 2) {
+    return `${header}
+      <section class="card-box empty-board">
+        <div class="big-emoji" aria-hidden="true">👋</div>
+        <p><b>Na razie jesteś tu sam(a).</b></p>
+        <p class="muted">Dodaj znajomych, a co tydzień zmierzycie się w XP. Najlepsi awansują do wyższej ligi.</p>
+        <button class="btn btn-primary" data-act="add">Dodaj znajomych</button>
+      </section>`;
+  }
+  return `${header}${leagueListHtml(people, {
+    extra: (p) => (p.me ? '' : `<button class="icon-btn r-ban" data-act="unfriend:${esc(p.id)}" aria-label="Usuń ${esc(p.name)} ze znajomych" title="Usuń ze znajomych">✕</button>`),
+  })}
+    ${people.length < 6 ? '<p class="muted small center">Im więcej osób, tym ciekawsza liga. W klasie (zakładka 🏫 Klasa) gra cała klasa.</p>' : ''}`;
 }
 
 // ---------------------------------------------------------------------------
