@@ -3,83 +3,96 @@
   "topic": "Dział 3: Komórka",
   "lessons": [
     {
-      "concept": "Budowa komórki",
-      "title": "Komórka – najmniejsza fabryka życia",
-      "text": "**Komórka** to najmniejsza jednostka życia: sama się odżywia, oddycha, rośnie i dzieli. Każda ma **błonę komórkową**, **cytoplazmę**, **rybosomy** i **DNA**.\nKomórki **prokariotyczne** to bakterie (także sinice). Nie mają jądra: ich kolista cząsteczka DNA leży w cytoplazmie, w obszarze zwanym **nukleoidem**. Nie mają też organelli otoczonych błoną, np. mitochondriów. Mają ścianę z **mureiny**, a często też **plazmidy** (małe koliste cząsteczki DNA), rzęski i otoczkę.\nKomórki **eukariotyczne** (rośliny, zwierzęta, grzyby, protisty) mają **jądro** i wiele organelli otoczonych błonami. Komórka roślinna ma też **ścianę z celulozy**, **chloroplasty** i dużą **wakuolę**. Komórka zwierzęca nie ma ściany ani chloroplastów, za to ma centriole.",
+      "concept": "3.1 Budowa komórki",
+      "title": "Budowa komórki eukariotycznej",
+      "diagram": "cell",
+      "text": "**Komórka** to najmniejsza jednostka życia. Komórki dzielimy na dwa typy.\n**Prokariotyczne** (bakterie i sinice) – **nie mają jądra komórkowego**; DNA leży w cytoplazmie w obszarze zwanym **nukleoidem** (często też w małych kolistych cząsteczkach – **plazmidach**). Nie mają organelli otoczonych błoną. Mają **rybosomy** (mniejsze niż u eukariontów), błonę i zwykle ścianę z **mureiny**.\n**Eukariotyczne** (rośliny, zwierzęta, grzyby, protisty) – mają **jądro** i wiele **organelli otoczonych błonami**, dzięki czemu różne procesy zachodzą w osobnych przedziałach.\nWspólne dla wszystkich komórek: **błona komórkowa**, **cytoplazma**, **rybosomy** i materiał genetyczny (**DNA**).\nKomórka **roślinna**: celulozowa **ściana komórkowa**, **chloroplasty** (fotosynteza), duża **wakuola** z sokiem komórkowym, materiał zapasowy – skrobia.\nKomórka **zwierzęca**: brak ściany, chloroplastów i dużej wakuoli; ma **centriole**; materiał zapasowy – glikogen.\nKomórka **grzybowa**: ściana z **chityny**, brak chloroplastów, materiał zapasowy – glikogen.\nKomórki eukariotyczne są zwykle znacznie większe od prokariotycznych (ok. 10–100 µm wobec 1–10 µm).",
       "points": [
-        "Każda komórka: błona, cytoplazma, rybosomy, DNA",
         "Prokarionty: bez jądra, DNA w nukleoidzie, plazmidy",
-        "Prokarionty nie mają organelli z błoną",
-        "Eukarionty: jądro i organella otoczone błonami",
-        "Roślinna: ściana z celulozy, chloroplasty, duża wakuola"
+        "Eukarionty: jądro i organella z błonami",
+        "Każda komórka: błona, cytoplazma, rybosomy, DNA",
+        "Roślina: ściana z celulozy, chloroplasty, wakuola; grzyb: ściana z chityny"
       ],
-      "example": "Bakteria w jogurcie to prokariont, a komórka twojej skóry, liścia i drożdży to eukarionty."
+      "example": "Bakterie z jogurtu to komórki prokariotyczne, a drożdże używane do ciasta – eukariotyczne (grzyby)."
     },
     {
-      "concept": "Błony biologiczne",
-      "title": "Selektywna brama komórki",
-      "text": "Każdą komórkę otacza **błona komórkowa**, a u eukariontów błony otaczają też wiele organelli. Podstawą błony jest **dwuwarstwa fosfolipidowa**: **hydrofilowe główki** są zwrócone do wody na zewnątrz i do cytoplazmy, a **hydrofobowe ogony** chowają się do środka.\nW dwuwarstwie tkwią **białka**. Jedne przechodzą przez całą błonę i tworzą **kanały** i **przenośniki**, inne odbierają sygnały (**receptory**). Na zewnątrz do białek i lipidów są przyczepione łańcuchy cukrów, czyli **glikokaliks**, dzięki któremu komórki się rozpoznają. **Cholesterol** usztywnia błony komórek zwierzęcych.\nTo **model płynnej mozaiki**: cząsteczki mogą się przesuwać, a białka są rozrzucone jak kamyki w mozaice. Błona jest **selektywnie przepuszczalna**. Małe i niepolarne cząsteczki, np. O₂ i CO₂, przechodzą przez nią łatwo, a jony i duże cząsteczki tylko z pomocą białek.",
+      "concept": "3.2 Błony biologiczne",
+      "title": "Budowa i znaczenie błon biologicznych",
+      "diagram": "membrane",
+      "text": "Błony biologiczne otaczają komórkę (**błona komórkowa**) i wiele organelli. Ich budowę opisuje **model płynnej mozaiki**.\nPodstawą błony jest **dwuwarstwa fosfolipidowa**: **hydrofilowe główki** fosfolipidów są zwrócone na zewnątrz, w stronę wody, a **hydrofobowe ogony** chowają się do środka. W dwuwarstwę wbudowane są **białka** – przechodzą przez całą błonę (integralne) albo leżą na jej powierzchni (powierzchniowe). W komórkach zwierzęcych jest też **cholesterol**, który usztywnia błonę.\nBłona jest **płynna**: fosfolipidy i białka mogą się w niej przemieszczać, a białka są w niej porozrzucane jak kawałki mozaiki.\nNa zewnątrz komórek zwierzęcych do białek i lipidów przyłączone są łańcuchy cukrów – tworzą **glikokaliks**, dzięki któremu komórki **rozpoznają się** nawzajem (np. układ odpornościowy rozpoznaje obce komórki).\nFunkcje białek błonowych: tworzą **kanały** dla jonów, **przenoszą** substancje, są **receptorami** odbierającymi sygnały (np. hormony), działają jak **enzymy**, łączą sąsiednie komórki.\nNajważniejszą cechą błony jest **selektywna (wybiórcza) przepuszczalność**: błona sama decyduje, co i w jakiej ilości przechodzi. Dzięki temu skład wnętrza komórki różni się od otoczenia. Przez dwuwarstwę łatwo przechodzą **małe i niepolarne** cząsteczki (O₂, CO₂), a jony i duże cząsteczki potrzebują białek transportowych.",
       "points": [
-        "Dwuwarstwa fosfolipidów: główki na zewnątrz, ogony w środku",
-        "Białka błonowe: kanały, przenośniki, receptory",
-        "Glikokaliks – rozpoznawanie się komórek",
-        "Cholesterol usztywnia błonę",
-        "O₂ i CO₂ przechodzą łatwo, jony – przez białka"
+        "Model płynnej mozaiki",
+        "Dwuwarstwa fosfolipidów + białka (+ cholesterol)",
+        "Glikokaliks – rozpoznawanie komórek",
+        "Selektywna przepuszczalność"
       ],
-      "example": "Błona jak kanapka: kromki z obu stron to główki fosfolipidów, które lubią wodę, a masło w środku to ogony, które wody unikają."
+      "example": "Tlen z krwi przechodzi do komórek mięśnia prosto przez dwuwarstwę, bo jest małą, niepolarną cząsteczką."
     },
     {
-      "concept": "Transport przez błony",
-      "title": "Jak substancje przekraczają granicę komórki?",
-      "text": "**Transport bierny** odbywa się **zgodnie z gradientem stężeń**, czyli od miejsca, gdzie substancji jest więcej, do miejsca, gdzie jest jej mniej. Nie zużywa ATP. To **dyfuzja prosta** wprost przez lipidy (O₂, CO₂), **dyfuzja ułatwiona** przez kanały i przenośniki białkowe (np. glukoza, jony) oraz **osmoza**, czyli przepływ wody przez błonę półprzepuszczalną do roztworu o **wyższym stężeniu**.\n**Transport aktywny** przenosi substancje **wbrew gradientowi** i zużywa **ATP**. Przykładem jest **pompa sodowo-potasowa**: wyrzuca z komórki jony Na⁺, a wpompowuje K⁺. Duże cząstki komórka pobiera w pęcherzykach (**endocytoza**, np. białe krwinki pochłaniają bakterie) i w nich wydziela (**egzocytoza**, np. hormony).\nW roztworze **hipertonicznym** (bardziej stężonym niż wnętrze komórki) komórka traci wodę: roślinna ulega **plazmolizie**, a krwinka się kurczy. W **hipotonicznym** woda wpływa do środka: krwinka może pęknąć, a komórkę roślinną chroni ściana i komórka robi się jędrna (**turgor**).",
+      "concept": "3.2 Błony biologiczne",
+      "title": "Transport przez błony",
+      "text": "Substancje przechodzą przez błonę na różne sposoby.\n**Transport bierny** nie wymaga energii z ATP i zachodzi **zgodnie z gradientem stężeń** (z miejsca o wyższym stężeniu do miejsca o niższym):\n**dyfuzja prosta** – bezpośrednio przez dwuwarstwę (O₂, CO₂, małe cząsteczki niepolarne);\n**dyfuzja ułatwiona** – przez **białkowe kanały i przenośniki** (np. glukoza, jony); białka pomagają, ale energia nie jest zużywana.\n**Osmoza** to dyfuzja **wody** przez błonę półprzepuszczalną z roztworu mniej stężonego do bardziej stężonego. Roztwór o wyższym stężeniu niż wnętrze komórki to **hipertoniczny**, o takim samym – **izotoniczny**, o niższym – **hipotoniczny**.\nW roztworze hipertonicznym komórka **traci wodę**: komórka roślinna ulega **plazmolizie** (protoplast odstaje od ściany), krwinka się kurczy. W roztworze hipotonicznym woda **wnika** do komórki: komórka roślinna staje się jędrna (**turgor**), a krwinka czerwona, która nie ma ściany, może **pęknąć**.\n**Transport aktywny** zachodzi **wbrew gradientowi stężeń** i **zużywa ATP**. Przykład: **pompa sodowo-potasowa** wyrzuca jony Na⁺ z komórki i wpompowuje K⁺ – to podstawa działania komórek nerwowych.\nDuże cząstki przechodzą w **pęcherzykach**: **endocytoza** – pobieranie do komórki (fagocytoza – cząstek stałych, pinocytoza – kropelek płynu), **egzocytoza** – wydzielanie na zewnątrz (np. hormonów, enzymów trawiennych).",
       "points": [
-        "Bierny: zgodnie z gradientem, bez ATP",
-        "Dyfuzja prosta, ułatwiona (przez białka) i osmoza (woda)",
-        "Aktywny: wbrew gradientowi, z ATP, np. pompa Na⁺/K⁺",
-        "Endocytoza – do środka, egzocytoza – na zewnątrz",
-        "Hipertoniczny → plazmoliza, hipotoniczny → pęcznienie"
+        "Bierny: dyfuzja prosta i ułatwiona – bez ATP, zgodnie z gradientem",
+        "Osmoza – ruch wody do roztworu bardziej stężonego",
+        "Hipertoniczny → plazmoliza; hipotoniczny → turgor albo pęknięcie krwinki",
+        "Aktywny – wbrew gradientowi, zużywa ATP",
+        "Endocytoza i egzocytoza"
       ],
-      "example": "Posolona sałatka szybko więdnie i puszcza sok: sól na liściach tworzy stężony roztwór, a woda wypływa do niego z komórek (osmoza)."
+      "example": "Posolone plasterki ogórka puszczają sok: sól tworzy roztwór hipertoniczny i woda wypływa z komórek przez osmozę."
     },
     {
-      "concept": "Jądro komórkowe",
-      "title": "Centrum dowodzenia komórki",
-      "text": "**Jądro komórkowe** przechowuje większość DNA komórki i kieruje jej życiem: decyduje, jakie białka powstają. Otacza je **otoczka jądrowa** z dwóch błon, a w niej są **pory jądrowe**, przez które do cytoplazmy wychodzą np. cząsteczki RNA.\nWnętrze jądra wypełnia **kariolimfa** (sok jądrowy). Jest w nim **chromatyna**, czyli DNA nawinięte na białka. Przed podziałem chromatyna zwija się w krótkie i grube **chromosomy**, które widać pod mikroskopem. W jądrze jest też **jąderko**, w którym powstają podjednostki rybosomów.\nWiększość komórek ma jedno jądro. Niektóre mają ich wiele, np. komórki mięśni szkieletowych, a dojrzałe **erytrocyty** człowieka nie mają jądra wcale.",
+      "concept": "3.3 Jądro komórkowe",
+      "title": "Budowa i rola jądra komórkowego",
+      "text": "**Jądro komórkowe** to centrum dowodzenia komórki eukariotycznej. Przechowuje **DNA**, czyli informację o budowie wszystkich białek, i dzięki temu **kieruje życiem komórki**. Bierze też udział w przekazywaniu informacji genetycznej komórkom potomnym.\nBudowa jądra:\n**Otoczka jądrowa** – zbudowana z **dwóch błon**. Ma **pory jądrowe**, przez które przechodzą m.in. RNA i białka. Zewnętrzna błona łączy się z siateczką śródplazmatyczną.\n**Chromatyna** – DNA nawinięte na **białka (histony)**. Gdy komórka się nie dzieli, chromatyna jest luźna. Przed podziałem silnie się skręca i tworzy widoczne **chromosomy**.\n**Jąderko** – ciemniejszy obszar, w którym powstaje **rRNA** i składają się **podjednostki rybosomów**.\n**Kariolimfa** (sok jądrowy) – wypełnia wnętrze jądra.\nWiększość komórek ma jedno jądro. Są też komórki **wielojądrowe** (np. włókna mięśni szkieletowych) i komórki **bez jądra** – **dojrzałe erytrocyty** ssaków tracą jądro, żeby zmieścić więcej hemoglobiny, i dlatego nie mogą się dzielić.\nKomórka człowieka (oprócz gamet) ma **46 chromosomów**, czyli 23 pary chromosomów **homologicznych** (po jednym od każdego z rodziców).",
       "points": [
-        "Otoczka jądrowa: dwie błony z porami",
-        "Chromatyna = DNA + białka → przed podziałem chromosomy",
+        "Jądro przechowuje DNA i kieruje życiem komórki",
+        "Otoczka z dwóch błon z porami",
+        "Chromatyna = DNA + białka; przed podziałem tworzy chromosomy",
         "Jąderko – powstają podjednostki rybosomów",
-        "Kariolimfa – wnętrze jądra",
-        "Erytrocyt człowieka nie ma jądra"
+        "Dojrzałe krwinki czerwone nie mają jądra"
       ],
-      "example": "Jądro jak biblioteka z planami całej fabryki: plany (DNA) nie wychodzą z biblioteki, wychodzą tylko ich kopie (RNA)."
+      "example": "Mięsień szkieletowy ma długie, wielojądrowe komórki, bo powstały z połączenia wielu mniejszych komórek."
     },
     {
-      "concept": "Składniki cytoplazmy",
-      "title": "Miasto pełne biologicznych fabryk",
-      "text": "**Cytoplazma** to wnętrze komórki poza jądrem: płynny **cytozol** i pływające w nim **organella**.\n**Mitochondria** mają dwie błony, a wewnętrzna tworzy **grzebienie**. Zachodzi w nich **oddychanie komórkowe**, które daje **ATP**, więc najwięcej mitochondriów mają komórki, które dużo pracują, np. mięśniowe. **Chloroplasty** roślin zawierają **chlorofil** i przeprowadzają **fotosyntezę**. Mitochondria i chloroplasty mają **własne DNA** i rybosomy.\n**Rybosomy** nie mają błony i składają **białka**. **Siateczka śródplazmatyczna szorstka** ma rybosomy i wytwarza białka, a **gładka** wytwarza lipidy. **Aparat Golgiego** modyfikuje, sortuje i pakuje substancje do pęcherzyków. **Lizosomy** trawią zużyte części komórki. **Wakuola** roślin magazynuje wodę i utrzymuje **turgor**. **Cytoszkielet** z białkowych włókien nadaje kształt i umożliwia ruch.",
+      "concept": "3.4 Składniki cytoplazmy",
+      "title": "Składniki cytoplazmy",
+      "text": "**Cytoplazma** to wnętrze komórki między błoną a jądrem. Tworzy ją **cytozol** (płynna część, w której zachodzi wiele reakcji) i zanurzone w nim **organella**.\n**Rybosomy** – wytwarzają **białka**; nie mają błon. Mogą leżeć swobodnie albo na siateczce.\n**Siateczka śródplazmatyczna (ER)**: **szorstka** – pokryta rybosomami, wytwarza białka; **gładka** – bez rybosomów, wytwarza **lipidy** i unieszkodliwia trucizny.\n**Aparat Golgiego** – **modyfikuje, sortuje i pakuje** białka i lipidy w pęcherzyki; tworzy lizosomy.\n**Lizosomy** – pęcherzyki z enzymami, które **trawią** zbędne składniki komórki i pochłonięte cząstki.\n**Peroksysomy** – rozkładają m.in. szkodliwy **nadtlenek wodoru** (H₂O₂).\n**Wakuola** – w komórkach roślin duża, z **sokiem komórkowym**: magazynuje wodę i substancje, utrzymuje turgor.\n**Mitochondria** – „elektrownie” komórki: zachodzi w nich **oddychanie komórkowe** i powstaje **ATP**. Mają **dwie błony**; wewnętrzna tworzy fałdy – **grzebienie**. Najwięcej ich jest w komórkach zużywających dużo energii (mięśnie, wątroba).\n**Plastydy** (tylko u roślin): **chloroplasty** – z zielonym **chlorofilem**, przeprowadzają **fotosyntezę**; **chromoplasty** – z żółtymi i czerwonymi barwnikami (płatki, owoce, korzeń marchwi); **leukoplasty** – bezbarwne, magazynują np. skrobię.\nMitochondria i chloroplasty mają **dwie błony, własne DNA i rybosomy** – według **teorii endosymbiozy** pochodzą od dawnych bakterii.\n**Cytoszkielet** – sieć włókien białkowych (**mikrotubule, mikrofilamenty i filamenty pośrednie**): nadaje komórce kształt, umożliwia ruch i przemieszczanie organelli.",
       "points": [
-        "Mitochondrium: dwie błony, grzebienie, oddychanie, ATP",
-        "Chloroplast: chlorofil, fotosynteza",
-        "Mitochondria i chloroplasty mają własne DNA",
-        "Siateczka szorstka – białka, gładka – lipidy",
-        "Golgi – pakowanie, lizosom – trawienie, wakuola – turgor"
+        "Rybosom – białka; ER szorstka – białka, gładka – lipidy",
+        "Golgi – modyfikuje i pakuje; lizosom – trawi",
+        "Mitochondrium – ATP, dwie błony, grzebienie",
+        "Chloroplast – fotosynteza; chromoplast – barwniki; leukoplast – zapasy",
+        "Cytoszkielet – kształt i ruch"
       ],
-      "example": "Komórka jak fabryka: jądro to biuro z planami, rybosomy to stanowiska montażu, Golgi to pakowalnia, mitochondria to elektrownia, a lizosomy to recykling."
+      "example": "Pomarańczowy kolor marchwi dają chromoplasty z karotenoidami."
     },
     {
-      "concept": "Podziały komórkowe",
-      "title": "Jak komórki tworzą nowe komórki?",
-      "text": "Życie komórki to **cykl komórkowy**: długa **interfaza** (G1 – wzrost, S – **replikacja DNA**, G2 – przygotowanie do podziału) i krótki podział (faza M). Po replikacji każdy chromosom ma dwie identyczne **chromatydy** połączone **centromerem**.\n**Mitoza** ma cztery fazy. W **profazie** chromosomy się skracają i grubieją, a otoczka jądrowa znika. W **metafazie** chromosomy ustawiają się w płaszczyźnie równikowej, przyczepione do **wrzeciona podziałowego**. W **anafazie** chromatydy rozchodzą się do biegunów, a w **telofazie** powstają dwa nowe jądra. Potem dzieli się cytoplazma – to **cytokineza**. Z komórki **2n** powstają **dwie identyczne komórki 2n**. Mitoza służy do wzrostu, gojenia się ran i rozmnażania bezpłciowego.\n**Mejoza** to dwa podziały jeden po drugim. Najpierw chromosomy homologiczne mogą wymienić się fragmentami (**crossing-over**), a potem się rozchodzą, więc liczba chromosomów spada o połowę. Powstają **cztery komórki haploidalne (n)**, różne genetycznie: u zwierząt **gamety**, u roślin **zarodniki**.",
+      "concept": "3.5 Cykl komórkowy",
+      "title": "Cykl komórkowy",
+      "diagram": "cycle",
+      "text": "**Cykl komórkowy** to okres od powstania komórki do jej podziału na dwie komórki potomne. Składa się z **interfazy** i **podziału (fazy M)**.\n**Interfaza** zajmuje zdecydowaną większość cyklu. Dzieli się na trzy fazy:\n**G1** – komórka **rośnie**, wytwarza białka i organella;\n**S** – zachodzi **replikacja DNA**: każda cząsteczka DNA zostaje skopiowana;\n**G2** – komórka **przygotowuje się do podziału**, wytwarza białka potrzebne do podziału.\n**Faza M** to podział: najpierw **podział jądra** (mitoza albo mejoza), potem **podział cytoplazmy – cytokineza**.\nPo replikacji każdy chromosom składa się z **dwóch identycznych chromatyd siostrzanych**, połączonych w miejscu zwanym **centromerem**. Dzięki replikacji każda komórka potomna dostaje **pełny komplet** informacji genetycznej.\nNie wszystkie komórki stale się dzielą. Komórki, które przestały się dzielić, przechodzą w stan **G0** – tak jest z większością **neuronów** i komórek mięśnia sercowego. Komórki nabłonka czy szpiku kostnego dzielą się często.\nPrzebieg cyklu jest kontrolowany w tzw. **punktach kontrolnych**: komórka sprawdza, czy DNA jest nieuszkodzone i poprawnie skopiowane. Utrata tej kontroli prowadzi do niekontrolowanych podziałów, czyli **nowotworu**.",
       "points": [
-        "Interfaza: G1, S (replikacja), G2",
-        "Mitoza: profaza, metafaza, anafaza, telofaza, potem cytokineza",
-        "Mitoza: 2n → 2 komórki 2n, identyczne",
-        "Mejoza: 2 podziały, 2n → 4 komórki n, różne",
-        "Crossing-over: wymiana fragmentów chromosomów",
-        "Człowiek: 46 chromosomów, gamety po 23"
+        "Cykl = interfaza (G1, S, G2) + faza M",
+        "S – replikacja DNA",
+        "Faza M: podział jądra i cytokineza",
+        "Chromosom po replikacji: 2 chromatydy połączone centromerem",
+        "G0 – komórki, które się nie dzielą"
       ],
-      "example": "Gojenie się otartego kolana to mitoza. Powstawanie plemników i komórek jajowych to mejoza."
+      "example": "Skóra stale się odnawia, bo komórki naskórka przechodzą cykl komórkowy przez całe życie."
+    },
+    {
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
+      "title": "Znaczenie mitozy, mejozy i apoptozy",
+      "diagram": "mitosis",
+      "text": "**Mitoza** to podział jądra, po którym powstają **2 komórki potomne** o **takiej samej liczbie chromosomów** jak komórka macierzysta i **identyczne genetycznie**. Fazy mitozy (zapamiętaj **P-M-A-T**): **profaza** – chromatyna kondensuje w chromosomy, znika otoczka jądrowa, powstaje wrzeciono podziałowe; **metafaza** – chromosomy ustawiają się w **płaszczyźnie równikowej**; **anafaza** – chromatydy siostrzane **rozchodzą się do biegunów**; **telofaza** – odtwarzają się otoczki jądrowe i powstają dwa jądra. Potem zachodzi **cytokineza**.\nZnaczenie mitozy: **wzrost** organizmu, **regeneracja** i gojenie ran, zastępowanie zużytych komórek, **rozmnażanie bezpłciowe**.\n**Mejoza** to podział, w którym z jednej komórki powstają **4 komórki** o **połowie liczby chromosomów** (u człowieka 23 zamiast 46). Tak powstają **gamety** (plemniki i komórki jajowe) albo zarodniki. W mejozie zachodzi **crossing-over** – wymiana fragmentów między chromosomami homologicznymi, a chromosomy trafiają do komórek losowo. Dlatego komórki po mejozie są **różne genetycznie**. Znaczenie mejozy: stała liczba chromosomów w kolejnych pokoleniach (po zapłodnieniu znów jest 46) i **zmienność** organizmów.\n**Apoptoza** to **zaprogramowana śmierć komórki**. Komórka sama się rozkłada w uporządkowany sposób, bez stanu zapalnego. Apoptoza usuwa komórki **uszkodzone, zbędne lub groźne** (np. z uszkodzonym DNA). Przykład: zanik błon między palcami u płodu człowieka, zanik ogona kijanki. Gdy apoptoza nie działa, mogą powstać nowotwory.",
+      "points": [
+        "Mitoza: 2 komórki, tyle samo chromosomów, identyczne",
+        "P-M-A-T: profaza, metafaza, anafaza, telofaza",
+        "Mejoza: 4 komórki, połowa chromosomów, różne genetycznie (crossing-over)",
+        "Apoptoza – zaprogramowana śmierć komórki"
+      ],
+      "example": "Z jednej komórki macierzystej plemników w jądrze powstają w mejozie 4 plemniki, każdy z 23 chromosomami."
     }
   ],
   "tasks": [
@@ -94,7 +107,7 @@
       ],
       "answer": 2,
       "difficulty": 1,
-      "concept": "Budowa komórki",
+      "concept": "3.1 Budowa komórki",
       "explain": "Prokarionty nie mają jądra otoczonego otoczką jądrową.",
       "hint": "Komórki dzielimy na prokariotyczne (bakterie, sinice) i eukariotyczne (rośliny, zwierzęta, grzyby). Zastanów się, którą ważną strukturę mają wszystkie eukarionty, a bakterie nie."
     },
@@ -120,7 +133,7 @@
         ]
       ],
       "difficulty": 3,
-      "concept": "Budowa komórki",
+      "concept": "3.1 Budowa komórki",
       "explain": "Budowa komórek różni się w zależności od grupy organizmów.",
       "hint": "Komórki różnią się wyposażeniem: roślina robi fotosyntezę i ma ścianę z celulozy, grzyb ma ścianę z chityny, bakteria ma ścianę z mureiny, a zwierzę ściany nie ma wcale."
     },
@@ -146,7 +159,7 @@
         }
       ],
       "difficulty": 2,
-      "concept": "Budowa komórki",
+      "concept": "3.1 Budowa komórki",
       "explain": "Mitochondria ma także komórka roślinna: ona też oddycha.",
       "hint": "Obie komórki są eukariotyczne, więc mają te same podstawowe organella. Roślina ma dodatkowo to, co jest potrzebne do fotosyntezy i usztywnienia ciała."
     },
@@ -158,7 +171,7 @@
         "nukleoidem"
       ],
       "difficulty": 2,
-      "concept": "Budowa komórki",
+      "concept": "3.1 Budowa komórki",
       "explain": "Nukleoid nie jest otoczony błoną, w przeciwieństwie do jądra.",
       "hint": "Bakteria nie ma jądra, więc jej DNA leży swobodnie w cytoplazmie. Ten obszar ma nazwę podobną do „jądra” (nucleus), ale z końcówką „-oid”, czyli „podobny do”."
     },
@@ -178,7 +191,7 @@
         2
       ],
       "difficulty": 2,
-      "concept": "Budowa komórki",
+      "concept": "3.1 Budowa komórki",
       "explain": "Jądra i mitochondriów nie mają prokarionty.",
       "hint": "Szukaj struktur, bez których żadna komórka nie może żyć: czegoś, co ją otacza, wnętrza i maszynerii do robienia białek. Odrzuć organella otoczone błoną."
     },
@@ -203,7 +216,7 @@
         }
       ],
       "difficulty": 1,
-      "concept": "Budowa komórki",
+      "concept": "3.1 Budowa komórki",
       "explain": "Prokarionty to bakterie, także sinice. Grzyby, rośliny, zwierzęta i protisty to eukarionty.",
       "hint": "Prokarionty to bakterie i sinice, czyli komórki bez jądra. Wszystkie rośliny, zwierzęta i grzyby (także drożdże) to eukarionty."
     },
@@ -212,7 +225,7 @@
       "q": "Komórki prokariotyczne nie mają mitochondriów ani innych organelli otoczonych błoną.",
       "answer": true,
       "difficulty": 2,
-      "concept": "Budowa komórki",
+      "concept": "3.1 Budowa komórki",
       "explain": "Oddychają dzięki enzymom w błonie komórkowej.",
       "hint": "Komórki prokariotyczne są proste: mają błonę, cytoplazmę, rybosomy i DNA. Organella otoczone błoną to cecha komórek eukariotycznych."
     },
@@ -227,7 +240,7 @@
       ],
       "answer": 0,
       "difficulty": 3,
-      "concept": "Budowa komórki",
+      "concept": "3.1 Budowa komórki",
       "explain": "Plazmidy niosą np. geny odporności na antybiotyki i bakterie mogą się nimi wymieniać.",
       "hint": "Bakterie mają główne DNA w nukleoidzie, a obok niego mogą mieć dodatkowe, małe fragmenty DNA. Pomyśl, jaki kształt ma bakteryjny chromosom."
     },
@@ -242,7 +255,7 @@
       ],
       "answer": 0,
       "difficulty": 1,
-      "concept": "Błony biologiczne",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Fosfolipidy układają się w dwie warstwy.",
       "hint": "Każda błona ma podstawę z cząsteczek tłuszczowych ułożonych w dwie warstwy, a w nie wbudowane są białka."
     },
@@ -251,7 +264,7 @@
       "q": "Czym jest selektywna przepuszczalność błony?",
       "answer": "Zdolnością błony do kontrolowania, które substancje mogą przez nią przechodzić.",
       "difficulty": 2,
-      "concept": "Błony biologiczne",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Błona nie przepuszcza wszystkich substancji jednakowo.",
       "hint": "„Selektywny” znaczy „wybiórczy”. Błona nie przepuszcza wszystkiego jednakowo."
     },
@@ -260,7 +273,7 @@
       "q": "Główki fosfolipidów są hydrofobowe, a ich ogony hydrofilowe.",
       "answer": false,
       "difficulty": 2,
-      "concept": "Błony biologiczne",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Główki lubią wodę, a ogony unikają kontaktu z wodą.",
       "hint": "Fosfolipid ma główkę i dwa ogony. Hydrofilowy znaczy „lubiący wodę”, a hydrofobowy „unikający wody”. W błonie ogony chowają się do środka, z dala od wody."
     },
@@ -271,7 +284,7 @@
         "mozaiki"
       ],
       "difficulty": 2,
-      "concept": "Błony biologiczne",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Białka są rozmieszczone w płynnej dwuwarstwie lipidowej.",
       "hint": "Błona jest płynna, a białka są w niej porozrzucane jak kawałki kolorowego obrazka ułożonego z kamyków. Taki obrazek ma swoją nazwę."
     },
@@ -291,7 +304,7 @@
         3
       ],
       "difficulty": 2,
-      "concept": "Błony biologiczne",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Celuloza buduje ścianę komórkową roślin, chityna ścianę grzybów.",
       "hint": "Błona to dwuwarstwa lipidowa z wbudowanymi białkami, a w komórkach zwierzęcych także ze sterydem, który ją usztywnia."
     },
@@ -306,7 +319,7 @@
       ],
       "answer": 0,
       "difficulty": 2,
-      "concept": "Błony biologiczne",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Środek błony jest hydrofobowy, więc jony i duże cząsteczki potrzebują białek.",
       "hint": "Środek błony jest tłuszczowy (niepolarny). Łatwo przez niego przejdą cząsteczki, które „pasują” do tłuszczu i są małe."
     },
@@ -317,7 +330,7 @@
         "glikokaliks"
       ],
       "difficulty": 3,
-      "concept": "Błony biologiczne",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Glikokaliks: gliko = cukier.",
       "hint": "Nazwa składa się z „glyko-” (cukier) i „kalyx” (kielich, otoczka). To cukrowa otoczka na zewnątrz komórki."
     },
@@ -326,7 +339,7 @@
       "q": "Cholesterol usztywnia błony komórek zwierzęcych.",
       "answer": true,
       "difficulty": 2,
-      "concept": "Błony biologiczne",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Cholesterol wciska się między fosfolipidy i stabilizuje błonę.",
       "hint": "Cholesterol to steryd wbudowany między fosfolipidy. Pomyśl, jak wpływa na płynność i sztywność błony."
     },
@@ -346,7 +359,7 @@
         2
       ],
       "difficulty": 2,
-      "concept": "Błony biologiczne",
+      "concept": "3.2 Błony biologiczne",
       "explain": "DNA jest w jądrze, a chlorofil – w chloroplastach.",
       "hint": "Białka błonowe to „pracownicy” błony: przepuszczają, przenoszą, odbierają sygnały i rozpoznają. Odrzuć zadania, które należą do innych części komórki."
     },
@@ -361,7 +374,7 @@
       ],
       "answer": 3,
       "difficulty": 1,
-      "concept": "Transport przez błony",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Transport aktywny może zachodzić wbrew gradientowi stężeń.",
       "hint": "Transport bierny odbywa się „z górki”, czyli zgodnie z różnicą stężeń. Energia potrzebna jest wtedy, gdy substancja płynie „pod górkę”."
     },
@@ -370,7 +383,7 @@
       "q": "Na czym polega osmoza?",
       "answer": "Na przemieszczaniu się wody przez błonę półprzepuszczalną w kierunku roztworu o wyższym stężeniu substancji rozpuszczonych.",
       "difficulty": 2,
-      "concept": "Transport przez błony",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Osmoza jest szczególnym przypadkiem transportu biernego.",
       "hint": "Osmoza to szczególny przypadek dyfuzji, w którym przez błonę przechodzi tylko jedna substancja. Woda płynie tam, gdzie rozpuszczonych substancji jest więcej."
     },
@@ -400,7 +413,7 @@
         ]
       ],
       "difficulty": 2,
-      "concept": "Transport przez błony",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Różne mechanizmy transportu umożliwiają przemieszczanie różnych substancji.",
       "hint": "Zastanów się, czy w każdym rodzaju transportu potrzebne jest białko i czy potrzebna jest energia. Endocytoza i egzocytoza przenoszą duże cząstki w pęcherzykach."
     },
@@ -409,7 +422,7 @@
       "q": "Dyfuzja ułatwiona wymaga zużycia ATP, ponieważ uczestniczą w niej białka błonowe.",
       "answer": false,
       "difficulty": 3,
-      "concept": "Transport przez błony",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Udział białka nie oznacza automatycznie zużycia energii. Dyfuzja ułatwiona jest transportem biernym.",
       "hint": "Białka transportowe w dyfuzji ułatwionej są jak otwarte drzwi. Sprawdź, w którą stronę wtedy płyną substancje: z różnicą stężeń czy przeciw niej."
     },
@@ -424,7 +437,7 @@
       ],
       "answer": 0,
       "difficulty": 2,
-      "concept": "Transport przez błony",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Woda wypływa do roztworu o wyższym stężeniu i protoplast odstaje od ściany.",
       "hint": "Woda płynie do roztworu bardziej stężonego. Jeśli na zewnątrz jest dużo soli, pomyśl, w którą stronę ucieka woda z komórki i co wtedy dzieje się z protoplastem."
     },
@@ -433,7 +446,7 @@
       "q": "Krwinka czerwona w wodzie destylowanej może pęknąć.",
       "answer": true,
       "difficulty": 2,
-      "concept": "Transport przez błony",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Woda destylowana to roztwór hipotoniczny: woda wpływa do krwinki, a ta nie ma ściany.",
       "hint": "W wodzie destylowanej nie ma rozpuszczonych substancji, a krwinka ich zawiera. Pomyśl, w którą stronę popłynie woda. Krwinka nie ma ściany komórkowej."
     },
@@ -448,7 +461,7 @@
       ],
       "answer": 0,
       "difficulty": 3,
-      "concept": "Transport przez błony",
+      "concept": "3.2 Błony biologiczne",
       "explain": "To transport aktywny: działa wbrew gradientowi stężeń i zużywa ATP.",
       "hint": "Pompa pracuje przeciw różnicy stężeń, więc potrzebuje ATP. W komórce jest mało jonów sodu, a dużo jonów potasu."
     },
@@ -460,7 +473,7 @@
         "hipertonicznym"
       ],
       "difficulty": 2,
-      "concept": "Transport przez błony",
+      "concept": "3.2 Błony biologiczne",
       "explain": "Hiper = ponad. Mniej stężony to hipotoniczny, a o takim samym stężeniu – izotoniczny.",
       "hint": "Przedrostki: „hipo-” znaczy mniej, „izo-” tak samo, „hiper-” więcej. Porównujemy stężenie roztworu ze stężeniem wnętrza komórki."
     },
@@ -475,7 +488,7 @@
       ],
       "answer": 0,
       "difficulty": 2,
-      "concept": "Jądro komórkowe",
+      "concept": "3.3 Jądro komórkowe",
       "explain": "Jąderko widać w mikroskopie jako ciemniejszą plamkę w jądrze.",
       "hint": "W jądrze jest ciemniejszy obszar, w którym powstaje rRNA i składa się podjednostki rybosomów. Ma nazwę zdrobniałą od słowa „jądro”."
     },
@@ -488,7 +501,7 @@
         "porami jądrowymi"
       ],
       "difficulty": 1,
-      "concept": "Jądro komórkowe",
+      "concept": "3.3 Jądro komórkowe",
       "explain": "Przez pory jądrowe wychodzą z jądra cząsteczki RNA.",
       "hint": "Przez otoczkę jądrową muszą przechodzić RNA i białka. Pomyśl, jak nazywają się „dziurki” w otoczce."
     },
@@ -497,7 +510,7 @@
       "q": "Czym jest chromatyna?",
       "answer": "To DNA nawinięte na białka, które wypełnia jądro komórkowe.",
       "difficulty": 2,
-      "concept": "Jądro komórkowe",
+      "concept": "3.3 Jądro komórkowe",
       "explain": "Przed podziałem chromatyna zwija się w chromosomy.",
       "hint": "W jądrze DNA nie leży luzem. Jest nawinięte na białka, a ta mieszanina barwi się barwnikami, stąd nazwa od greckiego „chroma”, czyli barwa."
     },
@@ -506,7 +519,7 @@
       "q": "Dojrzałe czerwone krwinki człowieka nie mają jądra komórkowego.",
       "answer": true,
       "difficulty": 2,
-      "concept": "Jądro komórkowe",
+      "concept": "3.3 Jądro komórkowe",
       "explain": "Brak jądra zostawia więcej miejsca na hemoglobinę.",
       "hint": "Krwinki czerwone ssaków, żeby zmieścić jak najwięcej hemoglobiny, w czasie dojrzewania pozbywają się niektórych struktur."
     },
@@ -521,7 +534,7 @@
       ],
       "answer": 0,
       "difficulty": 1,
-      "concept": "Jądro komórkowe",
+      "concept": "3.3 Jądro komórkowe",
       "explain": "W jądrze jest większość DNA, a od DNA zależy, jakie białka powstaną.",
       "hint": "W jądrze jest DNA, czyli przepis na wszystkie białka komórki. Pomyśl, jaka jest rola miejsca, w którym przechowuje się instrukcję."
     },
@@ -531,7 +544,7 @@
       "wrong": "jednej",
       "fix": "dwóch",
       "difficulty": 2,
-      "concept": "Jądro komórkowe",
+      "concept": "3.3 Jądro komórkowe",
       "explain": "Otoczka jądrowa to dwie błony z porami.",
       "hint": "Otoczka jądrowa przypomina budową mitochondrium i chloroplast: wszystkie trzy mają podwójną osłonę."
     },
@@ -561,7 +574,7 @@
         ]
       ],
       "difficulty": 2,
-      "concept": "Składniki cytoplazmy",
+      "concept": "3.4 Składniki cytoplazmy",
       "explain": "Każde organellum ma określoną specjalizację.",
       "hint": "Każde organellum ma swoją pracę: synteza białek, trawienie, modyfikowanie i pakowanie, oddychanie komórkowe. Nazwy często podpowiadają: „lizo-” to rozkład."
     },
@@ -570,7 +583,7 @@
       "q": "Mitochondria występują wyłącznie w komórkach zwierzęcych.",
       "answer": false,
       "difficulty": 2,
-      "concept": "Składniki cytoplazmy",
+      "concept": "3.4 Składniki cytoplazmy",
       "explain": "Mitochondria występują również w komórkach roślinnych i grzybowych.",
       "hint": "Mitochondria to „elektrownie” komórki. Energię z oddychania potrzebuje każda komórka eukariotyczna, także roślinna."
     },
@@ -582,7 +595,7 @@
         "grzebienie"
       ],
       "difficulty": 2,
-      "concept": "Składniki cytoplazmy",
+      "concept": "3.4 Składniki cytoplazmy",
       "explain": "Grzebienie zwiększają powierzchnię, na której powstaje ATP.",
       "hint": "Wewnętrzna błona mitochondrium jest pofałdowana, żeby miała większą powierzchnię. Fałdy mają nazwę kojarzącą się z czesaniem."
     },
@@ -608,7 +621,7 @@
         ]
       ],
       "difficulty": 2,
-      "concept": "Składniki cytoplazmy",
+      "concept": "3.4 Składniki cytoplazmy",
       "explain": "Siateczka szorstka jest „szorstka” od rybosomów.",
       "hint": "Siateczka szorstka ma na sobie rybosomy, gładka ich nie ma. Aparat Golgiego modyfikuje i pakuje, a wakuola magazynuje."
     },
@@ -617,7 +630,7 @@
       "q": "Mitochondria i chloroplasty mają własne DNA.",
       "answer": true,
       "difficulty": 2,
-      "concept": "Składniki cytoplazmy",
+      "concept": "3.4 Składniki cytoplazmy",
       "explain": "Mają też własne rybosomy i mogą się dzielić niezależnie od komórki.",
       "hint": "Teoria endosymbiozy mówi, że te organella pochodzą od dawnych bakterii połkniętych przez większą komórkę. Bakterie mają własny materiał genetyczny."
     },
@@ -637,7 +650,7 @@
         2
       ],
       "difficulty": 3,
-      "concept": "Składniki cytoplazmy",
+      "concept": "3.4 Składniki cytoplazmy",
       "explain": "Rybosom nie ma błony, a lizosom ma jedną.",
       "hint": "Organella o podwójnej osłonie to te, które według teorii endosymbiozy pochodzą od bakterii, plus jedno, w którym przechowuje się DNA."
     },
@@ -646,7 +659,7 @@
       "q": "Komórki mięśni mają szczególnie dużo mitochondriów.",
       "answer": true,
       "difficulty": 2,
-      "concept": "Składniki cytoplazmy",
+      "concept": "3.4 Składniki cytoplazmy",
       "explain": "Mięśnie zużywają dużo ATP, a ATP powstaje w mitochondriach.",
       "hint": "Mitochondria wytwarzają ATP. Pomyśl, które komórki zużywają najwięcej energii."
     },
@@ -657,9 +670,61 @@
         "chlorofil"
       ],
       "difficulty": 1,
-      "concept": "Składniki cytoplazmy",
+      "concept": "3.4 Składniki cytoplazmy",
       "explain": "Chlorofil pochłania światło potrzebne do fotosyntezy.",
       "hint": "To barwnik, który pochłania światło do fotosyntezy. Nazwa pochodzi z greki: „chloros” to zielony, „phyllon” to liść."
+    },
+    {
+      "type": "choice",
+      "q": "Co tworzy cytoszkielet komórki?",
+      "options": [
+        "Mikrotubule, mikrofilamenty i filamenty pośrednie",
+        "Fosfolipidy i cholesterol",
+        "Celuloza i chityna",
+        "Rybosomy i lizosomy"
+      ],
+      "answer": 0,
+      "difficulty": 2,
+      "concept": "3.4 Składniki cytoplazmy",
+      "explain": "Mikrotubule są najgrubsze, mikrofilamenty najcieńsze.",
+      "hint": "Cytoszkielet to „rusztowanie” z włókien białkowych o różnej grubości. Nadaje komórce kształt i pozwala na ruch."
+    },
+    {
+      "type": "match",
+      "q": "Połącz rodzaj plastydu z jego rolą",
+      "pairs": [
+        [
+          "Chloroplast",
+          "Fotosynteza"
+        ],
+        [
+          "Chromoplast",
+          "Żółte i czerwone barwniki"
+        ],
+        [
+          "Leukoplast",
+          "Magazynowanie skrobi"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "3.4 Składniki cytoplazmy",
+      "explain": "Wszystkie plastydy występują tylko w komórkach roślin.",
+      "hint": "Plastydy różnią się barwnikami: „chloro-” to zielony, „chromo-” to barwa, a „leuko-” to biały (bezbarwny)."
+    },
+    {
+      "type": "choice",
+      "q": "Co rozkładają peroksysomy?",
+      "options": [
+        "Nadtlenek wodoru",
+        "Skrobię",
+        "DNA",
+        "Chlorofil"
+      ],
+      "answer": 0,
+      "difficulty": 2,
+      "concept": "3.4 Składniki cytoplazmy",
+      "explain": "Enzym katalaza w peroksysomach rozkłada H₂O₂ na wodę i tlen.",
+      "hint": "Nazwa pochodzi od nadtlenku (ang. peroxide). To szkodliwa substancja powstająca przy przemianach w komórce."
     },
     {
       "type": "choice",
@@ -672,7 +737,7 @@
       ],
       "answer": 1,
       "difficulty": 2,
-      "concept": "Podziały komórkowe",
+      "concept": "3.5 Cykl komórkowy",
       "explain": "Replikacja podwaja ilość DNA przed podziałem komórki.",
       "hint": "Przed podziałem każda komórka potomna musi dostać pełny komplet DNA. Pomyśl, co musi się stać z DNA, żeby wystarczyło dla dwóch."
     },
@@ -686,9 +751,82 @@
         "Faza M – podział komórki"
       ],
       "difficulty": 3,
-      "concept": "Podziały komórkowe",
+      "concept": "3.5 Cykl komórkowy",
       "explain": "Interfaza obejmuje G1, S i G2, a następnie następuje faza podziału.",
       "hint": "Cykl komórkowy: najpierw wzrost (G1), potem kopiowanie DNA (S), potem przygotowanie do podziału (G2), a na końcu sam podział (M)."
+    },
+    {
+      "type": "cloze",
+      "q": "Podział cytoplazmy po podziale jądra to ___.",
+      "accept": [
+        "cytokineza",
+        "cytokinezą"
+      ],
+      "difficulty": 2,
+      "concept": "3.5 Cykl komórkowy",
+      "explain": "Cyto = komórka, kineza = ruch.",
+      "hint": "„Kario-” dotyczy jądra, „cyto-” komórki (cytoplazmy). Po podziale jądra następuje podział reszty komórki."
+    },
+    {
+      "type": "choice",
+      "q": "Jak nazywa się miejsce, w którym łączą się dwie chromatydy chromosomu?",
+      "options": [
+        "Centromer",
+        "Centriola",
+        "Chromatyna",
+        "Jąderko"
+      ],
+      "answer": 0,
+      "difficulty": 2,
+      "concept": "3.5 Cykl komórkowy",
+      "explain": "Do centromeru przyczepiają się włókna wrzeciona podziałowego.",
+      "hint": "Chromosom przed podziałem ma dwie kopie (chromatydy) połączone w jednym punkcie. Ten punkt ma nazwę od słowa „centrum”."
+    },
+    {
+      "type": "choice",
+      "q": "W której fazie cyklu komórkowego zachodzi replikacja DNA?",
+      "options": [
+        "S",
+        "G1",
+        "G2",
+        "M"
+      ],
+      "answer": 0,
+      "difficulty": 1,
+      "concept": "3.5 Cykl komórkowy",
+      "explain": "G1 – wzrost, S – replikacja, G2 – przygotowanie do podziału.",
+      "hint": "Interfaza ma trzy fazy: wzrost, kopiowanie DNA i przygotowanie do podziału. Litera fazy kopiowania pochodzi od słowa „synteza”."
+    },
+    {
+      "type": "truefalse",
+      "q": "Interfaza trwa znacznie dłużej niż sam podział komórki.",
+      "answer": true,
+      "difficulty": 1,
+      "concept": "3.5 Cykl komórkowy",
+      "explain": "Interfaza zajmuje zwykle ok. 90% czasu cyklu.",
+      "hint": "Cykl komórkowy to interfaza (G1, S, G2) i podział (M). Pomyśl, ile pracy komórka musi wykonać przed podziałem."
+    },
+    {
+      "type": "cloze",
+      "q": "Komórki, które przestały się dzielić (np. neurony), są w fazie ___.",
+      "accept": [
+        "G0",
+        "G 0",
+        "g0"
+      ],
+      "difficulty": 2,
+      "concept": "3.5 Cykl komórkowy",
+      "explain": "Faza G0 to stan spoczynku – komórka pracuje, ale się nie dzieli.",
+      "hint": "To faza poza cyklem komórkowym. Ma oznaczenie podobne do G1 i G2, ale z najmniejszą możliwą cyfrą."
+    },
+    {
+      "type": "flashcard",
+      "q": "Z czego składa się chromosom po replikacji DNA?",
+      "answer": "Z dwóch identycznych chromatyd siostrzanych połączonych centromerem.",
+      "difficulty": 2,
+      "concept": "3.5 Cykl komórkowy",
+      "explain": "Chromatydy rozdzielają się dopiero w anafazie.",
+      "hint": "Po skopiowaniu DNA obie kopie zostają ze sobą połączone aż do podziału."
     },
     {
       "type": "choice",
@@ -701,7 +839,7 @@
       ],
       "answer": 1,
       "difficulty": 2,
-      "concept": "Podziały komórkowe",
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
       "explain": "Mitoza zachowuje liczbę chromosomów.",
       "hint": "Mitoza tworzy komórki z taką samą liczbą chromosomów jak komórka macierzysta. Dzięki temu wszystkie komórki ciała mają ten sam komplet."
     },
@@ -715,7 +853,7 @@
         "Telofaza"
       ],
       "difficulty": 3,
-      "concept": "Podziały komórkowe",
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
       "explain": "Zapamiętaj skrót PMAT: profaza, metafaza, anafaza, telofaza.",
       "hint": "Zapamiętaj kolejność po pierwszych literach: P-M-A-T. Pro- to „przed”, meta- to „środek”, ana- to „rozchodzenie się”, telo- to „koniec”."
     },
@@ -741,7 +879,7 @@
         }
       ],
       "difficulty": 2,
-      "concept": "Podziały komórkowe",
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
       "explain": "Mejoza zmniejsza liczbę chromosomów o połowę, żeby po zapłodnieniu wróciła do normy.",
       "hint": "Mitoza służy do wzrostu i naprawy, tworzy 2 identyczne komórki. Mejoza tworzy gamety: 4 komórki z połową chromosomów, różne genetycznie."
     },
@@ -767,7 +905,7 @@
         ]
       ],
       "difficulty": 3,
-      "concept": "Podziały komórkowe",
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
       "explain": "Pro – przed, meta – po środku, ana – w górę (do biegunów), telo – koniec.",
       "hint": "Pomyśl o literach P-M-A-T: na początku chromosomy się pojawiają, w środku ustawiają się w płaszczyźnie, potem rozchodzą się do biegunów, a na końcu odtwarzają się jądra."
     },
@@ -780,7 +918,7 @@
         "crossingover"
       ],
       "difficulty": 3,
-      "concept": "Podziały komórkowe",
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
       "explain": "Crossing-over miesza geny, więc gamety są różne.",
       "hint": "Chromosomy homologiczne układają się parami i wymieniają fragmentami, dzięki czemu powstają nowe kombinacje genów. To zjawisko ma angielską nazwę."
     },
@@ -795,45 +933,96 @@
       ],
       "answer": 0,
       "difficulty": 2,
-      "concept": "Podziały komórkowe",
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
       "explain": "Gamety są haploidalne (n = 23). Po zapłodnieniu zygota ma znowu 46.",
       "hint": "Gameta ma połowę chromosomów komórki ciała, żeby po zapłodnieniu powstała komórka z pełnym kompletem. Komórka ciała człowieka ma 46 chromosomów."
-    },
-    {
-      "type": "cloze",
-      "q": "Podział cytoplazmy po podziale jądra to ___.",
-      "accept": [
-        "cytokineza",
-        "cytokinezą"
-      ],
-      "difficulty": 2,
-      "concept": "Podziały komórkowe",
-      "explain": "Cyto = komórka, kineza = ruch.",
-      "hint": "„Kario-” dotyczy jądra, „cyto-” komórki (cytoplazmy). Po podziale jądra następuje podział reszty komórki."
     },
     {
       "type": "truefalse",
       "q": "Komórki powstałe w mejozie są genetycznie identyczne.",
       "answer": false,
       "difficulty": 2,
-      "concept": "Podziały komórkowe",
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
       "explain": "Crossing-over i losowe rozchodzenie się chromosomów sprawiają, że są różne.",
       "hint": "W mejozie zachodzi crossing-over, a chromosomy rozdzielają się do komórek losowo. Pomyśl, co to oznacza dla podobieństwa komórek potomnych."
     },
     {
-      "type": "choice",
-      "q": "Jak nazywa się miejsce, w którym łączą się dwie chromatydy chromosomu?",
+      "type": "flashcard",
+      "q": "Co to jest apoptoza?",
+      "answer": "Zaprogramowana śmierć komórki, która usuwa komórki uszkodzone lub zbędne.",
+      "difficulty": 1,
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
+      "explain": "Apoptoza usuwa komórki zbędne i uszkodzone bez stanu zapalnego.",
+      "hint": "To proces, w którym komórka sama, w uporządkowany sposób, kończy swoje życie."
+    },
+    {
+      "type": "truefalse",
+      "q": "Apoptoza zawsze oznacza chorobę.",
+      "answer": false,
+      "difficulty": 2,
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
+      "explain": "To naturalny proces: usuwa zbędne komórki, np. ogon kijanki.",
+      "hint": "Apoptoza zachodzi także w zdrowym organizmie, np. podczas rozwoju płodu. Pomyśl, co dzieje się z błonami między palcami."
+    },
+    {
+      "type": "multi",
+      "q": "Do czego służy mitoza?",
       "options": [
-        "Centromer",
-        "Centriola",
-        "Chromatyna",
-        "Jąderko"
+        "Wzrost organizmu",
+        "Gojenie się ran",
+        "Rozmnażanie bezpłciowe",
+        "Tworzenie gamet u człowieka"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "difficulty": 2,
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
+      "explain": "Gamety u człowieka powstają w mejozie.",
+      "hint": "Mitoza daje komórki identyczne genetycznie, z pełną liczbą chromosomów. Gamety mają połowę chromosomów, więc powstają inaczej."
+    },
+    {
+      "type": "choice",
+      "q": "Ile komórek potomnych powstaje z jednej komórki w mejozie?",
+      "options": [
+        "4",
+        "2",
+        "1",
+        "8"
       ],
       "answer": 0,
-      "difficulty": 2,
+      "difficulty": 1,
+      "concept": "3.6 Mitoza, mejoza i apoptoza",
+      "explain": "Mitoza daje 2 komórki, mejoza 4.",
+      "hint": "Mejoza to dwa podziały następujące po sobie. Każdy podział podwaja liczbę komórek."
+    }
+  ],
+  "retiredLessons": [
+    {
+      "concept": "Budowa komórki",
+      "title": "Komórka – najmniejsza fabryka życia"
+    },
+    {
+      "concept": "Błony biologiczne",
+      "title": "Selektywna brama komórki"
+    },
+    {
+      "concept": "Transport przez błony",
+      "title": "Jak substancje przekraczają granicę komórki?"
+    },
+    {
+      "concept": "Jądro komórkowe",
+      "title": "Centrum dowodzenia komórki"
+    },
+    {
+      "concept": "Składniki cytoplazmy",
+      "title": "Miasto pełne biologicznych fabryk"
+    },
+    {
       "concept": "Podziały komórkowe",
-      "explain": "Do centromeru przyczepiają się włókna wrzeciona podziałowego.",
-      "hint": "Chromosom przed podziałem ma dwie kopie (chromatydy) połączone w jednym punkcie. Ten punkt ma nazwę od słowa „centrum”."
+      "title": "Jak komórki tworzą nowe komórki?"
     }
   ]
 }

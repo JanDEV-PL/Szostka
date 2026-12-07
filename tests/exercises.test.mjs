@@ -123,7 +123,7 @@ await page.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
 await page.reload();
 await page.waitForSelector('.set-news', { timeout: 15000 });
 const news = (await page.textContent('.set-news')).replace(/\s+/g, ' ');
-check(/14 nowych zadań/.test(news) && /poprawione odpowiedzi w 1 zadaniu/.test(news) && /znajdź błąd/.test(news), `the set's changes are put in by themselves and shown: ${news.trim().slice(0, 200)}`);
+check(/15 nowych zadań/.test(news) && /poprawione odpowiedzi w 1 zadaniu/.test(news) && /znajdź błąd/.test(news), `the set's changes are put in by themselves and shown: ${news.trim().slice(0, 200)}`);
 check(/nowa nazwa: „Dział 2: Chemiczne podstawy życia”/.test(news) && /1 lekcja napisana od nowa/.test(news) && /1 zadanie przeniesione/.test(news)
   && /bez 1 zadania, których nie ma już/.test(news) && /bez 1 starej lekcji/.test(news) && /wytłumaczenia pod „\?” w \d+ zadaniach/.test(news), 'hints under "?" added, renamed, a lesson rewritten, a task moved, a task and a lesson taken out');
 await page.screenshot({ path: `${OUT}/e-set-news.png` });
@@ -132,9 +132,9 @@ await page.waitForSelector('.course-hero');
 await page.waitForTimeout(3500);
 check(!(await page.$('.set-news')), 'the news is shown once');
 const bio = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.at(-1));
-check(bio.items.length === 65 && bio.items.find((it) => it.accept?.includes('CHONPS')).accept.includes('CHNOPS') && bio.items[0].srs?.reps === 2 && bio.items.every((it) => it.hint), 'every task has its hint, new tasks and fixed answers are in, progress kept');
-check(bio.topic === 'Dział 2: Chemiczne podstawy życia' && bio.items[0].concept === 'Skład chemiczny organizmów' && !bio.items.some((it) => it.id === 'old1'), 'the new name, the task under its new topic, the old task gone');
-check(bio.lessons.length === 7 && !bio.lessons.some((l) => l.id === 'oldL') && bio.lessons[0].text.includes('Makroelementy') && bio.lessons[0].read === '2026-12-01', 'lessons: the old one gone, the rewritten one in place');
+check(bio.items.length === 74 && bio.items.find((it) => it.accept?.includes('CHONPS')).accept.includes('CHNOPS') && bio.items[0].srs?.reps === 2 && bio.items.every((it) => it.hint), 'every task has its hint, new tasks and fixed answers are in, progress kept');
+check(bio.topic === 'Dział 2: Chemiczne podstawy życia' && bio.items[0].concept === '2.1 Skład chemiczny organizmów' && !bio.items.some((it) => it.id === 'old1'), 'the new name, the task under its new topic, the old task gone');
+check(bio.lessons.length === 7 && !bio.lessons.some((l) => l.id === 'oldL') && bio.lessons[0].text.includes('makroelementy') && bio.lessons[0].read === '2026-12-01', 'lessons: the old one gone, the rewritten one in place');
 
 // A test made from a set's JSON (not from the list) with a task since fixed: the app notices
 // on start, wherever the student is, and swaps the task.

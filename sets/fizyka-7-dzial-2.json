@@ -40,7 +40,8 @@
         "Kryształy – uporządkowane, bezpostaciowe – bez porządku",
         "Sprężyste, plastyczne, kruche"
       ],
-      "example": "Strzykawkę z powietrzem łatwo ścisnąć, a strzykawki z wodą prawie wcale – w gazie cząsteczki są daleko od siebie."
+      "example": "Strzykawkę z powietrzem łatwo ścisnąć, a strzykawki z wodą prawie wcale – w gazie cząsteczki są daleko od siebie.",
+      "diagram": "states"
     },
     {
       "concept": "Gęstość",

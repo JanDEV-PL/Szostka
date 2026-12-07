@@ -2,6 +2,7 @@
 // later in the same lesson. Only the first attempt per task updates the memory model.
 
 import { ask } from './ui.js';
+import { diagramHtml } from './diagrams.js';
 import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes, dayKey, plural } from './util.js';
 import { applyReview, taskCost, streak, guessChance } from './srs.js';
 import { state, logToday, save, profileStats, levelInfo, recordSession, lessonsFor } from './store.js';
@@ -515,6 +516,7 @@ export function theoryHtml(l) {
       <p class="ex-kicker">${esc(l.concept)}</p>
       <h2>${esc(l.title)}</h2>
       ${richText(l.text)}
+      ${l.diagram ? diagramHtml(l.diagram) : ''}
       ${l.points?.length ? `<div class="theory-points"><b>Zapamiętaj</b><ul>${l.points.map((p) => `<li>${richText(p).replace(/^<p>|<\/p>$/g, '')}</li>`).join('')}</ul></div>` : ''}
       ${l.example ? `<div class="theory-example"><b>Przykład</b>${richText(l.example)}</div>` : ''}
     </article>`;

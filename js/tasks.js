@@ -3,6 +3,7 @@
 // The format the LLM writes is the same one the app stores and shares, so a set
 // exported from the app can be pasted back in exactly like LLM output.
 
+import { hasDiagram } from './diagrams.js';
 import { GRADE_NAMES } from './srs.js';
 import { normalizeAnswer as normalizeKey } from './util.js';
 
@@ -322,6 +323,8 @@ export function validateLesson(raw) {
     text,
     points: strList(raw.points ?? raw.punkty ?? raw.keyPoints).slice(0, 8),
     example: str(raw.example ?? raw.przyklad ?? raw.przykład),
+    // A drawn diagram from the app's own set (js/diagrams.js), by name.
+    ...(hasDiagram(str(raw.diagram)) && { diagram: str(raw.diagram) }),
   };
 }
 

@@ -50,7 +50,8 @@
         "Elektrony walencyjne = na ostatniej powłoce",
         "Grupy 1–2: walencyjne = nr grupy; 13–17: nr grupy − 10"
       ],
-      "example": "Na (Z = 11): 2, 8, 1 → 1 elektron walencyjny. Cl (Z = 17): 2, 8, 7 → 7."
+      "example": "Na (Z = 11): 2, 8, 1 → 1 elektron walencyjny. Cl (Z = 17): 2, 8, 7 → 7.",
+      "diagram": "atom"
     },
     {
       "concept": "Jony i oktet",
@@ -100,7 +101,8 @@
         "Kryształy, wysoka temperatura topnienia",
         "Prąd przewodzą stopione lub rozpuszczone"
       ],
-      "example": "Na + Cl → Na⁺ Cl⁻ (sól kuchenna)"
+      "example": "Na + Cl → Na⁺ Cl⁻ (sól kuchenna)",
+      "diagram": "bonds"
     }
   ],
   "tasks": [
