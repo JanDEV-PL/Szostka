@@ -617,6 +617,34 @@ const EXERCISES = {
     },
   },
 
+  // A choice task the student already knows: now the answer is typed, not picked.
+  'type-in': {
+    render: (it) => `<p class="ex-kicker">Umiesz to? Wpisz odpowiedź ✍️</p><h3 class="ex-q">${esc(it.q)}</h3>
+      <input class="cloze-input type-in" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Twoja odpowiedź" placeholder="Twoja odpowiedź" autofocus>`,
+    bind(el, it, api) {
+      const input = el.querySelector('input');
+      input.addEventListener('input', () => api.ready(input.value.trim().length > 0));
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && input.value.trim()) {
+          e.preventDefault();
+          e.stopPropagation();
+          api.submit();
+        }
+      });
+      return {
+        check() {
+          const given = input.value;
+          if (!given.trim()) return null;
+          const verdict = gradeTyped(given, it.accept);
+          input.disabled = true;
+          input.classList.add(verdict.rating > 0 ? 'right' : 'wrong');
+          // Typed, so nothing to guess: counts in full.
+          return { ...verdict, typed: given, solution: esc(it.accept[0]), guess: 0 };
+        },
+      };
+    },
+  },
+
   // A new cloze, the first time: the missing word picked from a few, typed later on.
   'cloze-bank': {
     render(it) {
@@ -992,6 +1020,7 @@ export function asChoice(item, type, right, others, n = 4) {
  */
 function easierForm({ item, course, attempt }) {
   if (attempt) return null;
+  if (knows(item)) return harderForm(item);
   if (item.type === 'cloze' && !item.srs) {
     const others = distractors(course, item, (x) => (x.type === 'cloze' ? x.accept[0] : null), item.accept);
     if (others.length >= 2) return asChoice(item, 'cloze-bank', item.accept[0], others);
@@ -1001,6 +1030,22 @@ function easierForm({ item, course, attempt }) {
     if (others.length >= 3) return asChoice(item, 'flash-pick', item.answer, others);
   }
   return null;
+}
+
+/**
+ * Known by the app's reckoning: right a few times, memory holding for over a day. Picking
+ * from a list is not the same as knowing, so from then on such a task asks to type.
+ */
+export const knows = (item) => Boolean(item.srs && !item.srs.skipped && item.srs.reps >= 2 && item.srs.S >= 1.2);
+// Only answers that can be typed on a phone keyboard: no subscripts, units like m³, symbols.
+const typeable = (a) => typeof a === 'string' && a.length <= 40 && a.trim().split(/\s+/).length <= 5 && !/[^\p{L}\p{Nd}\s,.\-–()%/']/u.test(a);
+
+/** A known choice task, with the answer to type instead of pick. */
+function harderForm(item) {
+  if (item.type !== 'choice') return null;
+  const right = item.options?.[item.answer];
+  if (!typeable(right)) return null;
+  return { ...item, type: 'type-in', accept: [right, ...(item.accept ?? [])] };
 }
 
 const STOPWORDS = new Set(['oraz', 'albo', 'jest', 'które', 'który', 'która', 'przez', 'tylko', 'jako', 'jego', 'jej', 'ich', 'tego', 'tych', 'się', 'może', 'można', 'gdy', 'kiedy', 'czyli', 'także', 'również', 'bardzo']);

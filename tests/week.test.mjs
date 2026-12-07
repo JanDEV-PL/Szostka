@@ -40,6 +40,8 @@ async function lesson() {
       await page.locator('.option', { hasText: target }).first().click();
     } else if (type === 'truefalse') {
       await page.click(`.option[data-v="${right ? task.answer : !task.answer}"]`);
+    } else if (type === 'type-in') {
+      await page.fill('.cloze-input', right ? task.options[task.answer] : 'xyz');
     } else if (type === 'cloze') {
       await page.fill('.cloze-input', right ? task.accept[0] : 'xyz');
     } else if (type === 'order') {

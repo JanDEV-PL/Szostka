@@ -152,7 +152,7 @@ async function playOne(p) {
     return p.click('[data-l="rate:2"]');
   }
   if (['choice', 'truefalse', 'cloze-bank', 'flash-pick'].includes(type)) await p.click('.option >> nth=0');
-  else if (type === 'cloze') await p.fill('.cloze-input', 'x');
+  else if (type === 'cloze' || type === 'type-in') await p.fill('.cloze-input', 'x');
   else if (type === 'order') for (const t of await p.$$('.order-pool .tile')) await t.click();
   else if (type === 'match') {
     // Tiles carry their pair index, so matching them up is enough to finish the task.

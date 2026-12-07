@@ -52,6 +52,7 @@ export async function playLesson(page, accuracy = 0.85, seed = 7) {
     if (type === 'choice') await page.locator('.option', { hasText: right ? task.options[task.answer] : task.options[(task.answer + 1) % task.options.length] }).first().click();
     else if (type === 'truefalse') await page.click(`.option[data-v="${right ? task.answer : !task.answer}"]`);
     else if (type === 'cloze') await page.fill('.cloze-input', right ? task.accept[0] : 'xyz');
+    else if (type === 'type-in') await page.fill('.cloze-input', right ? task.options[task.answer] : 'xyz');
     else if (type === 'cloze-bank' || type === 'flash-pick') await pickVariant(page, type === 'cloze-bank' ? task.accept[0] : task.answer, right);
     else if (type === 'order') for (const s of right ? task.sequence : [...task.sequence].reverse()) await page.locator('.order-pool .tile', { hasText: s }).first().click();
     else if (type === 'match') for (const [l, r] of task.pairs) { await page.locator('[data-side=l] .tile', { hasText: l }).click(); await page.locator('[data-side=r] .tile', { hasText: r }).click(); }

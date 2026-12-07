@@ -39,7 +39,7 @@ for (let step = 0; step < 80; step++) {
   if (await page.$('[data-l="rate:2"]:has-text("Zapamiętane")')) { await page.click('[data-l="rate:2"]'); continue; }
   if (type === 'flashcard') { await page.click('[data-l="check"]'); await page.click('[data-l="rate:2"]'); continue; }
   if (['choice', 'truefalse', 'cloze-bank', 'flash-pick'].includes(type)) await page.click('.option >> nth=0');
-  else if (type === 'cloze') await page.fill('.cloze-input', 'x');
+  else if (type === 'cloze' || type === 'type-in') await page.fill('.cloze-input', 'x');
   else if (type === 'order') while (await page.$('.order-pool .tile')) await page.click('.order-pool .tile >> nth=0');
   else if (type === 'match') {
     // Tiles carry their pair index, so matching them up is enough to finish the task.
@@ -174,7 +174,7 @@ for (let step = 0; step < 30 && !refresher; step++) {
   if (type === 'flashcard') { await p2.click('[data-l="check"]'); await p2.click('[data-l="rate:0"]'); continue; }
   if (type === 'truefalse') await p2.click(`.option[data-v="${!item.answer}"]`);
   else if (type === 'choice') await p2.click(`.option:not([data-i="${item.answer}"]) >> nth=0`);
-  else if (type === 'cloze') await p2.fill('.cloze-input', 'zzz');
+  else if (type === 'cloze' || type === 'type-in') await p2.fill('.cloze-input', 'zzz');
   else if (type === 'cloze-bank') await pickVariant(p2, (await p2.evaluate(([cid, text]) => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.find((c) => c.id === cid).items.find((it) => it.q.startsWith(text)), [picked.id, await p2.$eval('.cloze', (e) => e.childNodes[0].textContent)])).accept[0], false);
   else if (type === 'flash-pick') await pickVariant(p2, item.answer, false);
   else if (type === 'order') for (const t of [...item.sequence].reverse()) await p2.locator('.order-pool .tile').filter({ hasText: new RegExp(`^${t}$`) }).first().click();

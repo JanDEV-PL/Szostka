@@ -28,6 +28,7 @@ async function answer(page, right) {
   if (type === 'choice') await page.click(right ? `.option[data-i="${t.answer}"]` : `.option:not([data-i="${t.answer}"]) >> nth=0`);
   else if (type === 'truefalse') await page.click(`.option[data-v="${right ? t.answer : !t.answer}"]`);
   else if (type === 'cloze') await page.fill('.cloze-input', right ? t.accept[0] : 'zzz');
+  else if (type === 'type-in') await page.fill('.cloze-input', right ? t.options[t.answer] : 'zzz');
   else if (type === 'multi') {
     if (right) for (const i of t.answers) await page.click(`.option[data-i="${i}"]`);
     else await page.click(`.option[data-i="${t.options.findIndex((_, i) => !t.answers.includes(i))}"]`);
