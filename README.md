@@ -23,6 +23,7 @@ Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”)
 - **Edycja zadań:** poprawianie każdego zadania (pytanie, odpowiedzi, wyjaśnienie, zagadnienie, trudność), pisanie własnych i łączenie zagadnień.
   Gdy zmienia się poprawna odpowiedź, postęp tego zadania zaczyna się od nowa.
 - Udostępnianie zestawu linkiem: zadania są zakodowane w adresie.
+- Gotowe zestawy w folderze `sets/` otwiera krótki link: `…/Szostka/#z=<nazwa-pliku-bez-.json>`, np. `#z=chemia-atom`.
 - **Klasa:** ranking (tydzień / od początku) z podium i wysyłanie zestawów do całej klasy.
 
 ## Klasa: jak to działa bez serwera

@@ -55,10 +55,26 @@ setRoutes([
       toast(`Nie udało się otworzyć linku: ${err.message}`);
       history.replaceState(null, '', '#/');
     }
+  } else if (hash.startsWith('#z=')) {
+    // Short link to a set published with the app, in sets/<name>.json.
+    try {
+      setPendingImport(parseTasks(await fetchPublishedSet(hash.slice(3))));
+      history.replaceState(null, '', '#/import');
+    } catch (err) {
+      toast(`Nie udało się otworzyć zestawu: ${err.message}`);
+      history.replaceState(null, '', '#/');
+    }
   } else if (hash.startsWith('#k=')) {
     history.replaceState(null, '', `#/join/${hash.slice(3)}`);
   }
 });
+
+async function fetchPublishedSet(name) {
+  if (!/^[a-z0-9-]{1,60}$/.test(name)) throw new Error('zła nazwa zestawu.');
+  const res = await fetch(`sets/${name}.json`, { cache: 'no-cache' });
+  if (!res.ok) throw new Error(res.status === 404 ? 'nie ma takiego zestawu.' : `błąd ${res.status}.`);
+  return res.text();
+}
 
 // ---------------------------------------------------------------------------
 // Welcome: name + avatar (needed for the class leaderboard, nice anyway)

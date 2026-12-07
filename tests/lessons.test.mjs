@@ -130,6 +130,18 @@ const chem2 = await course(p2, 1);
 check(chem2.lessons.map((l) => l.concept).sort().join('|') === 'Izotopy|Jądro' && chem2.items.length === 2, 'lessons added and matched to the tasks\' spelling');
 check(!(await p2.$('a:has-text("Dodaj krótkie lekcje")')), 'offer disappears once every concept has a lesson');
 
+// A set published in sets/ opens from a short link; an unknown name only shows a message.
+await p2.goto(`${BASE}?z#z=chemia-atom`);
+await p2.waitForSelector('form[data-form=import]');
+check(/72 zadania i 8 lekcji/.test(await p2.textContent('form[data-form=import]')), 'short link opens a published set');
+check(await p2.inputValue('input[name=topic]') === 'Budowa atomu i wiązania chemiczne', 'published set fills the topic');
+await p2.goto(`${BASE}?z2#z=nie-ma-takiego`);
+await p2.waitForSelector('.toast:has-text("nie ma takiego zestawu")');
+check(true, 'unknown short link explains itself');
+await p2.goto(`${BASE}?z3#z=../index`);
+await p2.waitForSelector('.toast:has-text("zła nazwa")');
+check(true, 'short link refuses paths');
+
 console.log('errors', JSON.stringify(errors));
 await b.close();
 if (errors.length) process.exit(1);
