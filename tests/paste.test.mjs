@@ -24,6 +24,22 @@ async function newCourse(page, topic) {
   await page.click('text=Dalej');
   await page.waitForSelector('textarea.paste');
 }
+/** Taps "Wczytaj z pliku" and answers the system file picker, like a person would. */
+async function pickFile(page, name, mimeType, body, meanwhile = async () => {}) {
+  const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-act=file]')]);
+  await meanwhile();
+  await chooser.setFiles({ name, mimeType, buffer: Buffer.from(body) });
+}
+/** What Android does around the file picker: the app goes to the background and back. */
+const leaveAndComeBack = (page) => page.evaluate(() => {
+  const set = (v) => {
+    Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  };
+  set('hidden');
+  set('visible');
+});
+
 async function paste(page, text) {
   await page.fill('textarea.paste', text);
   await page.dispatchEvent('textarea.paste', 'paste');
@@ -71,14 +87,31 @@ check(c.items.length === 72 && c.lessons.length === 8, 'all parts in one paste a
 
 // Without the clipboard: a file saved from the chat.
 await newCourse(page, 'Atom z pliku');
-await page.setInputFiles('input[type=file]', { name: 'odpowiedz.txt', mimeType: 'text/plain', buffer: Buffer.from(parts.join('\n\n')) });
+await pickFile(page, 'odpowiedz.txt', 'text/plain', parts.join('\n\n'));
 await page.waitForSelector('.parse-ok');
 c = await courseOf(page, 2);
 check(c.items.length === 72 && c.lessons.length === 8, 'answer loaded from a file');
 
 // Files a chat saves: parts one after another without fences, or a list of parts.
 // The picker has no type filter, since Android greys out .json files it cannot classify.
-check(await page.$eval('input[type=file]', (i) => !i.accept && getComputedStyle(i).display !== 'none'), 'file picker accepts any file and is tappable');
+check(await page.$eval('input.file-picker', (i) => !i.accept && getComputedStyle(i).display !== 'none' && !document.querySelector('#app').contains(i)), 'one picker, outside the app screens, accepting any file');
+
+// The bug seen on Android: the app went to the background for the picker and re-rendered
+// on return, so the picked file landed on a detached input and nothing happened.
+await newCourse(page, 'Atom po powrocie');
+await page.fill('textarea.paste', 'tekst wpisany przed wyjściem');
+await leaveAndComeBack(page);
+check(await page.inputValue('textarea.paste') === 'tekst wpisany przed wyjściem', 'a short trip out of the app does not re-render the page');
+await page.fill('textarea.paste', '');
+await pickFile(page, 'odpowiedz.json', 'application/json', parts.join('\n\n'), async () => {
+  await leaveAndComeBack(page);
+  // Even a full re-render while the picker is open must not lose the file.
+  await page.evaluate(() => window.dispatchEvent(new HashChangeEvent('hashchange')));
+  await page.waitForSelector('textarea.paste');
+});
+await page.waitForSelector('.parse-ok');
+c = await courseOf(page, (await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.length)) - 1);
+check(c.items.length === 72 && c.lessons.length === 8, 'a file picked while the app was in the background and re-rendered still loads');
 const raw = (obj) => JSON.stringify(obj, null, 2);
 const files = {
   'czesci.json': [raw({ lessons: set.lessons }), ...chunk(set.tasks, 12).map((tasks) => raw({ tasks }))].join('\n\n'),
@@ -86,7 +119,7 @@ const files = {
 };
 for (const [name, text] of Object.entries(files)) {
   await newCourse(page, `Plik ${name}`);
-  await page.setInputFiles('input[type=file]', { name, mimeType: 'application/octet-stream', buffer: Buffer.from(text) });
+  await pickFile(page, name, 'application/octet-stream', text);
   await page.waitForSelector('.parse-ok');
   const n = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.length - 1);
   c = await courseOf(page, n);
@@ -100,7 +133,7 @@ for (const [name, body, why] of [
   ['notatki.docx', 'PK\u0003\u0004...', /nie jest plik tekstowy/],
   ['tekst.txt', 'Oto twoje zadania, ale bez JSON-a.', /Nie widzę tu żadnego JSON-a/],
 ]) {
-  await page.setInputFiles('input[type=file]', { name, mimeType: 'application/octet-stream', buffer: Buffer.from(body) });
+  await pickFile(page, name, 'application/octet-stream', body);
   await page.waitForSelector('.parse-result .error');
   const msg = await page.textContent('.parse-result .error');
   check(why.test(msg), `${name || 'empty'}: ${msg}`);

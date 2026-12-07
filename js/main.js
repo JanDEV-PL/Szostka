@@ -17,7 +17,7 @@ import { runLesson, theoryHtml } from './lesson.js';
 import { DEMO } from './demo.js';
 import {
   setRoutes, route, go, render, addActions, nav, topbar, gradeChip, subjectIcon, toast,
-  getPendingImport, setPendingImport,
+  getPendingImport, setPendingImport, pickFile, filePickLost,
 } from './ui.js';
 import { profileFields, saveProfile } from './profile.js';
 import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
@@ -433,34 +433,26 @@ function viewAddTasks(id, kind) {
         <textarea class="paste" rows="7" placeholder='Wklej tutaj blok z odpowiedzi czatu (zaczyna się od { "lessons": … albo { "tasks": …)' aria-label="Odpowiedź czatu"></textarea>
         <div class="parse-result" aria-live="polite"></div>
         <button class="btn btn-primary btn-wide" data-act="parse">${lessonsOnly ? 'Wczytaj lekcje' : 'Wczytaj zadania'}</button>
-        <label class="btn btn-ghost btn-wide file-btn">📄 Wczytaj z pliku<input type="file" class="file-input" data-change="file"></label>
+        <button class="btn btn-ghost btn-wide file-btn" data-act="file">📄 Wczytaj z pliku</button>
         <p class="muted small">Na Androidzie pewniej: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij <b>Udostępnij → Szóstka</b>.</p>
       </section>
     </main>`, {
     copy: async () => toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.'),
     parse: () => load($('.paste').value),
-    file: async (_, input) => {
-      sessionStorage.removeItem(PICK_KEY);
-      const file = input.files?.[0];
-      if (!file) return showError('Telefon nie przekazał pliku. Spróbuj wybrać go jeszcze raz, najlepiej z folderu Pobrane.');
+    file: async () => {
+      const file = await pickFile();
+      if (!file) return;
       $('.parse-result').innerHTML = `<p class="muted">📄 Wczytuję „${esc(file.name)}”…</p>`;
       try {
         load(await readTextFile(file));
       } catch (err) {
         showError(`Nie udało się wczytać „${file.name}”: ${err.message}`);
-      } finally {
-        input.value = ''; // the same file can be picked again
       }
     },
     done: () => go(`#/c/${c.id}`),
   });
   // Pasting a part is enough: it loads at once, ready for the next one.
   $('.paste').addEventListener('paste', () => setTimeout(() => load($('.paste').value), 0));
-  // Android may close an installed app while its file picker is open; the page then
-  // reloads and the file never arrives. Remember the attempt to explain it afterwards.
-  const picker = $('.file-input');
-  picker.addEventListener('click', () => sessionStorage.setItem(PICK_KEY, JSON.stringify({ page: PAGE_ID, at: Date.now() })));
-  picker.addEventListener('cancel', () => sessionStorage.removeItem(PICK_KEY));
 
   let partsLoaded = 0;
   function showError(message) {
@@ -505,23 +497,9 @@ function viewAddTasks(id, kind) {
     const { text } = pendingShared;
     pendingShared = null;
     load(text);
-  } else if (pickerLostOnReload()) {
+  } else if (filePickLost()) {
     showError('Android zamknął Szóstkę, kiedy wybierałeś plik, więc plik nie dotarł. Zrób tak: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij Udostępnij i wybierz Szóstkę. Możesz też kopiować i wklejać bloki z czatu po kolei.');
   }
-}
-
-const PICK_KEY = 'szostka.picking';
-const PAGE_ID = Math.random().toString(36).slice(2);
-
-/** True once after a reload that happened while a file picker of an earlier page was open. */
-function pickerLostOnReload() {
-  let flag = null;
-  try {
-    flag = JSON.parse(sessionStorage.getItem(PICK_KEY));
-  } catch { /* ignore */ }
-  if (!flag || flag.page === PAGE_ID) return false;
-  sessionStorage.removeItem(PICK_KEY);
-  return Date.now() - flag.at < 10 * 60_000;
 }
 
 // ---------------------------------------------------------------------------
@@ -1039,7 +1017,7 @@ function viewSettings() {
         <p class="muted small">Postępy są zapisane tylko na tym telefonie. Zrób kopię przed zmianą telefonu albo czyszczeniem danych przeglądarki.</p>
         <div class="row-links">
           <button class="btn btn-ghost" data-act="backup">💾 Zapisz kopię</button>
-          <label class="btn btn-ghost file-btn">📂 Wczytaj kopię<input type="file" class="file-input" data-restore></label>
+          <button class="btn btn-ghost" data-act="restore">📂 Wczytaj kopię</button>
         </div>
         <button class="btn btn-danger btn-wide" data-act="reset">Usuń wszystkie dane</button>
       </section>
@@ -1073,25 +1051,25 @@ function viewSettings() {
       save();
     },
     backup: () => downloadFile(`szostka-kopia-${dayKey()}.json`, exportBackup()),
+    restore: async () => {
+      const file = await pickFile();
+      if (!file) return;
+      try {
+        const text = await readTextFile(file);
+        if (!confirm('Wczytanie kopii zastąpi obecne dane. Kontynuować?')) return;
+        importBackup(text);
+        toast('Kopia wczytana.');
+        go('#/');
+      } catch (err) {
+        toast(`Nie udało się wczytać kopii: ${err.message}`);
+      }
+    },
     reset: () => {
       if (confirm('Na pewno usunąć wszystkie sprawdziany i postępy? Tego nie da się cofnąć.')) {
         resetAll();
         go('#/');
       }
     },
-  });
-
-  $('[data-restore]').addEventListener('change', async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    try {
-      if (!confirm('Wczytanie kopii zastąpi obecne dane. Kontynuować?')) return;
-      importBackup(await readTextFile(file));
-      toast('Kopia wczytana.');
-      go('#/');
-    } catch (err) {
-      toast(err.message);
-    }
   });
 
   function setDay(i, delta) {

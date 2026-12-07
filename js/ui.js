@@ -1,7 +1,7 @@
 // Shared UI plumbing: router, render with delegated actions, toast, tooltip,
 // and small building blocks used by several views.
 
-import { esc, $ } from './util.js';
+import { esc, $, dayKey } from './util.js';
 
 export const app = $('#app');
 let actions = {};
@@ -23,6 +23,7 @@ export function setRoutes(list, hook) {
 export async function route() {
   await beforeRoute(location.hash);
   actions = {};
+  shownDay = dayKey();
   for (const [re, view] of routes) {
     const m = location.hash.match(re);
     if (m) {
@@ -77,10 +78,75 @@ app.addEventListener('submit', (e) => {
 });
 
 addEventListener('hashchange', route);
-// Coming back to the app (e.g. the next morning): refresh, but never mid-lesson.
+
+// Coming back to the app the next day or after a long break: refresh screens that only
+// show things. A short trip elsewhere (the file picker, the chat to copy the next part)
+// must not re-render: that used to throw away a picked file and half-filled forms.
+const REFRESHABLE = [/^(#\/?)?$/, /^#\/stats$/, /^#\/journal$/, /^#\/class$/, /^#\/c\/[\w-]+$/];
+const AWAY_BEFORE_REFRESH = 30 * 60_000;
+let shownDay = dayKey();
+let hiddenAt = Date.now();
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && !location.hash.startsWith('#/learn')) route();
+  if (document.visibilityState === 'hidden') {
+    hiddenAt = Date.now();
+    return;
+  }
+  const stale = dayKey() !== shownDay || Date.now() - hiddenAt > AWAY_BEFORE_REFRESH;
+  if (stale && REFRESHABLE.some((re) => re.test(location.hash))) route();
 });
+
+// ---------------------------------------------------------------------------
+// Picking a file
+
+const PICK_KEY = 'szostka.picking';
+const PAGE_ID = Math.random().toString(36).slice(2);
+let picker = null;
+
+/**
+ * Opens the system file picker; resolves with the chosen File, or null when cancelled.
+ * Call it straight from a click. One input lives outside #app, so nothing the app
+ * renders while the picker is open can detach it and lose the file.
+ */
+export function pickFile() {
+  if (!picker) {
+    picker = document.createElement('input');
+    picker.type = 'file'; // no accept filter: Android greys out .json files it cannot classify
+    picker.className = 'file-picker';
+    picker.tabIndex = -1;
+    picker.setAttribute('aria-hidden', 'true');
+    document.body.append(picker);
+  }
+  return new Promise((resolve) => {
+    const done = (file) => {
+      picker.onchange = null;
+      picker.oncancel = null;
+      sessionStorage.removeItem(PICK_KEY);
+      resolve(file);
+    };
+    picker.onchange = () => {
+      const file = picker.files?.[0] ?? null;
+      picker.value = ''; // the same file can be picked again
+      done(file);
+    };
+    picker.oncancel = () => done(null);
+    sessionStorage.setItem(PICK_KEY, JSON.stringify({ page: PAGE_ID, at: Date.now() }));
+    picker.click();
+  });
+}
+
+/**
+ * True once when the page was loaded anew while a picker of an earlier page was open:
+ * Android sometimes closes an installed app meanwhile, and the file never arrives.
+ */
+export function filePickLost() {
+  let flag = null;
+  try {
+    flag = JSON.parse(sessionStorage.getItem(PICK_KEY));
+  } catch { /* ignore */ }
+  if (!flag || flag.page === PAGE_ID) return false;
+  sessionStorage.removeItem(PICK_KEY);
+  return Date.now() - flag.at < 10 * 60_000;
+}
 
 // ---------------------------------------------------------------------------
 
