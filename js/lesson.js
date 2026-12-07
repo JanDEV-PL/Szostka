@@ -1,7 +1,7 @@
 // A single lesson: one task at a time, instant feedback, wrong answers come back
 // later in the same lesson. Only the first attempt per task updates the memory model.
 
-import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes, dayKey } from './util.js';
+import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes, dayKey, plural } from './util.js';
 import { applyReview, taskCost, streak, guessChance } from './srs.js';
 import { state, logToday, save, profileStats, levelInfo, recordSession, lessonsFor } from './store.js';
 import { syncSoon } from './classroom.js';
@@ -801,24 +801,43 @@ const EXERCISES = {
     footer: () => `<p class="foot-hint">Przeciągnij element do grupy albo stuknij element, a potem grupę.</p><button class="btn btn-primary btn-wide" data-l="check" disabled>Sprawdź</button>`,
   },
 
+  // The wrong part can be a few words: then all of them are to be marked.
   error: {
     render(it) {
       const [from, to] = errorSpan(it);
       const words = it.q.split(/\s+/);
-      return `<p class="ex-kicker">Znajdź błąd i stuknij go</p>
+      const n = Math.max(1, to - from);
+      return `<p class="ex-kicker">${n > 1 ? `Znajdź błąd: zaznacz ${n} ${plural(n, 'słowo', 'słowa', 'słów')}` : 'Znajdź błąd i stuknij go'}</p>
         <p class="error-text">${words.map((w, i) => `<button class="word" data-i="${i}" data-bad="${i >= from && i < to ? 1 : 0}">${esc(w)}</button>`).join(' ')}</p>`;
     },
     bind(el, it, api) {
-      pickable(el, '.word', api);
+      const [from, to] = errorSpan(it);
+      const n = Math.max(1, to - from);
+      let marks = 0;
+      if (n === 1) pickable(el, '.word', api);
+      else {
+        el.addEventListener('click', (e) => {
+          const w = e.target.closest('.word');
+          if (!w || w.disabled) return;
+          const on = !w.classList.contains('picked');
+          // Never more marked than the error has words: the oldest mark gives way.
+          const marked = [...el.querySelectorAll('.word.picked')];
+          if (on && marked.length >= n) marked.sort((a, b) => a.dataset.t - b.dataset.t)[0].classList.remove('picked');
+          w.classList.toggle('picked', on);
+          w.dataset.t = ++marks;
+          api.ready(!!el.querySelector('.word.picked'));
+        });
+      }
       return {
         check() {
-          const picked = el.querySelector('.word.picked');
-          if (!picked) return null;
-          const ok = picked.dataset.bad === '1';
-          lock(el, '.word', (b) => (b.dataset.bad === '1' ? 'wrong-word' : b === picked ? 'miss' : ''));
+          const picked = [...el.querySelectorAll('.word.picked')];
+          if (!picked.length) return null;
+          const hits = picked.filter((b) => b.dataset.bad === '1').length;
+          const ok = hits === n && picked.length === n;
+          lock(el, '.word', (b) => (b.dataset.bad === '1' ? 'wrong-word' : picked.includes(b) ? 'miss' : ''));
           return {
             rating: ok ? 2 : 0,
-            note: ok ? `Poprawnie: ${it.wrong} → ${it.fix}` : '',
+            note: ok ? `Poprawnie: ${it.wrong} → ${it.fix}` : n > 1 && hits ? `Trafione słowa: ${hits} z ${n}` : '',
             solution: `<s>${esc(it.wrong)}</s> → ${esc(it.fix)}`,
           };
         },

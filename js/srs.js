@@ -8,7 +8,7 @@
 // required recall level depends on the grade the student is aiming for.
 
 import { state, todayLog, minutesOn } from './store.js';
-import { DAY_MS, dayKey, dayStart, addDays, daysBetween } from './util.js';
+import { DAY_MS, dayKey, dayStart, addDays, daysBetween, shuffle } from './util.js';
 
 const TEST_HOUR = 8;
 const MAX_SIM_DAYS = 90;
@@ -502,10 +502,10 @@ export function buildLesson(courseIds, mode, plan, lessonSeconds, concept = null
   return interleave(picked);
 }
 
-/** Spreads courses and new items so a lesson doesn't feel like one long block. */
+/** Mixes the picked tasks (a different order each time) and spreads new ones among reviews. */
 function interleave(entries) {
-  const reviews = entries.filter((e) => !e.isNew);
-  const fresh = entries.filter((e) => e.isNew);
+  const reviews = shuffle(entries.filter((e) => !e.isNew));
+  const fresh = shuffle(entries.filter((e) => e.isNew));
   const out = [];
   while (reviews.length || fresh.length) {
     if (reviews.length) out.push(reviews.shift());
