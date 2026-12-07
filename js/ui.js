@@ -189,7 +189,7 @@ export const nav = (active) => `
     ${[
       ['home', '#/', '🏠', 'Nauka'],
       ['games', '#/games', '🎮', 'Gry'],
-      ['class', '#/class', '🏆', 'Klasa'],
+      ['class', '#/league', '🏆', 'Liga'],
       ['stats', '#/stats', '📊', 'Postępy'],
       ['settings', '#/settings', '⚙️', 'Ustawienia'],
     ].map(([id, href, icon, label]) => `<a href="${href}" class="${active === id ? 'on' : ''}"><span aria-hidden="true">${icon}</span>${label}</a>`).join('')}

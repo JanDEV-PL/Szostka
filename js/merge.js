@@ -7,7 +7,7 @@
 // Pure functions: no storage, no network.
 
 /** State fields that stay on their device. */
-export const LOCAL_FIELDS = ['schema', 'classroom', 'fbAuth', 'sync'];
+export const LOCAL_FIELDS = ['schema', 'classroom', 'fbAuth', 'sync', 'friends', 'leagueTab'];
 const HISTORY_MAX = 500;
 const LOG_FIELDS = ['xp', 'answers', 'correct', 'seconds', 'sessions'];
 

@@ -31,7 +31,8 @@ Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”)
 - Długą odpowiedź czatu trudno skopiować na telefonie, więc polecenie prosi o krótkie bloki (lekcje po 4, zadania po 12). Każdy wklejony blok wczytuje się od razu, a powtórzony nie dubluje zadań. Można też wczytać odpowiedź z pliku, a na Androidzie (zainstalowana aplikacja) udostępnić plik z menedżera plików: Udostępnij → Szóstka. To działa nawet wtedy, gdy Android zamyka aplikację przy otwartym oknie wyboru plików.
 - Gotowe zestawy z folderu `sets/` (wpisane do `sets/index.json`) są do wybrania w aplikacji: Dodaj sprawdzian → „Albo weź gotowy zestaw”. Otwiera je też krótki link `…/Szostka/#z=<nazwa-pliku-bez-.json>`, np. `#z=chemia-atom`.
 - **Synchronizacja komputer ↔ telefon** (Ustawienia → Synchronizacja): na tej samej bazie Firebase co klasa. Jedno urządzenie ją włącza i daje link, drugie go otwiera. Dane łączą się trójstronnie (merge.js): zadania przećwiczone na obu urządzeniach, testy dodane i usunięte na każdym z nich, a liczniki dnia się sumują. Synchronizacja dzieje się sama przy otwarciu aplikacji, po powrocie do niej i po lekcji, nigdy w trakcie lekcji ani gry. Dane leżą pod tajnym kluczem z linku (`sync/<klucz>`). Po aktualizacji trzeba opublikować nowe reguły z `firebase/database.rules.json`.
-- **Klasa:** ranking (tydzień / od początku) z podium i wysyłanie zestawów do całej klasy.
+- **Liga znajomych** (zakładka Liga → Znajomi): każdy ma kod znajomego (8 znaków) i link z nim; dodanie kodu robi z dwóch osób znajomych w obie strony. Co tydzień ty i twoi znajomi ścigacie się w XP. W niedzielę o północy górna trzecia część awansuje o ligę (Brązowa, Srebrna, Złota, Diamentowa, Mistrzowska), dolna trzecia część i każdy bez XP spada. Wynik tygodnia pokazuje się raz. Liga działa na bazie Firebase klasy albo synchronizacji (albo na nowej). Po aktualizacji trzeba opublikować nowe reguły z `firebase/database.rules.json`.
+- **Klasa** (zakładka Liga → Klasa): ranking (tydzień / od początku) z podium i wysyłanie zestawów do całej klasy.
 
 ## Klasa: jak to działa bez serwera
 
@@ -65,7 +66,13 @@ Reguły bazy (`firebase/database.rules.json`) sprawdzają każdy zapis po stroni
 Czego się nie da zablokować bez serwera: uparty oszust może sztucznie nabijać XP, ale tylko w tempie limitów wyżej, czyli mniej więcej tyle, ile bardzo pilny uczeń.
 Na to jest przycisk ⛔.
 
-Testy ataków (`tests/security.test.mjs`) uruchamiają ponad 40 prób włamania na emulatorze Firebase z prawdziwymi regułami.
+Znajomi (`codes`, `players`, `friends` w regułach):
+
+- Kod znajomego należy do jednej osoby; nie da się go przejąć ani pobrać listy kodów.
+- Wynik gracza czyta tylko on sam i jego znajomi. Znajomym zostaje się wyłącznie przez podanie czyjegoś kodu, a usunąć znajomość może każda ze stron.
+- XP ma te same limity co w klasie; liga może się zmienić najwyżej o jeden poziom i tylko na przełomie tygodnia, a wynik zeszłego tygodnia jest kopią ostatniego wyniku z tamtego tygodnia.
+
+Testy ataków (`tests/security.test.mjs`) uruchamiają ponad 90 prób włamania na emulatorze Firebase z prawdziwymi regułami.
 
 ## Jak planuje naukę
 

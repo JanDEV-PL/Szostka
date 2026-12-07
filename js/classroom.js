@@ -210,6 +210,8 @@ export async function createClass(dbInput, keyInput, name) {
 }
 
 const myUidFor = (apiKey) => authStore()[apiKey]?.uid;
+/** This device's Firebase uid for a project (after the first request to it). */
+export const uidFor = myUidFor;
 
 export async function joinClass(cfg, name) {
   const info = await classInfo(cfg);
@@ -242,15 +244,23 @@ export async function leaveClass() {
 // Scores
 
 let syncTimer = null;
+const scoreListeners = [];
+/** Others that publish scores (the friends league) hear of every change too. */
+export const onScores = (fn) => scoreListeners.push(fn);
+
 /** Pushes this student's stats soon. Safe to call often; failures are silent. */
 export function syncSoon() {
+  for (const fn of scoreListeners) fn();
   if (!cls()) return;
   clearTimeout(syncTimer);
   syncTimer = setTimeout(() => syncMe().catch((err) => console.warn('sync', err.message)), 800);
 }
 
-/** How much class XP the rules will accept right now on top of the last sync. */
-function allowedXp(synced) {
+/** The limits the rules put on XP (see firebase/database.rules.json). */
+export const XP_LIMITS = { burst: XP_BURST, perSecond: XP_PER_SECOND, step: XP_MAX_STEP, week: WEEK_XP_MAX };
+
+/** How much XP the rules will accept right now on top of the last sync. */
+export function allowedXp(synced) {
   if (!synced) return XP_BURST;
   // A few seconds of margin for the difference between our clock and the server's.
   const elapsed = Math.max(0, (Date.now() - synced.at) / 1000 - 5);

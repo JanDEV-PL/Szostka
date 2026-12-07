@@ -23,6 +23,7 @@ function defaults() {
     log: {}, // dayKey -> { xp, answers, correct, seconds, sessions }
     history: [], // finished lessons, oldest first: see recordSession()
     classroom: null, // { db, code, name, seenSets: [], importedSets: { setId: courseId } }
+    friends: null, // the friends league, see friends.js
     memory: { factor: 1, reviews: 0 }, // personal memory speed, see calibrate() in srs.js
     games: { scope: 'all', best: {}, beaten: {}, played: 0, xpDay: null }, // see games.js; best: { 'mode|scope': { score, stars } }
     pet: null, // the pet game, see pet.js

@@ -8,6 +8,7 @@ import {
 import { encodeShare, decodeShare, parseTasks, setToJson } from './tasks.js';
 import { render, addActions, go, nav, topbar, toast, spinner, subjectIcon, setPendingImport } from './ui.js';
 import { profileFields, saveProfile } from './profile.js';
+import { leagueTabs } from './league.js';
 import { esc, $, copyText, formatDay, plural, dayKey, addDays, daysBetween } from './util.js';
 
 export const classRoutes = [
@@ -30,6 +31,7 @@ async function viewClass() {
       <button class="btn btn-ghost btn-sm" data-act="invite">＋ Zaproś</button>
     </header>
     <main class="page">
+      ${leagueTabs('class')}
       <div class="invite-box"></div>
       <div class="seg-control board-toggle" role="radiogroup" aria-label="Zakres rankingu">
         <label><input type="radio" name="bm" value="week" data-act="mode:week" ${boardMode === 'week' ? 'checked' : ''}><span>Ten tydzień</span></label>
@@ -280,6 +282,7 @@ function viewNoClass() {
   render(`
     <header class="appbar"><div class="brand">🏆 Klasa</div></header>
     <main class="page">
+      ${leagueTabs('class')}
       <section class="hero-card">
         <h2>Uczcie się razem</h2>
         <ul class="perks">
@@ -377,6 +380,7 @@ function viewBanned() {
   render(`
     <header class="appbar"><div class="brand">🏆 Klasa</div></header>
     <main class="page">
+      ${leagueTabs('class')}
       <section class="card-box">
         <h2>Nie jesteś już w tej klasie</h2>
         <p class="muted">Założyciel klasy usunął cię z rankingu. Twoje sprawdziany i postępy zostają na telefonie, a nauka działa normalnie.</p>

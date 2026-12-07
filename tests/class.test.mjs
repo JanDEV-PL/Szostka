@@ -18,7 +18,8 @@ await A.click('[data-l="home"]');
 await A.waitForSelector('.hero-card');
 await A.screenshot({ path: `${out}/c03-home.png`, fullPage: true });
 // create class
-await A.click('.tabbar >> text=Klasa');
+await A.click('.tabbar >> text=Liga');
+await A.click('.league-tabs >> text=Klasa');
 await A.waitForSelector('text=Załóż klasę');
 await A.screenshot({ path: `${out}/c04-noclass.png`, fullPage: true });
 await A.click('a:has-text("Załóż klasę")');

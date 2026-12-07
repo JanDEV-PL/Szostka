@@ -22,6 +22,7 @@ import {
 import { profileFields, saveProfile } from './profile.js';
 import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
 import { syncRoutes } from './sync.js';
+import { leagueRoutes } from './league.js';
 import { VERSION } from './version.js';
 import { syncSoon } from './classroom.js';
 import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
@@ -57,6 +58,7 @@ setRoutes([
   [/^#\/shared$/, viewShared],
   ...classRoutes,
   ...syncRoutes,
+  ...leagueRoutes,
 ], async (hash) => {
   // A new test stays a draft while its add-tasks page or its form is open; leaving
   // any other way cancels it, so it never lands on the list empty.
@@ -82,6 +84,8 @@ setRoutes([
     history.replaceState(null, '', `#/join/${hash.slice(3)}`);
   } else if (hash.startsWith('#d=')) {
     history.replaceState(null, '', `#/sync/join/${hash.slice(3)}`);
+  } else if (hash.startsWith('#f=')) {
+    history.replaceState(null, '', `#/friend/${hash.slice(3)}`);
   }
 });
 
