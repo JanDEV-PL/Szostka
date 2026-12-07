@@ -1,12 +1,14 @@
 // "Zwierzaczek": a pet to look after, room by room. Kitchen (drag food to its mouth),
 // bathroom (rub, then shower), bedroom (lights out), playroom (mini-games for coins) and a
-// wardrobe (colours, eyes, ears, hats, wallpapers). It needs no tasks, so anyone can play;
-// with tasks there is also a question for coins. Needs drop slowly with real time, never
+// wardrobe (colours, eyes, ears, hats, wallpapers). Needs drop slowly with real time, never
 // below a little, and the pet never dies: at worst it is sad until someone comes back.
+// Learning feeds it: right answers in lessons bring coins and knowledge, knowledge makes the
+// pet grow through stages, and each stage opens new food and clothes. One of its needs is
+// learning itself, so a day without a lesson shows on its face.
 
 import { state, save } from './store.js';
 import { render, topbar } from './ui.js';
-import { esc, dayKey } from './util.js';
+import { esc, dayKey, plural } from './util.js';
 import { confetti } from './lesson.js';
 import { tone, later, ask, scopeCourses, quickQuestions } from './games.js';
 
@@ -47,24 +49,38 @@ const FOODS = [
   { id: 'banana', icon: '🍌', name: 'Banan', price: 1, food: 16, fun: 2 },
   { id: 'cookie', icon: '🍪', name: 'Ciastko', price: 2, food: 18, fun: 6 },
   { id: 'snack', icon: null, name: 'Ulubiony przysmak', price: 3, food: 30, fun: 10 }, // the kind's favourite
-  { id: 'icecream', icon: '🍦', name: 'Lody', price: 3, food: 14, fun: 16 },
-  { id: 'pizza', icon: '🍕', name: 'Pizza', price: 4, food: 38, fun: 8 },
-  { id: 'cake', icon: '🍰', name: 'Tort', price: 5, food: 30, fun: 18 },
+  { id: 'icecream', icon: '🍦', name: 'Lody', price: 3, food: 14, fun: 16, stage: 2 },
+  { id: 'pizza', icon: '🍕', name: 'Pizza', price: 4, food: 38, fun: 8, stage: 3 },
+  { id: 'cake', icon: '🍰', name: 'Tort', price: 5, food: 30, fun: 18, stage: 4 },
 ];
 const SHOP = [
   { id: 'bow', icon: '🎀', slot: 'hat', price: 15 },
   { id: 'flower', icon: '🌸', slot: 'hat', price: 15 },
-  { id: 'cap', icon: '🧢', slot: 'hat', price: 20 },
-  { id: 'sunhat', icon: '👒', slot: 'hat', price: 30 },
-  { id: 'tophat', icon: '🎩', slot: 'hat', price: 40 },
-  { id: 'crown', icon: '👑', slot: 'hat', price: 80 },
+  { id: 'cap', icon: '🧢', slot: 'hat', price: 20, stage: 2 },
+  { id: 'sunhat', icon: '👒', slot: 'hat', price: 30, stage: 3 },
+  { id: 'tophat', icon: '🎩', slot: 'hat', price: 40, stage: 4 },
+  { id: 'grad', icon: '🎓', slot: 'hat', price: 50, stage: 5 },
+  { id: 'crown', icon: '👑', slot: 'hat', price: 80, stage: 6 },
   { id: 'glasses', icon: '👓', slot: 'face', price: 15 },
-  { id: 'shades', icon: '🕶️', slot: 'face', price: 25 },
+  { id: 'shades', icon: '🕶️', slot: 'face', price: 25, stage: 3 },
   { id: 'dots', icon: '⚪', slot: 'wall', price: 20, name: 'Kropki' },
-  { id: 'stripes', icon: '〰️', slot: 'wall', price: 25, name: 'Paski' },
-  { id: 'stars', icon: '⭐', slot: 'wall', price: 30, name: 'Gwiazdki' },
-  { id: 'hearts', icon: '💗', slot: 'wall', price: 35, name: 'Serduszka' },
+  { id: 'stripes', icon: '〰️', slot: 'wall', price: 25, name: 'Paski', stage: 2 },
+  { id: 'stars', icon: '⭐', slot: 'wall', price: 30, name: 'Gwiazdki', stage: 4 },
+  { id: 'hearts', icon: '💗', slot: 'wall', price: 35, name: 'Serduszka', stage: 5 },
 ];
+// Growth: knowledge from learning moves the pet through these stages. Each one is a little
+// bigger and opens the food and clothes marked with its number.
+const STAGES = [
+  { at: 0, name: 'Maluszek', icon: '🥚', scale: 0.74 },
+  { at: 30, name: 'Brzdąc', icon: '🌱', scale: 0.8 },
+  { at: 100, name: 'Uczniak', icon: '✏️', scale: 0.87 },
+  { at: 250, name: 'Bystrzak', icon: '💡', scale: 0.93 },
+  { at: 500, name: 'Mądrala', icon: '📚', scale: 0.98 },
+  { at: 900, name: 'Profesor', icon: '🎓', scale: 1.03 },
+];
+// What learning brings: per right answer in a lesson and per finished lesson.
+const STUDY = { coinsPerRight: 1, coinsPerLesson: 3, wisdomPerRight: 1, wisdomPerLesson: 5, brainPerRight: 4, brainPerLesson: 10, firstCoinsMax: 60 };
+const STAGE_COINS = 20;
 const ROOMS = {
   kitchen: { icon: '🍽️', name: 'Kuchnia' },
   bath: { icon: '🛁', name: 'Łazienka' },
@@ -74,7 +90,7 @@ const ROOMS = {
 };
 const ROOM_IDS = Object.keys(ROOMS);
 // Needs lost per hour; asleep the pet gets its energy back.
-const PER_HOUR = { food: 5, fun: 4, clean: 3, energy: 4 };
+const PER_HOUR = { food: 5, fun: 4, clean: 3, energy: 4, brain: 2 };
 const SLEEP_PER_HOUR = 15;
 const FLOOR = 5;
 const NEEDS = [
@@ -82,6 +98,7 @@ const NEEDS = [
   ['fun', '💖', 'Radość'],
   ['clean', '🫧', 'Czystość'],
   ['energy', '⚡', 'Energia'],
+  ['brain', '📚', 'Nauka'],
 ];
 const CATCH_SECONDS = 30;
 const BALLOON_SECONDS = 25;
@@ -93,6 +110,43 @@ const levelProgress = (love) => {
   const l = level(love);
   return (love - 15 * (l - 1) ** 2) / (15 * l ** 2 - 15 * (l - 1) ** 2);
 };
+/** Growth stage, counted from 1. */
+export const stageOf = (p) => STAGES.reduce((n, s, i) => ((p.wisdom ?? 0) >= s.at ? i + 1 : n), 1);
+const stageInfo = (p) => STAGES[stageOf(p) - 1];
+const locked = (p, thing) => (thing.stage ?? 1) > stageOf(p);
+
+/** All the learning so far: right answers and finished lessons. */
+function studyTotals() {
+  const right = Object.values(state.log).reduce((n, d) => n + (d.correct || 0), 0);
+  return { right, lessons: state.history.length };
+}
+
+/** What the learning since the last visit brings the pet: { right, lessons, coins, wisdom }. */
+export function pendingStudy(p) {
+  if (!p) return null;
+  const now = studyTotals();
+  const seen = p.study ?? { right: 0, lessons: 0 };
+  const right = Math.max(0, now.right - seen.right);
+  const lessons = Math.max(0, now.lessons - seen.lessons);
+  let coins = right * STUDY.coinsPerRight + lessons * STUDY.coinsPerLesson;
+  // A pet adopted before this existed gets the learning done till then, but not a fortune.
+  if (!p.study) coins = Math.min(coins, STUDY.firstCoinsMax);
+  return { right, lessons, coins, wisdom: right * STUDY.wisdomPerRight + lessons * STUDY.wisdomPerLesson };
+}
+
+/** Pays out the learning since the last visit. Returns what it brought and any new stage. */
+function collectStudy(p) {
+  const got = pendingStudy(p);
+  p.study = studyTotals();
+  if (!got.coins && !got.wisdom) return null;
+  const before = stageOf(p);
+  p.coins += got.coins;
+  p.wisdom = (p.wisdom ?? 0) + got.wisdom;
+  p.brain = clamp(p.brain + got.right * STUDY.brainPerRight + got.lessons * STUDY.brainPerLesson);
+  const grew = stageOf(p) > before;
+  if (grew) p.coins += STAGE_COINS;
+  return { ...got, grew };
+}
 
 /** Pets from the first version had fewer settings. */
 function fill(p) {
@@ -104,6 +158,8 @@ function fill(p) {
   p.foodAt ??= 0;
   p.wear ??= {};
   p.owned ??= [];
+  p.wisdom ??= 0;
+  p.brain ??= 60;
   return p;
 }
 
@@ -120,7 +176,7 @@ function catchUp(p, now = Date.now()) {
 
 function mood(p) {
   if (p.asleep) return 'sleep';
-  const avg = (p.food + p.fun + p.clean + p.energy) / 4;
+  const avg = NEEDS.reduce((s, [k]) => s + p[k], 0) / NEEDS.length;
   return avg >= 65 ? 'happy' : avg >= 38 ? 'ok' : 'sad';
 }
 
@@ -128,7 +184,7 @@ function mood(p) {
 function wish(p) {
   if (p.asleep) return null;
   const low = NEEDS.map(([k]) => [k, p[k]]).filter(([, v]) => v < 35).sort((a, b) => a[1] - b[1])[0];
-  return low ? { food: '🍎', fun: '🎈', clean: '🛁', energy: '💤' }[low[0]] : null;
+  return low ? { food: '🍎', fun: '🎈', clean: '🛁', energy: '💤', brain: '📚' }[low[0]] : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -166,6 +222,24 @@ function tail(kind, [main, light, dark]) {
     case 'dragon': return `<path d="M30 150 Q-2 120 16 96 Q34 118 50 128 Z" fill="${dark}" opacity="0.75"/><path d="M210 150 Q242 120 224 96 Q206 118 190 128 Z" fill="${dark}" opacity="0.75"/><path class="tail" d="M186 208 Q228 214 228 178" stroke="${main}" stroke-width="14" fill="none" stroke-linecap="round"/><path d="M220 182 L230 160 L238 184 Z" fill="#ffe27a"/>`;
     default: return '';
   }
+}
+
+/** Glasses drawn round the pet's own eyes (an emoji would never sit on them). */
+function glassesSvg(kind) {
+  const shades = kind === 'shades';
+  const frame = shades ? '#1d1424' : '#5b3a4f';
+  const lens = (x) => shades
+    ? `<rect x="${x - 25}" y="117" width="50" height="40" rx="15" fill="#1d1424" opacity="0.9"/><path d="M${x - 15} 127 L${x - 4} 124" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`
+    : `<circle cx="${x}" cy="138" r="26" fill="#fff" opacity="0.16"/>`;
+  const rim = (x) => (shades
+    ? `<rect x="${x - 25}" y="117" width="50" height="40" rx="15" fill="none" stroke="${frame}" stroke-width="4.5"/>`
+    : `<circle cx="${x}" cy="138" r="26" fill="none" stroke="${frame}" stroke-width="4.5"/>`);
+  return `
+    <g class="wear-face wear-${kind}">
+      <path d="M38 128 L64 132 M176 132 L202 128" stroke="${frame}" stroke-width="4" stroke-linecap="round"/>
+      ${lens(90)}${lens(150)}${rim(90)}${rim(150)}
+      <path d="M114 134 Q120 127 126 134" stroke="${frame}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    </g>`;
 }
 
 /**
@@ -242,7 +316,7 @@ export function petSvg(p, { size = '', expr = null } = {}) {
           <g class="mouth">${mouth}</g>
         </g>
         ${p.wear?.hat ? `<text class="wear-hat" x="120" y="${hatY}" text-anchor="middle" font-size="58">${shopItem(p.wear.hat).icon}</text>` : ''}
-        ${p.wear?.face ? `<text class="wear-face" x="120" y="165" text-anchor="middle" font-size="86">${shopItem(p.wear.face).icon}</text>` : ''}
+        ${p.wear?.face ? glassesSvg(p.wear.face) : ''}
       </g>
     </svg>`;
 }
@@ -299,6 +373,7 @@ function viewPet(opts = {}) {
   if (!p) return viewAdopt();
   fill(p);
   catchUp(p);
+  const study = collectStudy(p);
   let gift = 0;
   if (p.gift !== dayKey()) {
     p.gift = dayKey();
@@ -320,11 +395,12 @@ function viewPet(opts = {}) {
         <div class="pet-level" title="Poziom przyjaźni" style="--p:${Math.round(levelProgress(p.love) * 100)}%"><b>${level(p.love)}</b></div>
         ${NEEDS.map(([k, icon, label]) => `<div class="gauge need-${k}" title="${label}" style="--v:${Math.round(p[k])}%"><span>${icon}</span></div>`).join('')}
       </div>
+      ${growthHtml(p)}
       <section class="pet-room room-${p.tab} ${p.wall ? `wall-${p.wall}` : ''} ${p.asleep ? 'night' : ''}">
         <div class="room-decor" aria-hidden="true"></div>
         ${p.asleep ? '' : '<button class="room-arrow prev" data-act="step:-1" aria-label="Poprzedni pokój">‹</button><button class="room-arrow next" data-act="step:1" aria-label="Następny pokój">›</button>'}
         <div class="pet-wish" hidden></div>
-        <div class="pet-stage">${petSvg(p)}</div>
+        <div class="pet-stage" style="--grow:${stageInfo(p).scale}">${petSvg(p)}</div>
         <div class="pet-zzz" aria-hidden="true">${p.asleep ? '<span>z</span><span>Z</span><span>z</span>' : ''}</div>
         <div class="pet-fx" aria-hidden="true"></div>
       </section>
@@ -364,7 +440,8 @@ function viewPet(opts = {}) {
       const s = shopItem(id);
       if (!s) return;
       if (!p.owned.includes(id)) {
-        if (p.coins < s.price) return say('Za mało monet. Zarób je w pokoju zabaw! 🎮');
+        if (locked(p, s)) return say(`To będzie od etapu ${STAGES[s.stage - 1].icon} ${STAGES[s.stage - 1].name}. Ucz się, żeby urosnąć! 📚`);
+        if (p.coins < s.price) return say('Za mało monet. Zrób lekcję albo zagraj w pokoju zabaw! 📚🎮');
         p.coins -= s.price;
         p.owned.push(id);
         tone([784, 988, 1319], { step: 0.07 });
@@ -375,10 +452,26 @@ function viewPet(opts = {}) {
       viewPet();
     },
   });
-  wire(p, { gift, hello: opts.hello });
+  wire(p, { gift, study, hello: opts.hello });
+}
+
+/** The growth bar: the stage, and how much knowledge the next one needs. */
+function growthHtml(p) {
+  const n = stageOf(p);
+  const now = STAGES[n - 1];
+  const next = STAGES[n];
+  const w = p.wisdom ?? 0;
+  const progress = next ? (w - now.at) / (next.at - now.at) : 1;
+  return `
+    <a class="pet-growth" href="#/" title="Wiedza rośnie z nauki">
+      <span class="growth-stage">${now.icon} <b>${now.name}</b> <small>etap ${n}/${STAGES.length}</small></span>
+      <span class="growth-bar"><i style="width:${Math.round(progress * 100)}%"></i></span>
+      <small class="growth-next">${next ? `📚 ${w}/${next.at} wiedzy do etapu ${next.icon} ${next.name} · rośnie z każdą lekcją` : `📚 ${w} wiedzy · najmądrzejszy zwierzaczek!`}</small>
+    </a>`;
 }
 
 function roomTip(p) {
+  if (p.brain < 35) return '📚 Tęskni za nauką! Zrób lekcję, a dostaniesz monety i wiedzę.';
   return {
     kitchen: 'Przeciągnij jedzenie do buzi albo je dotknij. 😋',
     bath: 'Pocieraj zwierzaczka palcem, a potem spłucz pianę. 🫧',
@@ -397,10 +490,10 @@ function barHtml(p) {
       return `
         <div class="food-carousel">
           <button class="food-side" data-act="food:-1" aria-label="Poprzednie">${foodIcon(prev, p)}</button>
-          <div class="food-card" data-food="${f.id}" role="button" tabindex="0" aria-label="${f.name}">
+          <div class="food-card ${locked(p, f) ? 'locked' : ''}" data-food="${f.id}" role="button" tabindex="0" aria-label="${f.name}">
             <span class="food-icon">${foodIcon(f, p)}</span>
             <b>${f.name}</b>
-            <small>${f.price ? `🪙 ${f.price}` : 'za darmo'} · +${f.food} 🍗${f.fun ? ` +${f.fun} 💖` : ''}</small>
+            <small>${locked(p, f) ? `🔒 od etapu ${STAGES[f.stage - 1].icon} ${STAGES[f.stage - 1].name}` : `${f.price ? `🪙 ${f.price}` : 'za darmo'} · +${f.food} 🍗${f.fun ? ` +${f.fun} 💖` : ''}`}</small>
           </div>
           <button class="food-side" data-act="food:1" aria-label="Następne">${foodIcon(next, p)}</button>
         </div>`;
@@ -410,19 +503,21 @@ function barHtml(p) {
     case 'bed':
       return `<button class="lamp-btn ${p.asleep ? 'off' : ''}" data-act="lamp">${p.asleep ? '☀️ Zapal światło' : '💡 Zgaś światło'}</button>`;
     case 'play': {
-      const quiz = quickQuestions(scopeCourses('all')).length >= 4;
+      const quiz = quickQuestions(scopeCourses('all')).length >= 2;
       return `
         <div class="play-games">
           <button class="play-game g-catch" data-act="game:catch"><span>🍓</span><b>Łap smakołyki</b><small>Monety za złapane</small></button>
           <button class="play-game g-balloons" data-act="game:balloons"><span>🎈</span><b>Balony</b><small>Przebijaj balony!</small></button>
-          ${quiz ? '<button class="play-game g-quiz" data-act="game:quiz"><span>📚</span><b>Zadanie</b><small>🪙 8 za dobrą odpowiedź</small></button>' : ''}
+          ${quiz ? '<button class="play-game g-quiz" data-act="game:quiz"><span>📚</span><b>Zadanie</b><small>🪙 8 za dobrą odpowiedź</small></button>' : '<a class="play-game g-quiz off" href="#/"><span>📚</span><b>Zadanie</b><small>Po pierwszej lekcji</small></a>'}
         </div>`;
     }
     case 'closet': {
       const item = (s) => {
         const owned = p.owned.includes(s.id);
         const on = s.slot === 'wall' ? p.wall === s.id : p.wear[s.slot] === s.id;
-        return `<button class="tray-item ${on ? 'on' : ''}" data-act="item:${s.id}" data-item="${s.id}"><span>${s.icon}</span><small>${owned ? (on ? 'założone' : (s.name ?? 'twoje')) : `🪙 ${s.price}`}</small></button>`;
+        const lock = !owned && locked(p, s);
+        const label = lock ? `🔒 etap ${s.stage}` : owned ? (on ? 'założone' : (s.name ?? 'twoje')) : `🪙 ${s.price}`;
+        return `<button class="tray-item ${on ? 'on' : ''} ${lock ? 'locked' : ''}" data-act="item:${s.id}" data-item="${s.id}"><span>${s.icon}</span><small>${label}</small></button>`;
       };
       return `
         <div class="closet">
@@ -444,7 +539,7 @@ function barHtml(p) {
 }
 
 /** Everything alive in a room: eyes follow the finger, stroking, the thought bubble. */
-function wire(p, { gift, hello }) {
+function wire(p, { gift, study, hello }) {
   const room = document.querySelector('.pet-room');
   const stage = room.querySelector('.pet-stage');
   const fx = room.querySelector('.pet-fx');
@@ -505,7 +600,17 @@ function wire(p, { gift, hello }) {
   }
   if (p.tab === 'kitchen') wireKitchen(p);
 
-  if (gift) {
+  if (study?.grew) {
+    const st = stageInfo(p);
+    room.insertAdjacentHTML('beforeend', `<div class="done-burst" aria-hidden="true">${confetti(24)}</div>`);
+    float(fx, room, null, `${st.icon} ${st.name}! +${STAGE_COINS} 🪙`, 'big');
+    tone([392, 523, 659, 784, 1047, 1319], { step: 0.1, length: 0.3 });
+    say(`Dzięki twojej nauce ${p.name} rośnie! Nowy etap: ${st.name}. Za naukę: +${study.coins + STAGE_COINS} 🪙. Sprawdź nowości w kuchni i szafie! 🎉`);
+  } else if (study) {
+    float(fx, room, null, `📚 +${study.coins} 🪙`, 'big');
+    tone([523, 659, 784, 1047], { step: 0.1, length: 0.2 });
+    say(`Dzięki za naukę! ${study.right} ${plural(study.right, 'dobra odpowiedź', 'dobre odpowiedzi', 'dobrych odpowiedzi')}: +${study.coins} 🪙 i +${study.wisdom} wiedzy.${gift ? ` I prezent na dziś: +${gift} 🪙! 🎁` : ''}`);
+  } else if (gift) {
     float(fx, room, null, `🎁 +${gift} 🪙`, 'big');
     tone([523, 659, 784, 1047], { step: 0.1, length: 0.2 });
     say(`Prezent na dziś: ${gift} monet! 🪙`);
@@ -660,9 +765,13 @@ function feed(p, f, from) {
     svg.classList.add('nope');
     return say('Brzuszek pełny! Może później 😊');
   }
+  if (locked(p, f)) {
+    face(p, null);
+    return say(`${f.icon} ${f.name}: od etapu ${STAGES[f.stage - 1].icon} ${STAGES[f.stage - 1].name}. Ucz się, żeby urosnąć! 📚`);
+  }
   if (p.coins < f.price) {
     face(p, null);
-    return say('Za mało monet. Zarób je w pokoju zabaw! 🎮');
+    return say('Za mało monet. Zrób lekcję albo zagraj w pokoju zabaw! 📚🎮');
   }
   eating = true;
   p.coins -= f.price;
@@ -961,14 +1070,15 @@ function startQuiz() {
   const q = questions[Math.floor(Math.random() * questions.length)];
   el.innerHTML = `
     <div class="pet-quiz">
-      <p class="muted small">Dobra odpowiedź: 🪙 8</p>
+      <p class="muted small">Dobra odpowiedź: 🪙 8 i 📚 wiedza</p>
       <div class="game-q"></div>
       <div class="options game-options"></div>
     </div>`;
   ask(el, q, 0, ({ ok }) => {
     if (ok) {
       p.coins += 8;
-      care(p, { fun: 5 }, 2);
+      p.wisdom += 1;
+      care(p, { fun: 5, brain: 6 }, 2);
       tone([523, 784, 1047], { step: 0.08 });
       say('Brawo! +8 monet 🪙');
     } else {

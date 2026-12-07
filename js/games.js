@@ -11,17 +11,19 @@ import { syncSoon } from './classroom.js';
 import { isActive } from './srs.js';
 import { subjectIcon } from './ui.js';
 import { questCard } from './quest.js';
-import { petSvg } from './pet.js';
+import { petSvg, pendingStudy, stageOf } from './pet.js';
 
 /** The pet game needs no tasks: its card is always there. */
 function petCard() {
   const p = state.pet;
+  const got = pendingStudy(p);
   return `
     <a class="pet-card" href="#/pet">
       <span class="pet-card-art">${p ? petSvg(p, { size: 'small' }) : '🐾'}</span>
       <span class="game-text">
         <b>${p ? esc(p.name) : 'Zwierzaczek'}</b>
-        <span>${p ? 'Zajrzyj do swojego zwierzaczka: karmienie, kąpiel, zabawa i stroje.' : 'Zaadoptuj zwierzaczka i opiekuj się nim. Bez zadań, dla każdego!'}</span>
+        <span>${p ? 'Rośnie z każdą lekcją. Karmienie, kąpiel, zabawa i stroje.' : 'Zaadoptuj zwierzaczka. Rośnie, kiedy się uczysz!'}</span>
+        ${got?.coins ? `<span class="game-best">📚 Za naukę czeka +${got.coins} 🪙</span>` : p ? `<span class="game-best">Etap ${stageOf(p)}</span>` : ''}
       </span>
     </a>`;
 }
@@ -110,9 +112,19 @@ export function awardXp(right) {
 
 const clozeText = (q) => q.replace('___', '…');
 
-/** Games ask only about tasks the student has met in a lesson (or passed in a skip test). */
-const learned = (it) => !!it.srs;
-export const learnedCount = (courses) => courses.reduce((n, c) => n + c.items.filter(learned).length, 0);
+/**
+ * Games ask only about what the student has met: a task practised in a lesson (or passed in a
+ * skip test), or one whose topic's lesson they have read.
+ */
+const topicKey = (s) => String(s || 'Ogólne').trim().toLowerCase();
+function learnedIn(course) {
+  const read = new Set((course.lessons || []).filter((l) => l.read).map((l) => topicKey(l.concept)));
+  return (it) => !!it.srs || read.has(topicKey(it.concept));
+}
+export const learnedCount = (courses) => courses.reduce((n, c) => n + c.items.filter(learnedIn(c)).length, 0);
+/** Fewest questions (and memory pairs) a game needs. */
+export const MIN_QUESTIONS = 4;
+const MIN_PAIRS = 3;
 
 /** Quick one-tap questions: { q, options, answer, course, kicker, hard, id }, from learned tasks only. */
 export function quickQuestions(courses, { maxOption = 140 } = {}) {
@@ -121,6 +133,7 @@ export function quickQuestions(courses, { maxOption = 140 } = {}) {
     if (q.options.every((o) => o.length <= maxOption)) out.push({ kicker: '', ...q, course, id: it.id, hard: it.difficulty ?? 2, explain: it.explain ?? '' });
   };
   for (const course of courses) {
+    const learned = learnedIn(course);
     for (const it of course.items) {
       if (!learned(it)) continue;
       if (it.type === 'truefalse') add({ q: it.q, options: ['Prawda', 'Fałsz'], answer: it.answer ? 0 : 1, kicker: 'Prawda czy fałsz?' }, course, it);
@@ -170,6 +183,7 @@ export function memoryPairs(courses) {
   // Every pairing the tasks know, learned or not, so no card can rightly go with two others in one game.
   const candidates = [];
   for (const course of courses) {
+    const learned = learnedIn(course);
     for (const it of shuffle(course.items)) {
       const add = (a, b) => candidates.push([a, b, learned(it)]);
       if (it.type === 'match') {
@@ -217,7 +231,7 @@ function viewGames() {
   const list = scopeCourses(g.scope);
   const questions = quickQuestions(list).length;
   const met = learnedCount(list);
-  const ready = { sprint: questions >= 6, rope: questions >= 6, memory: memoryPairs(list).length >= 4 };
+  const ready = { sprint: questions >= MIN_QUESTIONS, rope: questions >= MIN_QUESTIONS, memory: memoryPairs(list).length >= MIN_PAIRS };
   const sorted = [...courses].sort((a, b) => Number(isActive(b)) - Number(isActive(a)) || a.testDate.localeCompare(b.testDate));
   const xpLeft = xpLeftToday();
 
@@ -243,7 +257,7 @@ function viewGames() {
                   <span>${info.about}</span>
                   ${ready[id]
                     ? `<span class="game-best">${best ? `${starsHtml(best.stars)} Rekord: ${best.score} pkt` : 'Jeszcze nie grano'}</span>`
-                    : `<span class="game-best">${met < 6 ? 'Najpierw zrób lekcję: gry pytają tylko o to, co już było.' : `Za mało przerobionych zadań${id === 'memory' ? ' z krótkimi odpowiedziami' : ''}. Zrób kolejną lekcję.`}</span>`}
+                    : `<span class="game-best">${met < MIN_QUESTIONS ? 'Przeczytaj pierwszą lekcję, a gra się odblokuje. Pyta tylko o to, co już było.' : `Za mało przerobionych zadań${id === 'memory' ? ' z krótkimi odpowiedziami' : ''}. Zrób kolejną lekcję.`}</span>`}
                 </span>
               </a>`;
           }).join('')}

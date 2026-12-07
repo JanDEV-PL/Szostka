@@ -35,7 +35,7 @@ await page.waitForSelector('.course-hero');
 await page.goto(`${BASE}?g0#/`);
 await page.click('.tabbar a:has-text("Gry")');
 await page.waitForSelector('.game-cards');
-check((await page.$$('.game-card[href]')).length === 0 && /Najpierw zrób lekcję/.test(await page.textContent('.game-cards')), 'before any lesson the games wait for one');
+check((await page.$$('.game-card[href]')).length === 0 && /Przeczytaj pierwszą lekcję/.test(await page.textContent('.game-cards')), 'before any lesson the games wait for one');
 await learn(page, 3);
 const fromLearned = await page.evaluate(() => Promise.all([import('./js/games.js'), import('./js/store.js')]).then(([g, { state }]) => {
   const met = state.courses[0].items.filter((it) => it.srs);

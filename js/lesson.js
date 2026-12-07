@@ -6,6 +6,7 @@ import { applyReview, taskCost, streak, guessChance } from './srs.js';
 import { state, logToday, save, profileStats, levelInfo, recordSession, lessonsFor } from './store.js';
 import { syncSoon } from './classroom.js';
 import { courseColor } from './charts.js';
+import { pendingStudy } from './pet.js';
 
 const RETRY_GAP = 3;
 const MAX_RETRIES = 2;
@@ -411,6 +412,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
           <div class="level-bar"><i style="width:${Math.round((levelUp ? 0 : before.progress) * 100)}%" data-to="${Math.round(lvl.progress * 100)}"></i></div>
         </div>
         <p class="done-streak">🔥 ${s} ${s === 1 ? 'dzień' : 'dni'} z rzędu</p>
+        ${petNote()}
       </div>`;
     animateDone(body);
     foot.className = 'lesson-foot';
@@ -418,6 +420,13 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
       <button class="btn btn-ghost" data-l="again">Jeszcze jedna</button>
       <button class="btn btn-primary" data-l="home">Gotowe</button>`;
     foot.querySelector('[data-l="home"]').focus();
+  }
+
+  /** What the pet gets for the learning: it collects it on the next visit. */
+  function petNote() {
+    const got = pendingStudy(state.pet);
+    if (!got?.coins) return '';
+    return `<p class="done-pet">🐾 ${esc(state.pet.name)} czeka na <b>+${got.coins} 🪙</b> i <b>+${got.wisdom}</b> wiedzy. Zajrzyj w Grach!</p>`;
   }
 
   function sound(ok) {

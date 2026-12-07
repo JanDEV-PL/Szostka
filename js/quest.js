@@ -9,7 +9,7 @@ import { render, go, topbar } from './ui.js';
 import { esc, shuffle } from './util.js';
 import { confetti } from './lesson.js';
 import {
-  games, scopeCourses, quickQuestions, deck, sfx, tone, popup, shake, later, frame, ask, starsHtml, awardXp,
+  games, scopeCourses, quickQuestions, deck, sfx, tone, popup, shake, later, frame, ask, starsHtml, awardXp, MIN_QUESTIONS,
 } from './games.js';
 
 export const questRoutes = [
@@ -165,7 +165,7 @@ export function questCard(scope, ready) {
       <span class="game-text">
         <b>Wyprawa</b>
         <span>Biegaj po planszach, zbieraj monety i pokonuj potwory dobrymi odpowiedziami.</span>
-        <span class="game-best">${ready ? (q.level > 1 ? `Poziom ${q.level} · ${starsHtml(1, 1)} ${stars}` : 'Zacznij od poziomu 1') : 'Najpierw zrób lekcję: wyprawa pyta tylko o to, co już było.'}</span>
+        <span class="game-best">${ready ? (q.level > 1 ? `Poziom ${q.level} · ${starsHtml(1, 1)} ${stars}` : 'Zacznij od poziomu 1') : 'Przeczytaj pierwszą lekcję, a wyprawa się odblokuje.'}</span>
       </span>
     </a>`;
 }
@@ -211,7 +211,7 @@ function viewLevel(scope, num) {
   const courses = scopeCourses(scope);
   if (!courses.length || n > quest().level) return go(`#/quest/${scope}`, { replace: true });
   const questions = quickQuestions(courses);
-  if (questions.length < 4) return go('#/games', { replace: true });
+  if (questions.length < MIN_QUESTIONS) return go('#/games', { replace: true });
   render('');
   playLevel(document.querySelector('#app'), scope, makeLevel(n), deck(questions));
 }

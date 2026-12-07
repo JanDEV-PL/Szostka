@@ -96,7 +96,7 @@ await page.click('.food-card');
 await page.clock.runFor(2000);
 check((await pet(page)).coins === 17 && /pełny/.test(await page.textContent('.pet-tip')), 'a full pet does not eat');
 // Nothing is bought without the coins.
-await setPet(page, { food: 30, coins: 1 });
+await setPet(page, { food: 30, coins: 1, foodAt: 0 });
 await page.click('[data-act="room:kitchen"]');
 for (let i = 0; i < 3; i++) await page.click('[data-act="food:1"]');
 await page.click('.food-card');
@@ -142,6 +142,11 @@ await page.click('[data-item=bow]');
 p = await pet(page);
 check(!p.wear.hat && p.coins === 85 && !(await page.$('.pet-stage .wear-hat')), 'taken off, not paid again');
 await page.click('[data-item=bow]');
+// The star wallpaper opens at the fourth growth stage.
+await page.click('[data-item=stars]');
+check(!(await pet(page)).owned.includes('stars') && /od etapu/.test(await page.textContent('.pet-tip')) && (await pet(page)).coins === 85, 'locked until the pet grows');
+await setPet(page, { wisdom: 250 });
+await room(page, 'closet');
 await page.click('[data-item=stars]');
 await page.waitForSelector('.pet-room.wall-stars');
 check((await pet(page)).wall === 'stars' && (await pet(page)).coins === 55, 'star wallpaper for 30 coins');
@@ -152,10 +157,29 @@ await page.waitForSelector('.pet-stage .pet-svg.kind-cat');
 p = await pet(page);
 check(p.color === 'mint' && p.eyes === 'green' && p.kind === 'cat' && p.coins === 55 && p.wear.hat === 'bow', 'colour, eyes and kind are free; the bow stays');
 await page.screenshot({ path: `${OUT}/p04-closet.png`, fullPage: true });
-await setPet(page, { coins: 5 });
+await setPet(page, { coins: 5, wisdom: 900 });
 await page.click('[data-act="room:closet"]');
 await page.click('[data-item=crown]');
 check(!(await pet(page)).owned.includes('crown') && /Za mało monet/.test(await page.textContent('.pet-tip')), 'the crown needs more coins');
+
+// Learning feeds the pet: right answers and lessons bring coins and knowledge, knowledge grows it.
+await setPet(page, { coins: 0, wisdom: 20, study: { right: 0, lessons: 0 }, brain: 10 });
+await page.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
+  state.log['2026-12-01'] = { ...(state.log['2026-12-01'] ?? {}), correct: 12 };
+  state.history.push({ at: Date.now(), sec: 60, n: 12, ok: 12, xp: 0, courses: {} }, { at: Date.now(), sec: 60, n: 1, ok: 1, xp: 0, courses: {} });
+  flush();
+}));
+const seen = await page.evaluate(() => import('./js/store.js').then(({ state }) => ({ right: Object.values(state.log).reduce((n, d) => n + (d.correct || 0), 0), lessons: state.history.length })));
+await setPet(page, { study: { right: seen.right - 12, lessons: seen.lessons - 2 } });
+await page.goto(`${BASE}?p2#/pet`);
+await page.waitForSelector('.pet-growth');
+p = await pet(page);
+check(p.wisdom === 20 + 12 + 10 && p.coins === 12 + 6 + 20 && p.brain > 10, `paid for learning and grew: wisdom ${p.wisdom}, coins ${p.coins}`);
+check(/Brzdąc/.test(await page.textContent('.pet-growth')) && /rośnie/.test(await page.textContent('.pet-tip')), 'the new stage is shown and celebrated');
+await page.reload();
+await page.waitForSelector('.pet-growth');
+check((await pet(page)).coins === 38, 'paid once');
+await page.screenshot({ path: `${OUT}/p04b-growth.png` });
 
 // Bed: lights out, night in the room, the other rooms wait; energy comes back with time.
 await setPet(page, { energy: 30, coins: 30 });
@@ -188,7 +212,7 @@ await page.screenshot({ path: `${OUT}/p06-sad.png` });
 
 // Playroom: too tired to play, then balloons and catching for coins.
 await room(page, 'play');
-check(!(await page.$('.g-quiz')), 'no question without tasks');
+check(!(await page.$('.g-quiz[data-act]')), 'no question without tasks');
 await setPet(page, { energy: 10 });
 await page.click('[data-act="game:balloons"]');
 check(!(await page.$('.catch-game')) && /energii/.test(await page.textContent('.pet-tip')), 'too tired to play');
@@ -245,10 +269,10 @@ await page.click('text=Dodaj do moich');
 await page.waitForSelector('.course-hero');
 await page.goto(`${BASE}#/pet`);
 await page.waitForSelector('.pet-room.room-play');
-check(!(await page.$('.g-quiz')), 'no question before the tasks were met in a lesson');
+check(!(await page.$('.g-quiz[data-act]')), 'no question before the tasks were met in a lesson');
 await learn(page);
 await page.click('[data-act="room:play"]');
-await page.waitForSelector('.g-quiz');
+await page.waitForSelector('.g-quiz[data-act]');
 await page.click('[data-act="game:quiz"]');
 await page.waitForSelector('.pet-quiz .game-q h3');
 const { key } = gameKey('chemia-atom');
@@ -270,7 +294,7 @@ await page.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
 await page.reload();
 await page.waitForSelector('.pet-room.room-kitchen');
 p = await pet(page);
-check(p.color === 'peach' && p.eyes === 'brown' && p.wear.hat === 'bow' && p.coins === 17 && !!(await page.$('.pet-stage .kind-bunny')), 'an old pet is moved over with its things');
+check(p.color === 'peach' && p.eyes === 'brown' && p.wear.hat === 'bow' && p.coins >= 17 && p.coins <= 17 + 60 && !!p.study && !!(await page.$('.pet-stage .kind-bunny')), 'an old pet is moved over with its things');
 
 console.log('errors', JSON.stringify(errors));
 await b.close();
