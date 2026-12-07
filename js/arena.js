@@ -219,16 +219,16 @@ function fight(app, courses, n, done, scope) {
       }
       if (f.frozen && ok) f.frozen--;
       paint();
-      later(app, nextQuestion, ok ? 700 : 1600);
+      later(screen, nextQuestion, ok ? 700 : 1600);
     });
     const shownAt = performance.now();
     const opts = body.querySelector('.game-options');
     if (boss.habit === 'hide') {
       opts.classList.add('hidden-opts');
-      later(app, () => opts.classList.remove('hidden-opts'), 1100);
+      later(screen, () => opts.classList.remove('hidden-opts'), 1100);
     }
     if (boss.habit === 'shuffle' && Math.random() < 0.5) {
-      later(app, () => {
+      later(screen, () => {
         if (opts.querySelector('.option:disabled')) return;
         const kids = [...opts.children];
         kids.reverse().forEach((k) => opts.append(k));
@@ -269,7 +269,7 @@ function fight(app, courses, n, done, scope) {
       a.stars[n] = Math.max(a.stars[n] ?? 0, stars);
       save();
     }
-    later(app, () => done({
+    later(screen, () => done({
       score: Math.round(f.dealt) + (won ? 500 + 100 * n : 0),
       right: f.right,
       stars,
@@ -291,7 +291,7 @@ function fight(app, courses, n, done, scope) {
     // The boss's own clock.
     let last = performance.now();
     const tick = (t) => {
-      if (!app.isConnected || f.over) return;
+      if (!screen.isConnected || f.over) return;
       const dt = document.hidden ? 0 : Math.min(0.1, (t - last) / 1000);
       last = t;
       f.clock += dt;

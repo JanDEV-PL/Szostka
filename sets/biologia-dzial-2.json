@@ -506,8 +506,12 @@
     },
     {
       "type": "match",
-      "q": "Z jakich cukrów prostych powstaje ten dwucukier?",
+      "q": "Połącz dwucukier z cukrami prostymi, z których powstaje",
       "pairs": [
+        [
+          "Sacharoza",
+          "Glukoza + fruktoza"
+        ],
         [
           "Laktoza",
           "Glukoza + galaktoza"
@@ -520,7 +524,7 @@
       "difficulty": 2,
       "concept": "Węglowodany",
       "explain": "Laktoza to cukier mleka, a maltoza – cukier słodowy.",
-      "hint": "Każdy dwucukier rozkłada się na dwa cukry proste. Laktoza to cukier mleczny, maltoza słodowy, a sacharoza buraczany."
+      "hint": "Dwucukier powstaje z połączenia dwóch cukrów prostych. Sacharoza to cukier z buraków i trzciny, laktoza to cukier mleczny, a maltoza to cukier słodowy (powstaje przy rozkładzie skrobi)."
     },
     {
       "type": "choice",
@@ -1291,6 +1295,10 @@
     {
       "type": "error",
       "q": "Cząsteczka wody jest dipolem: przy atomie tlenu ma ładunek częściowo dodatni."
+    },
+    {
+      "type": "match",
+      "q": "Z jakich cukrów prostych powstaje ten dwucukier?"
     }
   ],
   "retiredLessons": [

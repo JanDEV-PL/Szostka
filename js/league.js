@@ -4,12 +4,13 @@
 import { state, save } from './store.js';
 import {
   TIERS, connectFriends, leaveFriends, fetchLeague, addFriend, removeFriend, inviteLink, parseFriendInvite,
-  formatCode, daysLeft, pushMe,
+  formatCode, daysLeft, pushMe, fetchFriendsOf,
 } from './friends.js';
 import { readFirebaseConfig, normalizeDbUrl, normalizeApiKey, loadRules } from './classroom.js';
 import { render, go, nav, topbar, toast, spinner, ask } from './ui.js';
 import { profileFields, saveProfile, avatarHtml } from './profile.js';
 import { esc, $, copyText, plural } from './util.js';
+import { showPerson } from './person.js';
 
 export const leagueRoutes = [
   [/^#\/league$/, () => go((state.leagueTab ?? (state.classroom ? 'class' : 'friends')) === 'class' ? '#/class' : '#/friends', { replace: true })],
@@ -36,7 +37,14 @@ async function copyRules() {
   }
 }
 
-export const tierHtml = (t, cls = '') => `<span class="tier ${cls} tier-${t}" title="Liga ${TIERS[t].name}">${TIERS[t].icon}</span>`;
+// A rank is a shield in the league's colour, not a medal: a bronze medal next to the leader
+// read as "third place".
+const SHIELD = [['#92400e', '#f59e0b'], ['#475569', '#e2e8f0'], ['#a16207', '#fde047'], ['#0e7490', '#a5f3fc'], ['#6d28d9', '#f0abfc']];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+export const tierHtml = (t, cls = '') => `<span class="tier ${cls} tier-${t}" title="Liga ${TIERS[t].name}" aria-label="Liga ${TIERS[t].name}">
+  <svg viewBox="0 0 24 28" aria-hidden="true"><defs><linearGradient id="tier-g${t}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${SHIELD[t][1]}"/><stop offset="1" stop-color="${SHIELD[t][0]}"/></linearGradient></defs>
+  <path d="M12 1.5 21.5 5v8c0 6.5-4.3 11.2-9.5 13.5C6.8 24.2 2.5 19.5 2.5 13V5Z" fill="url(#tier-g${t})" stroke="#fff" stroke-width="1.6"/>
+  <text x="12" y="17.5" text-anchor="middle" font-size="${t > 2 ? 7.5 : 9}" font-weight="900" fill="#fff" stroke="${SHIELD[t][0]}" stroke-width="0.6" paint-order="stroke">${ROMAN[t]}</text></svg></span>`;
 
 // ---------------------------------------------------------------------------
 // The league
@@ -88,6 +96,10 @@ async function viewFriends() {
       f.result.seen = true;
       save();
       $('.week-result')?.remove();
+    },
+    person: (id) => {
+      const p = people?.find((x) => x.id === id);
+      if (p) showPerson(p, people.find((x) => x.me), { friendsOf: fetchFriendsOf });
     },
     unfriend: async (id) => {
       const p = people?.find((x) => x.id === id);
@@ -202,11 +214,11 @@ export function leagueListHtml(people, { extra = () => '', who = 'ty i twoi znaj
   return `${live ? standHtml(people) : ''}
     <ol class="ranking league-list">
       ${people.map((p) => `
-        <li class="${p.me ? 'me' : ''} ${!live ? '' : p.move > 0 ? 'zone-up' : p.move < 0 ? 'zone-down' : ''}">
-          <span class="rank">${p.place}</span>
-          <span class="r-avatar">${avatarHtml(p)}${online && p.updated && Date.now() - p.updated < 5 * 60_000 ? '<i class="online" title="Uczy się teraz"></i>' : ''}</span>
+        <li data-act="person:${esc(p.id)}" title="Zobacz profil" class="r-row ${p.me ? 'me' : ''} ${!live ? '' : p.move > 0 ? 'zone-up' : p.move < 0 ? 'zone-down' : ''}">
+          <span class="rank">${live && p.place <= 3 ? `<span class="rank-medal" title="${p.place}. miejsce">${['🥇', '🥈', '🥉'][p.place - 1]}</span>` : p.place}</span>
+          <span class="r-avatar">${avatarHtml(p)}<span class="r-tier">${tierHtml(p.tier)}</span>${online && p.updated && Date.now() - p.updated < 5 * 60_000 ? '<i class="online" title="Uczy się teraz"></i>' : ''}</span>
           <span class="r-main">
-            <b>${esc(p.name)}${p.me ? ' (ty)' : ''}${p.owner ? ' <span title="Założyciel klasy">👑</span>' : ''} ${tierHtml(p.tier)}</b>
+            <b>${esc(p.name)}${p.me ? ' (ty)' : ''}${p.owner ? ' <span title="Założyciel klasy">👑</span>' : ''}</b>
             ${p.motto ? `<span class="r-motto">„${esc(p.motto)}”</span>` : ''}
             <span class="muted small">Poziom ${p.level}${p.streak ? ` · 🔥 ${p.streak}` : ''}</span>
             <span class="r-bar"><i style="width:${Math.round((p.weekXp / top) * 100)}%"></i></span>
@@ -215,7 +227,7 @@ export function leagueListHtml(people, { extra = () => '', who = 'ty i twoi znaj
           ${extra(p)}
         </li>`).join('')}
     </ol>
-    <p class="muted small center">XP z tego tygodnia. W nocy z soboty na niedzielę ${up === 1 ? 'pierwsze miejsce awansuje' : `${up} pierwsze miejsca awansują`} do wyższej ligi${down ? `, ${down === 1 ? 'ostatnie spada' : `${down} ostatnie spadają`}` : ''}; kto nic nie zdobędzie, też spada. Liga to twoja ranga (ikonka przy imieniu): wszyscy grają w jednej tabeli, więc nie potrzebujesz nikogo na swoim poziomie. W tabeli: ${who}.</p>`;
+    <p class="muted small center">XP z tego tygodnia. W nocy z soboty na niedzielę ${up === 1 ? 'pierwsze miejsce awansuje' : `${up} pierwsze miejsca awansują`} do wyższej ligi${down ? `, ${down === 1 ? 'ostatnie spada' : `${down} ostatnie spadają`}` : ''}; kto nic nie zdobędzie, też spada. Liga to twoja ranga (tarcza przy avatarze): wszyscy grają w jednej tabeli, więc nie potrzebujesz nikogo na swoim poziomie. W tabeli: ${who}.</p>`;
 }
 
 function leagueHtml(people) {

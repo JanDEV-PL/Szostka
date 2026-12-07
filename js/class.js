@@ -9,6 +9,7 @@ import { encodeShare, decodeShare, parseTasks, setToJson } from './tasks.js';
 import { render, addActions, go, nav, topbar, toast, spinner, subjectIcon, setPendingImport, ask } from './ui.js';
 import { profileFields, saveProfile } from './profile.js';
 import { leagueTabs, leagueHeadHtml, leagueListHtml, resultHtml } from './league.js';
+import { showPerson } from './person.js';
 import { clampTier } from './tiers.js';
 import { esc, $, copyText, formatDay, plural } from './util.js';
 
@@ -62,6 +63,10 @@ async function viewClass() {
       } catch {
         toast('Nie udało się wczytać reguł. Sprawdź internet.');
       }
+    },
+    person: (id) => {
+      const p = board?.find((x) => x.id === id);
+      if (p) showPerson(p, board.find((x) => x.me));
     },
     ban: async (uid) => {
       const m = board?.find((x) => x.id === uid);

@@ -1499,3 +1499,54 @@ a.play-game { text-decoration: none; }
 .ask-body h2 { margin: 0; font-size: 1.2rem; }
 .ask-body p { margin: 0; color: var(--text-2); line-height: 1.45; }
 .ask-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+
+/* ---- A plain "✕ Wyjdź" in lessons and games ---- */
+.exit-btn { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 6px 12px 6px 10px; border-radius: 99px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; font-weight: 800; font-size: 0.85rem; cursor: pointer; box-shadow: 0 2px 0 var(--border); }
+.exit-btn:active { transform: translateY(2px); box-shadow: none; }
+@media (max-width: 340px) { .exit-btn span { display: none; } }
+
+/* Pairs: the left column is what you start from, the right what it goes with. */
+.match-how { margin: -4px 0 10px; color: var(--text-2); font-size: 0.82rem; }
+.match [data-side="l"] .tile:not(.paired) { font-weight: 800; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border-color: color-mix(in srgb, var(--accent) 30%, var(--border)); }
+.match [data-side="r"] .tile:not(.paired) { font-weight: 600; }
+
+/* League rank shields */
+.tier { display: inline-flex; vertical-align: middle; }
+.tier svg { width: 1.05em; height: 1.2em; filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25)); }
+.tier-big svg { width: 0.8em; height: 0.95em; }
+.r-tier { position: absolute; right: -6px; bottom: -4px; font-size: 1rem; line-height: 0; }
+.rank-medal { font-size: 1.25rem; }
+
+/* ---- Someone's profile from a league ---- */
+.r-row { cursor: pointer; }
+.r-row:hover { filter: brightness(0.98); }
+.person-sheet { max-height: 90vh; }
+.person-body { display: flex; flex-direction: column; gap: 14px; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); }
+.person-back { align-self: flex-start; }
+.person-top { display: flex; align-items: center; gap: 16px; }
+.person-top h2 { margin: 0; font-size: 1.3rem; }
+.person-motto { margin: 2px 0; font-style: italic; color: var(--text-2); }
+.person-avatar { position: relative; font-size: 2.6rem; }
+.person-avatar .r-tier { font-size: 1.5rem; right: -8px; bottom: -6px; }
+.versus { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 20px; background: color-mix(in srgb, var(--accent) 6%, var(--surface)); border: 2px solid var(--border); }
+.vs-head { display: flex; justify-content: space-between; font-weight: 800; }
+.vs-who { display: inline-flex; align-items: center; gap: 6px; }
+.vs-who .pf-avatar { font-size: 1.1rem; }
+.vs-who.me { color: var(--accent-dark); }
+.vs-who.them { color: #7c3aed; }
+.vs-row { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: center; }
+.vs-label { font-size: 0.8rem; font-weight: 700; color: var(--text-2); }
+.vs-bars { display: flex; flex-direction: column; gap: 4px; }
+.vs-bar { position: relative; height: 20px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.vs-bar i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; transition: width 0.6s cubic-bezier(.3, 1.3, .5, 1); }
+.vs-bar.me i { background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #fff)); }
+.vs-bar.them i { background: linear-gradient(90deg, #7c3aed, #c4b5fd); }
+.vs-bar b { position: relative; padding-left: 8px; font-size: 0.75rem; line-height: 20px; color: var(--text); }
+.vs-bar.lead b::after { content: ' 👑'; }
+.vs-line { margin: 4px 0 0; font-weight: 700; text-align: center; }
+.person-sub { margin: 0 0 6px; font-size: 1rem; }
+.person-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.person-list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.person-list button:disabled { cursor: default; opacity: 0.8; }
+.person-list .r-avatar { font-size: 1.5rem; }
+.pl-main { flex: 1; display: flex; flex-direction: column; }

@@ -86,7 +86,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
   root.innerHTML = `
     <div class="lesson">
       <header class="lesson-top">
-        <button class="icon-btn" data-l="exit" aria-label="Zakończ lekcję">✕</button>
+        <button class="exit-btn" data-l="exit" aria-label="Wyjdź z lekcji">✕ <span>Wyjdź</span></button>
         <div class="progress"><div class="progress-fill"></div></div>
         <span class="lesson-xp" aria-live="polite">0 XP</span>
       </header>
@@ -454,9 +454,9 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     animateDone(body);
     foot.className = 'lesson-foot';
     foot.innerHTML = `
-      <button class="btn btn-ghost" data-l="again">Jeszcze jedna</button>
-      <button class="btn btn-primary" data-l="home">Gotowe</button>`;
-    foot.querySelector('[data-l="home"]').focus();
+      <button class="btn btn-ghost" data-l="home">Wyjdź</button>
+      <button class="btn btn-primary" data-l="again">Jeszcze jedna 🔥</button>`;
+    foot.querySelector('[data-l="again"]').focus();
   }
 
   /** What the pet gets for the learning: it collects it on the next visit. */
@@ -911,7 +911,7 @@ const EXERCISES = {
   },
 
   match: {
-    render: (it) => `<p class="ex-kicker">${esc(it.q)}</p><div class="match"><svg class="match-lines" aria-hidden="true"></svg><div class="match-col" data-side="l"></div><div class="match-col" data-side="r"></div></div>`,
+    render: (it) => `<p class="ex-kicker">Połącz w pary 🔗</p>${it.q ? `<h3 class="ex-q">${esc(it.q)}</h3>` : ''}<p class="match-how">Stuknij coś z lewej, potem pasującą rzecz z prawej.</p><div class="match"><svg class="match-lines" aria-hidden="true"></svg><div class="match-col" data-side="l"></div><div class="match-col" data-side="r"></div></div>`,
     bind(el, it, api) {
       const left = shuffle(it.pairs.map((p, i) => [p[0], i]));
       const right = shuffle(it.pairs.map((p, i) => [p[1], i]));

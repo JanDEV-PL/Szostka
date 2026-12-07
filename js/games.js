@@ -323,7 +323,7 @@ export function frame(root, { title, stats, quit = '#/games' }) {
   root.innerHTML = `
     <div class="game-screen">
       <header class="game-top">
-        <button class="icon-btn" data-quit aria-label="Zakończ grę">✕</button>
+        <button class="exit-btn" data-quit aria-label="Wyjdź z gry">✕ <span>Wyjdź</span></button>
         <b>${title}</b>
         <span class="game-stats" aria-live="polite">${stats}</span>
       </header>

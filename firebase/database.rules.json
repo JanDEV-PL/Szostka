@@ -42,9 +42,29 @@
         "$other": { ".validate": false }
       }
     },
+    "pub": {
+      "$uid": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['name', 'avatar', 'level', 'tier', 'week', 'weekXp'])",
+        "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 24" },
+        "avatar": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 8" },
+        "week": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/)" },
+        "xp": { ".validate": "newData.isNumber() && newData.val() >= 0" },
+        "weekXp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7000" },
+        "streak": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3650" },
+        "level": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000" },
+        "tier": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4" },
+        "color": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "frame": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "motto": { ".validate": "newData.isString() && newData.val().length <= 40" },
+        "updated": { ".validate": "newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    },
     "friends": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
+        ".read": "auth != null && (auth.uid === $uid || root.child('friends').child($uid).child(auth.uid).exists())",
         "$fid": {
           ".write": "auth != null && $fid !== $uid && (auth.uid === $uid || (auth.uid === $fid && (!newData.exists() || root.child('friends').child($fid).child($uid).val() === root.child('players').child($uid).child('code').val())))",
           ".validate": "newData.isString() && newData.val() === root.child('players').child($fid).child('code').val()"

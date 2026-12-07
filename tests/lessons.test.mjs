@@ -177,6 +177,7 @@ for (let step = 0; step < 30 && !refresher; step++) {
   else if (type === 'cloze' || type === 'type-in') await p2.fill('.cloze-input', 'zzz');
   else if (type === 'cloze-bank') await pickVariant(p2, (await p2.evaluate(([cid, text]) => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.find((c) => c.id === cid).items.find((it) => it.q.startsWith(text)), [picked.id, await p2.$eval('.cloze', (e) => e.childNodes[0].textContent)])).accept[0], false);
   else if (type === 'flash-pick') await pickVariant(p2, item.answer, false);
+  else if (type === 'error') { await p2.click('.error-text .word >> nth=0'); if (await p2.$('.fix-input, .error-fix input')) await p2.fill('.fix-input, .error-fix input', 'zzz'); }
   else if (type === 'order') for (const t of [...item.sequence].reverse()) await p2.locator('.order-pool .tile').filter({ hasText: new RegExp(`^${t}$`) }).first().click();
   else if (type === 'match') {
     // Two wrong picks make it a miss; then pair them up by index to finish.

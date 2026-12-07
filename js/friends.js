@@ -150,6 +150,9 @@ async function push(retry = true) {
   try {
     await fb(c, `players/${me(c)}`, { method: 'PUT', body: record });
     c.synced = { xp, weekXp, week: stats.week, at: Date.now() };
+    // The card friends of my friends see (no code: that one stays for friends).
+    const { code, lastWeek, lastWeekXp, ...card } = record;
+    fb(c, `pub/${me(c)}`, { method: 'PUT', body: card }).catch(() => {}); // older rules: no cards yet
     c.last = last;
     save();
   } catch (err) {
@@ -248,6 +251,7 @@ const clean = (id, p) => ({
   streak: Number(p.streak) || 0,
   level: Number(p.level) || 1,
   tier: clampTier(p.tier),
+  xp: Number(p.xp) || 0,
   ...lookOf(p),
   updated: Number(p.updated) || 0,
 });
@@ -267,6 +271,30 @@ export async function fetchLeague() {
   return people
     .map((p) => ({ ...p, ...moves.get(p.id) }))
     .sort((a, b) => a.place - b.place || Number(b.me ?? 0) - Number(a.me ?? 0) || a.name.localeCompare(b.name, 'pl'));
+}
+
+/**
+ * The people a friend plays with, as their public cards: { people } or { denied } while the
+ * database has rules from before friends could see each other's lists.
+ */
+export async function fetchFriendsOf(uid) {
+  const c = cfg();
+  let list;
+  try {
+    list = (await fb(c, `friends/${uid}`)) ?? {};
+  } catch (err) {
+    if (err.kind === 'denied') return { denied: true };
+    throw err;
+  }
+  const week = weekId();
+  const people = await Promise.all(Object.keys(list).slice(0, MAX_FRIENDS).map(async (id) => {
+    if (id === me(c)) return { id, me: true, name: state.profile.name, avatar: state.profile.avatar, ...lookOf(), tier: c.tier, level: profileStats().level, weekXp: c.synced?.week === week ? c.synced.weekXp : 0, streak: profileStats().streak };
+    const p = await fb(c, `pub/${id}`).catch(() => null);
+    if (!p || typeof p.name !== 'string') return null;
+    const card = clean(id, p);
+    return { ...card, weekXp: card.week === week ? card.weekXp : 0 };
+  }));
+  return { people: people.filter(Boolean).sort((a, b) => b.weekXp - a.weekXp || a.name.localeCompare(b.name, 'pl')) };
 }
 
 /** Adds a friend by code, both ways. Returns their uid. */

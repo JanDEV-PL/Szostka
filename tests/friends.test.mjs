@@ -12,7 +12,7 @@ const rows = (page) => page.$$eval('.league-list li', (ls) => ls.map((l) => ({
   xp: Number(l.querySelector('.r-xp').textContent.replace(/\D/g, '')),
   me: l.classList.contains('me'),
   up: l.classList.contains('zone-up'),
-  tier: l.querySelector('.tier')?.textContent,
+  tier: l.querySelector('.tier')?.className.match(/tier-(\d)/)?.[1],
 })));
 const openLeague = async (page, tag) => {
   await page.goto(`${BASE}?${tag}#/league`);
@@ -106,6 +106,22 @@ check(!r.some((x) => x.name === 'Ola'), 'Ola is not Kuba\'s friend: each has the
 await openLeague(A, 'a2');
 check((await rows(A)).length === 3, 'Janek\'s league has three people');
 
+// Kuba taps Janek: his profile, the comparison, and the people Janek plays with.
+await openLeague(C, 'cp');
+await C.click('.league-list li:has-text("Janek") .r-main');
+await C.waitForSelector('.person-sheet[open] .versus');
+check(/Janek/.test(await C.textContent('.person-card h2')) && (await C.$$('.vs-row')).length === 4, 'a tap opens the profile with the comparison');
+await C.click('[data-p="friends"]');
+await C.waitForSelector('.person-list');
+const fof = await C.$$eval('.person-list b', (x) => x.map((e) => e.textContent));
+check(fof.some((n) => n.startsWith('Ola')) && fof.some((n) => /Kuba \(ty\)/.test(n)), `Janek's friends are listed: ${fof.join(', ')}`);
+await C.click('.person-list button:has-text("Ola")');
+await C.waitForSelector('.person-motto');
+check(/Do boju!/.test(await C.textContent('.person-card')) && Boolean(await C.$('.person-back')), 'a friend of a friend opens too, with a way back');
+await C.screenshot({ path: `${OUT}/f04b-person.png` });
+await C.click('[data-p="close"]');
+await C.waitForSelector('.person-sheet', { state: 'detached' });
+
 // Janek removes Kuba: gone from both sides.
 const kuba = await A.$('.league-list li:has-text("Kuba") [data-act^=unfriend]');
 await kuba.click();
@@ -179,7 +195,7 @@ await openLeague(B, 'b3');
 check(!(await B.$('.week-result')), 'the result is shown once');
 await openLeague(A, 'a3');
 r = await rows(A);
-check(r.find((x) => x.name === 'Ola').tier === '🥈', 'Janek sees Ola\'s silver badge');
+check(r.find((x) => x.name === 'Ola').tier === '1', 'Janek sees Ola\'s silver badge');
 
 // The class tab still works from the switch.
 await A.click('.league-tabs >> text=Klasa');

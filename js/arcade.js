@@ -219,7 +219,7 @@ export function runMeteors(app, courses, done) {
     g.over = true;
     sfx.lose();
     fx.burst(ship.x, shipY(), ['#f97316', '#fde047', '#fff'], 40, 320);
-    setTimeout(() => app.isConnected && done({
+    setTimeout(() => screen.isConnected && done({
       score: g.score,
       right: g.right,
       stars: MET.stars.filter((t) => g.score >= t).length,
@@ -243,7 +243,7 @@ export function runMeteors(app, courses, done) {
       // A streak of five drops a shield (or a star for points when the shields are full).
       if (g.streak % 5 === 0) drops.push({ x: m.x, y: m.y, kind: g.shields < MET.shields ? 'shield' : 'star' });
       update();
-      setTimeout(() => app.isConnected && !g.over && newQuestion(), 650);
+      setTimeout(() => screen.isConnected && !g.over && newQuestion(), 650);
     } else {
       m.dead = 0.01;
       fx.burst(m.x, m.y, ['#ef4444', '#f87171', '#7f1d1d'], 24, 240);
@@ -270,7 +270,9 @@ export function runMeteors(app, courses, done) {
     if (b && g.started && !g.over) aimSlot(Number(b.dataset.at));
   });
   const onKey = (e) => {
-    if (!app.isConnected) return removeEventListener('keydown', onKey);
+    // Keys belong to the game only while it is on screen, and never to a text field.
+    if (!screen.isConnected) return removeEventListener('keydown', onKey);
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     if (!g.started || g.over) return;
     if (/^[1-3]$/.test(e.key)) {
       g.keys = true;
@@ -366,7 +368,7 @@ export function runMeteors(app, courses, done) {
     newQuestion();
   });
 
-  run(app, (dt) => {
+  run(screen, (dt) => {
     g.t += dt;
     const { w, h } = size;
     // sky
@@ -412,7 +414,7 @@ export function runMeteors(app, courses, done) {
             fx.burst(m.x, h - 20, ['#ef4444', '#f97316'], 26, 260);
             meteors.forEach((o) => { o.dead ||= 0.01; });
             lose('Przepuszczony!');
-            if (!g.over) setTimeout(() => app.isConnected && !g.over && newQuestion(), 700);
+            if (!g.over) setTimeout(() => screen.isConnected && !g.over && newQuestion(), 700);
           } else fx.burst(m.x, h - 20, ['#64748b', '#94a3b8'], 8, 100);
         }
       }
@@ -605,7 +607,7 @@ export function runTunnel(app, courses, done) {
     if (g.over) return;
     g.over = true;
     sfx.lose();
-    setTimeout(() => app.isConnected && done({
+    setTimeout(() => screen.isConnected && done({
       score: g.score,
       right: g.right,
       stars: TUN.stars.filter((t) => g.score >= t).length,
@@ -646,7 +648,9 @@ export function runTunnel(app, courses, done) {
     if (b) goLane(Number(b.dataset.at));
   });
   const onKey = (e) => {
-    if (!app.isConnected) return removeEventListener('keydown', onKey);
+    // Keys belong to the game only while it is on screen, and never to a text field.
+    if (!screen.isConnected) return removeEventListener('keydown', onKey);
+    if (e.target.closest?.('input, textarea, select, [contenteditable]')) return;
     if (/^[1-3]$/.test(e.key)) goLane(Number(e.key) - 1);
     else if (e.key === 'ArrowLeft') goLane(me.lane - 1);
     else if (e.key === 'ArrowRight') goLane(me.lane + 1);
@@ -899,7 +903,7 @@ export function runTunnel(app, courses, done) {
     newGate();
   });
 
-  run(app, (dt) => {
+  run(screen, (dt) => {
     g.t += dt;
     g.banner = Math.max(0, g.banner - dt);
     if (g.started && !g.over) {
@@ -965,7 +969,7 @@ export function runTunnel(app, courses, done) {
             hurt(i === null ? 'Ściana!' : 'Zła brama!');
           }
           update();
-          if (!g.over) setTimeout(() => app.isConnected && !g.over && newGate(), 250);
+          if (!g.over) setTimeout(() => screen.isConnected && !g.over && newGate(), 250);
         }
       }
       things = things.filter((t) => t.d > -1);
