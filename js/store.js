@@ -4,7 +4,7 @@ import { uid, dayKey, addDays, weekdayIdx } from './util.js';
 
 const KEY = 'szostka.state.v1';
 const OLD_KEYS = ['kujon.state.v1']; // the app's previous name; data moves over on first start
-const SCHEMA = 1;
+const SCHEMA = 2;
 
 export const COURSE_COLORS = 8; // number of categorical slots in CSS (--c1 … --c8)
 
@@ -56,6 +56,8 @@ function migrate(data) {
     history: Array.isArray(data.history) ? data.history : [],
     profile: { ...base.profile, ...(data.profile || {}) },
     memory: { ...base.memory, ...(data.memory || {}) },
+    // Before drafts (schema 2) a cancelled new test stayed on the list, empty.
+    courses: (data.courses || []).filter((c) => (data.schema ?? 1) >= 2 || c.items?.length || c.lessons?.length),
     schema: SCHEMA,
   };
 }
@@ -85,7 +87,11 @@ navigator.storage?.persist?.().catch(() => {});
 
 export const getCourse = (id) => state.courses.find((c) => c.id === id);
 
-export function createCourse({ subject, topic, testDate, targetGrade, priority }) {
+/**
+ * A draft is a new test with nothing in it yet: it becomes a real one with its first task
+ * or lesson, and is dropped if the student leaves without adding any (see dropDrafts).
+ */
+export function createCourse({ subject, topic, testDate, targetGrade, priority }, { draft = false } = {}) {
   const used = new Set(state.courses.map((c) => c.color));
   let color = 0;
   while (used.has(color) && color < COURSE_COLORS - 1) color++;
@@ -100,6 +106,7 @@ export function createCourse({ subject, topic, testDate, targetGrade, priority }
     color,
     createdAt: Date.now(),
     items: [],
+    ...(draft && { draft: true }),
   };
   state.courses.push(course);
   save();
@@ -113,6 +120,13 @@ export function updateCourse(id, patch) {
 
 export function deleteCourse(id) {
   state.courses = state.courses.filter((c) => c.id !== id);
+  save();
+}
+
+/** Removes cancelled new tests: drafts other than keepId. */
+export function dropDrafts(keepId) {
+  if (!state.courses.some((c) => c.draft && c.id !== keepId)) return;
+  state.courses = state.courses.filter((c) => !c.draft || c.id === keepId);
   save();
 }
 
@@ -130,6 +144,7 @@ export function addItems(courseId, items) {
     course.items.push({ ...it, id: uid(), srs: null });
     added++;
   }
+  if (added) delete course.draft;
   save();
   return added;
 }
@@ -153,6 +168,7 @@ export function addLessons(courseId, lessons) {
     else course.lessons.push({ ...l, concept, id: uid(), read: null });
     n++;
   }
+  if (n) delete course.draft;
   save();
   return n;
 }

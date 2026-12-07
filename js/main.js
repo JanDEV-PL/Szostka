@@ -1,7 +1,7 @@
 // Entry point: routes and the learning views (home, courses, lessons, progress, settings).
 
 import {
-  state, save, getCourse, createCourse, updateCourse, deleteCourse, addItems, addLessons, lessonsFor, todayLog,
+  state, save, getCourse, createCourse, updateCourse, deleteCourse, dropDrafts, addItems, addLessons, lessonsFor, todayLog,
   exportBackup, importBackup, resetAll, profileStats, levelInfo,
 } from './store.js';
 import {
@@ -52,6 +52,9 @@ setRoutes([
   [/^#\/shared$/, viewShared],
   ...classRoutes,
 ], async (hash) => {
+  // A new test stays a draft while its add-tasks page or its form is open; leaving
+  // any other way cancels it, so it never lands on the list empty.
+  dropDrafts(hash.match(/^#\/c\/([\w-]+)\/(add|edit)$/)?.[1]);
   if (hash.startsWith('#s=')) {
     try {
       setPendingImport(parseTasks(await decodeShare(hash.slice(3))));
@@ -330,14 +333,15 @@ function viewCourseForm(id) {
       ${values.map(([val, text, title]) => `
         <label ${title ? `title="${esc(title)}"` : ''}><input type="radio" name="${name}" value="${val}" ${String(val) === String(current) ? 'checked' : ''}><span>${text}</span></label>`).join('')}
     </div>`;
+  const draft = !!c?.draft; // back from its add-tasks page, still empty
   render(`
-    ${topbar(c ? 'Edytuj sprawdzian' : 'Nowy sprawdzian', c ? `#/c/${c.id}` : '#/')}
+    ${topbar(c && !draft ? 'Edytuj sprawdzian' : 'Nowy sprawdzian', c && !draft ? `#/c/${c.id}` : '#/')}
     <main class="page">
       <form class="form card-box" data-form="course">
         <label>Przedmiot<input name="subject" required maxlength="40" value="${esc(v.subject)}" placeholder="np. Biologia" list="subjects"></label>
         <datalist id="subjects">${['Biologia', 'Chemia', 'Fizyka', 'Matematyka', 'Historia', 'Geografia', 'Język polski', 'Język angielski', 'Język niemiecki', 'WOS', 'Informatyka'].map((s) => `<option value="${s}">`).join('')}</datalist>
         <label>Temat / zakres<input name="topic" required maxlength="80" value="${esc(v.topic)}" placeholder="np. Układ krwionośny"></label>
-        <label>Data sprawdzianu<input name="testDate" type="date" required ${c ? '' : `min="${addDays(dayKey(), 1)}"`} value="${esc(v.testDate)}"></label>
+        <label>Data sprawdzianu<input name="testDate" type="date" required ${c && !draft ? '' : `min="${addDays(dayKey(), 1)}"`} value="${esc(v.testDate)}"></label>
         <fieldset><legend>Na jaką ocenę celujesz?</legend>
           ${choice('targetGrade', [2, 3, 4, 5, 6].map((g) => [g, g, GRADE_NAMES[g]]), v.targetGrade)}
           <p class="muted small">Wyższy cel to więcej zadań, trudniejsze pytania i częstsze powtórki.</p>
@@ -346,21 +350,24 @@ function viewCourseForm(id) {
           ${choice('priority', [1, 2, 3].map((p) => [p, PRIORITY_NAMES[p]]), v.priority)}
           <p class="muted small">Gdy brakuje czasu, przedmioty z wyższym priorytetem dostają go więcej.</p>
         </fieldset>
-        <button class="btn btn-primary btn-wide">${c ? 'Zapisz' : 'Dalej'}</button>
+        <button class="btn btn-primary btn-wide">${c && !draft ? 'Zapisz' : 'Dalej'}</button>
       </form>
       ${!c && pendingShared && !pendingShared.courseId ? '<p class="parse-ok">📥 Po kliknięciu „Dalej” dodam zadania z odebranego pliku.</p>' : ''}
-      ${c ? `<button class="btn btn-danger btn-wide" data-act="delete">Usuń ten sprawdzian</button>` : '<section class="card-box ready-sets" hidden></section>'}
+      ${draft ? '<a class="btn btn-ghost btn-wide" href="#/">Anuluj</a>' : c ? `<button class="btn btn-danger btn-wide" data-act="delete">Usuń ten sprawdzian</button>` : '<section class="card-box ready-sets" hidden></section>'}
     </main>`, {
     'submit-course': (fd) => {
       const data = Object.fromEntries(fd);
       data.targetGrade = Number(data.targetGrade);
       data.priority = Number(data.priority);
-      if (c) {
+      if (draft) {
+        updateCourse(c.id, data);
+        go(`#/c/${c.id}/add`);
+      } else if (c) {
         updateCourse(c.id, data);
         toast('Zapisano. Plan przeliczony od nowa.');
         go(`#/c/${c.id}`);
       } else {
-        const created = createCourse(data);
+        const created = createCourse(data, { draft: true });
         if (pendingShared && !pendingShared.courseId) pendingShared.courseId = created.id;
         go(`#/c/${created.id}/add`);
       }
@@ -406,7 +413,7 @@ function viewAddTasks(id, kind) {
   const lessonsOnly = kind === 'lessons';
   const prompt = lessonsOnly ? buildLessonsPrompt(c) : buildPrompt(c);
   render(`
-    ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}: ${lessonsOnly ? 'lekcje' : c.items.length ? 'więcej zadań' : 'zadania'}`, `#/c/${c.id}`)}
+    ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}: ${lessonsOnly ? 'lekcje' : c.items.length ? 'więcej zadań' : 'zadania'}`, c.draft ? `#/c/${c.id}/edit` : `#/c/${c.id}`)}
     <main class="page">
       <section class="card-box step-card">
         <h2><span class="step">1</span> Skopiuj polecenie</h2>
