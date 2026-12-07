@@ -856,7 +856,15 @@ h2 { font-weight: 800; }
 .sort-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .sort-group { border: 2px dashed var(--border); border-radius: 16px; padding: 8px; min-height: 110px; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.15s, background 0.15s; }
 .sorting .sort-group { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, transparent); cursor: pointer; }
-.sort-name { font: inherit; font-weight: 800; background: none; border: 0; color: var(--text); padding: 4px; cursor: pointer; }
+.sort-name { display: flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 800; background: none; border: 0; color: var(--text); padding: 4px; cursor: pointer; }
+.sort-name kbd { display: inline-grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--border); border-radius: 7px; font: inherit; font-size: 0.72rem; color: var(--text-2); }
+@media (hover: none) { .sort-name kbd { display: none; } }
+.sort-group.over { border-style: solid; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); transform: scale(1.02); }
+.sort-group { transition: border-color 0.15s, background 0.15s, transform 0.15s; }
+.sort-items .tile, .sort-pool .tile { touch-action: none; user-select: none; -webkit-user-select: none; }
+.sort-pool .tile.picked, .sort-items .tile.picked { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 60%, #000); transform: translateY(-2px); }
+.tile.dragging { opacity: 0.3; }
+.sort-ghost { position: fixed; z-index: 100; margin: 0; pointer-events: none; min-height: 40px; padding: 8px 12px; font-size: 0.92rem; rotate: -3deg; box-shadow: 0 10px 24px rgb(0 0 0 / 0.22); border-color: var(--accent); }
 .sort-items { display: flex; flex-direction: column; gap: 6px; }
 .sort-items .tile, .sort-pool .tile { min-height: 40px; padding: 8px 12px; font-size: 0.92rem; }
 .sort-pool { display: flex; flex-wrap: wrap; gap: 8px; }

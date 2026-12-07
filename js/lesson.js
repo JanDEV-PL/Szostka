@@ -669,48 +669,120 @@ const EXERCISES = {
     },
   },
 
+  // Groups: drag a tile into a group (mouse or finger), or pick it and tap the group / press 1–4.
   sort: {
     render: (it) => `
       <p class="ex-kicker">${esc(it.q)}</p>
       <div class="sort-groups">${it.groups.map((g, gi) => `
-        <div class="sort-group" data-g="${gi}"><button class="sort-name" data-g="${gi}">${esc(g.name)}</button><div class="sort-items"></div></div>`).join('')}
+        <div class="sort-group" data-g="${gi}"><button class="sort-name" data-g="${gi}"><kbd>${gi + 1}</kbd>${esc(g.name)}</button><div class="sort-items"></div></div>`).join('')}
       </div>
       <div class="sort-pool"></div>`,
     bind(el, it, api) {
       const pool = el.querySelector('.sort-pool');
+      const groups = [...el.querySelectorAll('.sort-group')];
+      const hint = () => document.querySelector('.foot-hint');
       const all = shuffle(it.groups.flatMap((g, gi) => g.items.map((t) => [t, gi])));
       pool.innerHTML = all.map(([t, gi]) => `<button class="tile" data-g="${gi}">${esc(t)}</button>`).join('');
       let picked = null;
+      let done = false;
       const pick = (tile) => {
         picked?.classList.remove('picked');
-        picked = tile === picked ? null : tile;
+        picked = tile;
         picked?.classList.add('picked');
         el.classList.toggle('sorting', !!picked);
+        const h = hint();
+        if (h) h.innerHTML = picked ? `<b>${esc(picked.textContent)}</b> → stuknij grupę albo przeciągnij${matchMedia('(hover: hover)').matches ? ` (klawisze 1–${groups.length})` : ''}` : 'Gotowe? Sprawdź. Stuknij element w grupie, żeby go cofnąć.';
+      };
+      const place = (tile, group) => {
+        if (group) group.querySelector('.sort-items').append(tile);
+        else pool.append(tile);
+        tile.classList.remove('picked');
+        if (picked === tile) picked = null;
+        pick(group ? picked ?? pool.firstElementChild : tile);
+        api.ready(!pool.children.length);
       };
       el.addEventListener('click', (e) => {
+        if (done || dragged) return;
         const tile = e.target.closest('.tile');
-        if (tile?.disabled) return;
         const group = e.target.closest('.sort-group');
-        if (tile && tile.parentElement === pool) return pick(tile);
-        if (tile && !picked) {
-          // Tapping a sorted item, with nothing to place, puts it back.
-          pool.append(tile);
-          pick(tile);
-          api.ready(false);
-          return;
-        }
-        if (group && picked) {
-          group.querySelector('.sort-items').append(picked);
-          pick(null);
-          // Next one picked automatically: tap, tap, tap.
-          if (pool.firstElementChild) pick(pool.firstElementChild);
-          api.ready(!pool.children.length);
-        }
+        if (tile && tile.parentElement === pool) return pick(tile === picked ? null : tile);
+        if (tile && !picked) return place(tile, null); // a sorted one, with nothing to place, goes back
+        if (group && picked) place(picked, group);
       });
-      pick(pool.firstElementChild);
+
+      // Drag and drop with pointer events: works the same for a mouse and a finger.
+      let drag = null;
+      let dragged = false;
+      const groupAt = (x, y) => document.elementFromPoint(x, y)?.closest('.sort-group, .sort-pool');
+      el.addEventListener('pointerdown', (e) => {
+        const tile = e.target.closest('.tile');
+        if (done || !tile || e.button > 0) return;
+        drag = { tile, x: e.clientX, y: e.clientY, ghost: null, id: e.pointerId };
+        dragged = false;
+      });
+      const move = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x;
+        const dy = e.clientY - drag.y;
+        if (!drag.ghost) {
+          if (Math.hypot(dx, dy) < 8) return;
+          const r = drag.tile.getBoundingClientRect();
+          drag.ghost = drag.tile.cloneNode(true);
+          drag.ghost.classList.add('sort-ghost');
+          Object.assign(drag.ghost.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px` });
+          document.body.append(drag.ghost);
+          drag.tile.classList.add('dragging');
+          el.classList.add('sorting');
+        }
+        e.preventDefault();
+        drag.ghost.style.translate = `${dx}px ${dy}px`;
+        const over = groupAt(e.clientX, e.clientY);
+        groups.forEach((g) => g.classList.toggle('over', g === over));
+      };
+      const drop = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const { tile, ghost } = drag;
+        drag = null;
+        groups.forEach((g) => g.classList.remove('over'));
+        if (!ghost) return;
+        dragged = true;
+        setTimeout(() => { dragged = false; }); // swallow the click that ends the drag
+        ghost.remove();
+        tile.classList.remove('dragging');
+        const over = e.type === 'pointerup' && groupAt(e.clientX, e.clientY);
+        if (over?.classList.contains('sort-group')) place(tile, over);
+        else if (over === pool && tile.parentElement !== pool) place(tile, null);
+        else pick(picked);
+      };
+      const touchMove = (e) => drag?.ghost && e.cancelable && e.preventDefault(); // no page scroll while dragging
+      const keys = (e) => {
+        const n = Number(e.key);
+        if (!done && picked && n >= 1 && n <= groups.length) place(picked, groups[n - 1]);
+      };
+      document.addEventListener('pointermove', move, { passive: false });
+      document.addEventListener('pointerup', drop);
+      document.addEventListener('pointercancel', drop);
+      document.addEventListener('touchmove', touchMove, { passive: false });
+      document.addEventListener('keydown', keys);
+      const gone = new MutationObserver(() => {
+        if (el.isConnected) return;
+        gone.disconnect();
+        document.removeEventListener('pointermove', move);
+        document.removeEventListener('pointerup', drop);
+        document.removeEventListener('pointercancel', drop);
+        document.removeEventListener('touchmove', touchMove);
+        document.removeEventListener('keydown', keys);
+        document.querySelector('.sort-ghost')?.remove();
+      });
+      gone.observe(document.body, { childList: true, subtree: true });
+      queueMicrotask(() => pick(pool.firstElementChild));
       return {
         check() {
           if (pool.children.length) return null;
+          done = true;
+          pick(null);
+          const h = hint();
+          if (h) h.textContent = '';
           let wrong = 0;
           for (const t of el.querySelectorAll('.sort-items .tile')) {
             const ok = t.dataset.g === t.closest('.sort-group').dataset.g;
@@ -726,7 +798,7 @@ const EXERCISES = {
         },
       };
     },
-    footer: () => `<p class="foot-hint">Wybrany element trafi do grupy, którą stukniesz.</p><button class="btn btn-primary btn-wide" data-l="check" disabled>Sprawdź</button>`,
+    footer: () => `<p class="foot-hint">Przeciągnij element do grupy albo stuknij element, a potem grupę.</p><button class="btn btn-primary btn-wide" data-l="check" disabled>Sprawdź</button>`,
   },
 
   error: {
