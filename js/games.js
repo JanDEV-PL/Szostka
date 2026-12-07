@@ -1,35 +1,77 @@
-// Games made of the student's own tasks: a 60-second sprint, a memory board of pairs and
-// falling answers. They are practice for fun: XP and records, but the study plan and the
+// Games made of the student's own tasks: a time attack, a tug of war against a robot and a
+// memory board that grows. They are practice for fun, scored the same way (right, fast,
+// in a row), with a daily XP cap so they never outweigh learning. The study plan and the
 // memory model are left alone.
 
 import { state, save, logToday, getCourse } from './store.js';
-import { render, go, nav, topbar, subjectIcon } from './ui.js';
-import { esc, shuffle, plural, normalizeAnswer } from './util.js';
+import { render, go, nav } from './ui.js';
+import { esc, shuffle, normalizeAnswer, dayKey } from './util.js';
 import { distractors, asChoice, confetti } from './lesson.js';
 import { syncSoon } from './classroom.js';
 import { isActive } from './srs.js';
+import { subjectIcon } from './ui.js';
 
 export const gameRoutes = [
   [/^#\/games$/, viewGames],
-  [/^#\/game\/(sprint|pairs|rain)\/([\w-]+)$/, viewGame],
+  [/^#\/game\/(sprint|rope|memory)\/([\w-]+)$/, viewGame],
+  [/^#\/game\/[\w-]+\/[\w-]+$/, () => go('#/games', { replace: true })], // games that no longer exist
 ];
 
-const SPRINT_SECONDS = 60;
-const SPRINT_PENALTY = 3; // seconds lost for a wrong answer
-const PAIRS = 6;
-const RAIN_LIVES = 3;
+// One scoring for all games: a right answer is worth its base, more when quick, times the streak.
+const BASE = { 2: 50, other: 100 }; // two options (true/false) are a coin flip: half the points
+const FAST_MS = 6000; // the speed bonus shrinks to nothing over this time
+const comboOf = (streak) => 1 + Math.min(4, Math.floor(streak / 3)) * 0.5; // ×1 … ×3
+
+export function answerPoints(options, ms, streak) {
+  const base = options === 2 ? BASE[2] : BASE.other;
+  const speed = Math.round(base * Math.max(0, 1 - ms / FAST_MS));
+  return Math.round((base + speed) * comboOf(streak));
+}
+
 const XP_PER_RIGHT = 2;
-const XP_MAX = 60; // per game, so games never outweigh learning
+const XP_PER_GAME = 30;
+const XP_PER_DAY = 60; // all games together
+
+const SPRINT = { start: 40, max: 40, gain: 1.5, loss: 4 };
+const ROPE = { goal: 5 };
+const BOTS = {
+  easy: { name: 'Łatwy', emoji: '🐢', wait: [5500, 8500], right: 0.6, stars: 1 },
+  normal: { name: 'Średni', emoji: '🤖', wait: [3800, 6200], right: 0.75, stars: 2 },
+  hard: { name: 'Trudny', emoji: '🦾', wait: [2400, 4300], right: 0.88, stars: 3 },
+};
+const MEMORY = { seconds: 60, boards: [4, 6, 8], peekMs: (pairs) => 1200 + 200 * pairs, clearBonus: 300, clearSeconds: 6 };
 
 const GAMES = {
-  sprint: { icon: '⚡', name: 'Błyskawica', about: `${SPRINT_SECONDS} sekund, jak najwięcej dobrych odpowiedzi. Seria podbija mnożnik, błąd zabiera ${SPRINT_PENALTY} s.`, unit: 'pkt' },
-  pairs: { icon: '🃏', name: 'Memory', about: `Odkrywaj karty i łącz pojęcia w pary. ${PAIRS} par, jak najmniej ruchów.`, unit: 'ruchów', lowerBetter: true },
-  rain: { icon: '🌧️', name: 'Deszcz odpowiedzi', about: `Odpowiedzi spadają z nieba. Złap dobrą, zanim spadnie. ${RAIN_LIVES} życia, z każdą odpowiedzią szybciej.`, unit: 'pkt' },
+  sprint: {
+    icon: '⚡', name: 'Błyskawica', stars: [1200, 2600, 4500],
+    about: `Wyścig z czasem. Dobra odpowiedź dodaje ${SPRINT.gain} s, zła zabiera ${SPRINT.loss} s. Szybkie odpowiedzi i serie dają więcej punktów.`,
+  },
+  rope: {
+    icon: '🪢', name: 'Przeciąganie liny', stars: null, // stars by the robot beaten
+    about: 'Pojedynek z robotem: kto pierwszy dobrze odpowie, ciągnie linę. Przeciągnij go na swoją stronę.',
+  },
+  memory: {
+    icon: '🃏', name: 'Memory', stars: [1000, 2200, 3800],
+    about: `Zapamiętaj karty, zanim się odwrócą, i łącz pojęcia w pary. ${MEMORY.seconds} s, każda plansza większa.`,
+  },
 };
 
-const games = () => (state.games ??= { scope: 'all', best: {} });
+function games() {
+  const g = (state.games ??= { scope: 'all', best: {} });
+  // Records from the first games were counted differently (moves, single points): start over.
+  for (const [k, v] of Object.entries(g.best)) if (typeof v !== 'object') delete g.best[k];
+  g.beaten ??= {};
+  return g;
+}
 const coursesWithTasks = () => state.courses.filter((c) => c.items.length);
 const scopeCourses = (scope) => (scope === 'all' ? coursesWithTasks() : [getCourse(scope)].filter((c) => c?.items.length));
+
+/** XP games may still give today. */
+function xpLeftToday() {
+  const g = games();
+  if (g.xpDay?.day !== dayKey()) g.xpDay = { day: dayKey(), xp: 0 };
+  return Math.max(0, XP_PER_DAY - g.xpDay.xp);
+}
 
 // ---------------------------------------------------------------------------
 // Questions from tasks
@@ -37,13 +79,13 @@ const scopeCourses = (scope) => (scope === 'all' ? coursesWithTasks() : [getCour
 const clozeText = (q) => q.replace('___', '…');
 
 /**
- * Quick one-tap questions: { q, options, answer, course, kicker }. Tasks already practised
- * come first, so a game is mostly a fun review rather than new material.
+ * Quick one-tap questions: { q, options, answer, course, kicker, hard }. Tasks already
+ * practised come first, so a game is mostly a fun review rather than new material.
  */
 export function quickQuestions(courses, { maxOption = 140 } = {}) {
   const out = [];
   const add = (q, course, it) => {
-    if (q.options.every((o) => o.length <= maxOption)) out.push({ kicker: '', ...q, course, seen: !!it.srs });
+    if (q.options.every((o) => o.length <= maxOption)) out.push({ kicker: '', ...q, course, seen: !!it.srs, hard: it.difficulty ?? 2 });
   };
   for (const course of courses) {
     for (const it of course.items) {
@@ -63,6 +105,13 @@ export function quickQuestions(courses, { maxOption = 140 } = {}) {
           const options = shuffle([r, ...shuffle(rights.filter((x) => x !== r)).slice(0, 3)]);
           add({ q: l, options, answer: options.indexOf(r), kicker: it.q }, course, it);
         }
+      } else if (it.type === 'error') {
+        // Which word is wrong? The wrong one and three others from the sentence.
+        const words = [...new Set(it.q.split(/\s+/).map((w) => w.replace(/[.,;:!?]+$/, '')).filter((w) => w.length > 3 && normalizeAnswer(w) !== normalizeAnswer(it.wrong)))];
+        if (words.length >= 3) {
+          const options = shuffle([it.wrong, ...shuffle(words).slice(0, 3)]);
+          add({ q: it.q, options, answer: options.indexOf(it.wrong), kicker: 'Które słowo jest błędne?' }, course, it);
+        }
       }
     }
   }
@@ -71,17 +120,30 @@ export function quickQuestions(courses, { maxOption = 140 } = {}) {
   return [...shuffle(seen), ...shuffle(fresh)];
 }
 
+/** An endless supply: every question once, then again in a new order. */
+function deck(questions) {
+  let i = 0;
+  let order = [...questions];
+  return () => {
+    if (i >= order.length) {
+      order = shuffle(questions);
+      i = 0;
+    }
+    return order[i++];
+  };
+}
+
 /** Pairs for the memory board: short texts only, every text on one card. */
 export function memoryPairs(courses) {
   const pairs = [];
   const used = new Set();
-  const add = (a, b, course) => {
+  const add = (a, b) => {
     const ka = normalizeAnswer(a);
     const kb = normalizeAnswer(b);
-    if (!a || !b || a.length > 48 || b.length > 48 || ka === kb || used.has(ka) || used.has(kb)) return;
+    if (!a || !b || a.length > 40 || b.length > 40 || ka === kb || used.has(ka) || used.has(kb)) return;
     used.add(ka);
     used.add(kb);
-    pairs.push({ a, b, course });
+    pairs.push({ a, b });
   };
   for (const course of courses) {
     for (const it of shuffle(course.items)) {
@@ -89,9 +151,10 @@ export function memoryPairs(courses) {
         // Only pairs whose right side is unique, or two cards would both fit.
         const counts = new Map();
         for (const [, r] of it.pairs) counts.set(normalizeAnswer(r), (counts.get(normalizeAnswer(r)) ?? 0) + 1);
-        for (const [l, r] of it.pairs) if (counts.get(normalizeAnswer(r)) === 1) add(l, r, course);
-      } else if (it.type === 'flashcard') add(it.q, it.answer, course);
-      else if (it.type === 'cloze' && it.q.length <= 48) add(clozeText(it.q), it.accept[0], course);
+        for (const [l, r] of it.pairs) if (counts.get(normalizeAnswer(r)) === 1) add(l, r);
+      } else if (it.type === 'flashcard') add(it.q, it.answer);
+      else if (it.type === 'cloze' && it.q.length <= 40) add(clozeText(it.q), it.accept[0]);
+      else if (it.type === 'error') add(it.wrong, it.fix);
     }
   }
   return shuffle(pairs);
@@ -100,21 +163,28 @@ export function memoryPairs(courses) {
 // ---------------------------------------------------------------------------
 // Games screen
 
+const starsHtml = (n, of = 3) => `<span class="stars" aria-label="${n} z ${of} gwiazdek">${'★'.repeat(n)}<i>${'★'.repeat(of - n)}</i></span>`;
+
+function starsFor(mode, score, extra) {
+  if (mode === 'rope') return extra?.won ? BOTS[extra.bot].stars : 0;
+  return GAMES[mode].stars.filter((t) => score >= t).length;
+}
+
 function viewGames() {
   const g = games();
   const courses = coursesWithTasks();
   if (g.scope !== 'all' && !courses.some((c) => c.id === g.scope)) g.scope = 'all';
   const list = scopeCourses(g.scope);
   const questions = quickQuestions(list).length;
-  const pairs = memoryPairs(list).length;
-  const ready = { sprint: questions >= 4, rain: questions >= 4, pairs: pairs >= 4 };
+  const ready = { sprint: questions >= 6, rope: questions >= 6, memory: memoryPairs(list).length >= 4 };
   const sorted = [...courses].sort((a, b) => Number(isActive(b)) - Number(isActive(a)) || a.testDate.localeCompare(b.testDate));
+  const xpLeft = xpLeftToday();
 
   render(`
     <header class="appbar"><div class="brand">🎮 Gry</div></header>
     <main class="page games">
       ${courses.length ? `
-        <p class="muted">Zadania z twoich sprawdzianów w szybkiej, zabawnej wersji. Gry nie zmieniają planu nauki, ale dają XP.</p>
+        <p class="muted">Twoje zadania w wersji na czas. Gry nie zmieniają planu nauki.</p>
         <div class="scope-chips" role="radiogroup" aria-label="Z czego grać">
           <button class="chip-btn ${g.scope === 'all' ? 'on' : ''}" data-act="scope:all" role="radio" aria-checked="${g.scope === 'all'}">Wszystko</button>
           ${sorted.map((c) => `<button class="chip-btn ${g.scope === c.id ? 'on' : ''}" data-act="scope:${c.id}" role="radio" aria-checked="${g.scope === c.id}">${subjectIcon(c.subject)} ${esc(c.subject)}: ${esc(c.topic)}</button>`).join('')}
@@ -129,12 +199,13 @@ function viewGames() {
                   <b>${info.name}</b>
                   <span>${info.about}</span>
                   ${ready[id]
-                    ? `<span class="game-best">${best != null ? `🏆 Rekord: ${best} ${info.unit}` : 'Jeszcze nie grano'}</span>`
-                    : `<span class="game-best">Za mało zadań${id === 'pairs' ? ' z krótkimi odpowiedziami' : ''} w tym zakresie.</span>`}
+                    ? `<span class="game-best">${best ? `${starsHtml(best.stars)} Rekord: ${best.score} pkt` : 'Jeszcze nie grano'}</span>`
+                    : `<span class="game-best">Za mało zadań${id === 'memory' ? ' z krótkimi odpowiedziami' : ''} w tym zakresie.</span>`}
                 </span>
               </a>`;
           }).join('')}
-        </div>` : `
+        </div>
+        <p class="muted small center">XP z gier dziś: ${XP_PER_DAY - xpLeft} / ${XP_PER_DAY}. Więcej XP dają lekcje.</p>` : `
         <section class="card-box">
           <h2>Najpierw zadania</h2>
           <p class="muted">Gry robią się z zadań twoich sprawdzianów. Dodaj sprawdzian i wklej zadania z czatu.</p>
@@ -152,14 +223,92 @@ function viewGames() {
 
 function viewGame(mode, scope) {
   const courses = scopeCourses(scope);
-  if (!courses.length) return go('#/games');
-  const run = { sprint: runSprint, pairs: runPairs, rain: runRain }[mode];
+  if (!courses.length) return go('#/games', { replace: true });
+  const run = { sprint: runSprint, rope: runRope, memory: runMemory }[mode];
   render('');
   run(document.querySelector('#app'), courses, (result) => finish(mode, scope, result));
 }
 
 // ---------------------------------------------------------------------------
-// Shared game frame and the result screen
+// Juice: sounds, floating points, countdown, shakes
+
+const audio = { ctx: null };
+function tone(freqs, { type = 'sine', step = 0.08, length = 0.14, gain = 0.12 } = {}) {
+  if (!state.settings.sound) return;
+  try {
+    const ctx = (audio.ctx ||= new AudioContext());
+    freqs.forEach((f, i) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.value = f;
+      const t = ctx.currentTime + i * step;
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + length);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + length + 0.02);
+    });
+  } catch { /* sound is optional */ }
+}
+const sfx = {
+  // Each answer in a streak sounds a bit higher.
+  right: (streak) => tone([523 * 2 ** (Math.min(streak, 12) / 12), 784 * 2 ** (Math.min(streak, 12) / 12)]),
+  wrong: () => { tone([180, 140], { type: 'sawtooth', gain: 0.06 }); navigator.vibrate?.(70); },
+  tick: () => tone([880], { length: 0.05, gain: 0.05 }),
+  go: () => tone([660, 990], { step: 0.06 }),
+  win: () => tone([523, 659, 784, 1047], { step: 0.1, length: 0.22 }),
+  lose: () => tone([392, 330, 262], { type: 'triangle', step: 0.14, length: 0.25 }),
+  flip: () => tone([1200], { length: 0.04, gain: 0.04 }),
+};
+
+/** "+150" rising from an element. */
+function popup(near, text, cls = '') {
+  const screen = near.closest('.game-screen');
+  if (!screen) return;
+  const a = near.getBoundingClientRect();
+  const b = screen.getBoundingClientRect();
+  const el = document.createElement('span');
+  el.className = `pop-points ${cls}`;
+  el.textContent = text;
+  el.style.left = `${a.left - b.left + a.width / 2}px`;
+  el.style.top = `${a.top - b.top}px`;
+  screen.append(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+const shake = (el) => {
+  el.classList.remove('shake-screen');
+  void el.offsetWidth; // restart the animation
+  el.classList.add('shake-screen');
+};
+
+/** 3, 2, 1, start: a moment to get ready. Resolves when the game should begin. */
+function countdown(screen) {
+  return new Promise((resolve) => {
+    const el = document.createElement('div');
+    el.className = 'countdown';
+    screen.append(el);
+    const steps = ['3', '2', '1', 'Start!'];
+    let i = 0;
+    const show = () => {
+      if (!screen.isConnected) return;
+      if (i === steps.length) {
+        el.remove();
+        return resolve();
+      }
+      el.innerHTML = `<span>${steps[i]}</span>`;
+      (i === steps.length - 1 ? sfx.go : sfx.tick)();
+      i++;
+      setTimeout(show, i === steps.length ? 450 : 600);
+    };
+    show();
+  });
+}
+
+/** setTimeout that does nothing once the game screen is gone. */
+const later = (root, fn, ms) => setTimeout(() => root.isConnected && fn(), ms);
 
 function frame(root, { title, stats }) {
   root.innerHTML = `
@@ -172,33 +321,91 @@ function frame(root, { title, stats }) {
       <main class="game-body"></main>
     </div>`;
   root.querySelector('[data-quit]').onclick = () => go('#/games', { replace: true });
-  return { body: root.querySelector('.game-body'), stats: root.querySelector('.game-stats'), top: root.querySelector('.game-top') };
+  return { screen: root.querySelector('.game-screen'), body: root.querySelector('.game-body'), stats: root.querySelector('.game-stats') };
 }
 
-/** result: { score, xpFor, lines: [html], mistakes: [{ q, answer }] } */
+const loop = (root, fn) => {
+  let last = performance.now();
+  const tick = (t) => {
+    if (!root.isConnected) return;
+    const dt = Math.min(0.1, (t - last) / 1000);
+    last = t;
+    if (fn(dt, t) !== false) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+};
+
+const questionHtml = (q) => `${q.kicker ? `<p class="ex-kicker">${esc(q.kicker)}</p>` : ''}<h3>${esc(q.q)}</h3>`;
+const optionsHtml = (q) => q.options.map((o, i) => `<button class="option game-option" data-i="${i}">${esc(o)}</button>`).join('');
+
+/**
+ * One question on screen: options, a verdict on tap, the points for it.
+ * onAnswer({ ok, points, button }) is called once.
+ */
+function ask(box, q, streak, onAnswer) {
+  box.querySelector('.game-q').innerHTML = questionHtml(q);
+  const opts = box.querySelector('.game-options');
+  opts.classList.toggle('options-row', q.options.length === 2);
+  opts.innerHTML = optionsHtml(q);
+  const shown = performance.now();
+  let done = false;
+  opts.onclick = (e) => {
+    const b = e.target.closest('.option');
+    if (!b || done || b.disabled) return;
+    done = true;
+    const ok = Number(b.dataset.i) === q.answer;
+    b.classList.add(ok ? 'right' : 'wrong');
+    if (!ok) opts.querySelector(`[data-i="${q.answer}"]`).classList.add('right');
+    opts.querySelectorAll('.option').forEach((x) => { x.disabled = true; });
+    onAnswer({ ok, points: ok ? answerPoints(q.options.length, performance.now() - shown, streak) : 0, button: b });
+  };
+  return {
+    // Someone else answered first: show the answer and stop taking taps.
+    close() {
+      done = true;
+      opts.querySelectorAll('.option').forEach((x) => { x.disabled = true; });
+      opts.querySelector(`[data-i="${q.answer}"]`).classList.add('right');
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Result screen
+
+/** result: { score, title, right, lines: [html], mistakes: [{ q, answer }], extra } */
 function finish(mode, scope, result) {
   const info = GAMES[mode];
   const g = games();
   const key = `${mode}|${scope}`;
+  const stars = starsFor(mode, result.score, result.extra);
   const old = g.best[key];
-  const record = old == null || (info.lowerBetter ? result.score < old : result.score > old);
-  if (record) g.best[key] = result.score;
+  const record = result.score > 0 && (!old || result.score > old.score);
+  if (record || (old && stars > old.stars)) g.best[key] = { score: Math.max(result.score, old?.score ?? 0), stars: Math.max(stars, old?.stars ?? 0) };
+  if (mode === 'rope' && result.extra.won) g.beaten[result.extra.bot] = true;
   g.played = (g.played ?? 0) + 1;
-  const xp = Math.min(XP_MAX, result.xpFor);
-  if (xp) logToday({ xp });
+  const xp = Math.min(XP_PER_GAME, result.right * XP_PER_RIGHT, xpLeftToday());
+  if (xp) {
+    g.xpDay.xp += xp;
+    logToday({ xp });
+  }
   save();
   syncSoon();
+  const capped = result.right * XP_PER_RIGHT > xp;
+  const lost = mode === 'rope' && !result.extra.won;
+  (lost ? sfx.lose : sfx.win)();
   render(`
     <main class="page game-over">
-      <section class="hero-card game-result">
-        ${record && old != null ? `<div class="done-burst" aria-hidden="true">${confetti(16)}</div>` : ''}
+      <section class="hero-card game-result ${lost ? 'game-lost' : ''}">
+        ${record && old ? `<div class="done-burst" aria-hidden="true">${confetti(18)}</div>` : ''}
         <p class="hero-kicker">${info.icon} ${info.name}</p>
-        <h2>${record && old != null ? 'Nowy rekord!' : result.title}</h2>
-        <p class="game-score"><b>${result.score}</b> ${info.unit}</p>
-        <p>${record && old != null ? `Poprzedni: ${old} ${info.unit}` : old != null ? `Rekord: ${old} ${info.unit}` : 'Pierwszy wynik zapisany jako rekord.'}</p>
+        <h2>${record && old ? 'Nowy rekord!' : result.title}</h2>
+        <p class="big-stars">${starsHtml(stars)}</p>
+        <p class="game-score"><b>${result.score}</b> pkt</p>
+        <p>${record && old ? `Poprzedni rekord: ${old.score} pkt` : old ? `Rekord: ${old.score} pkt` : 'Pierwszy wynik, od razu rekord.'}</p>
         ${result.lines.map((l) => `<p>${l}</p>`).join('')}
-        <p class="game-xp">+${xp} XP</p>
+        <p class="game-xp">+${xp} XP${capped ? `<small>${xpLeftToday() ? `limit na grę: ${XP_PER_GAME}` : 'dzienny limit XP z gier wyczerpany'}</small>` : ''}</p>
       </section>
+      ${mode === 'sprint' || mode === 'memory' ? `<p class="muted small center">Gwiazdki: ${info.stars.map((t, i) => `${'★'.repeat(i + 1)} od ${t}`).join(' · ')} pkt</p>` : ''}
       ${result.mistakes.length ? `
         <section class="card-box">
           <h2>Do zapamiętania</h2>
@@ -214,94 +421,83 @@ function finish(mode, scope, result) {
   });
 }
 
-/** Options as buttons; calls pick(index, button). */
-function optionButtons(q, cls = '') {
-  return q.options.map((o, i) => `<button class="option game-option ${cls}" data-i="${i}">${esc(o)}</button>`).join('');
-}
-
-const solutionOf = (q) => q.options[q.answer];
-const loop = (root, fn) => {
-  let last = performance.now();
-  const tick = (t) => {
-    if (!root.isConnected) return;
-    const dt = Math.min(0.1, (t - last) / 1000);
-    last = t;
-    if (fn(dt, t) !== false) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
-};
-
 // ---------------------------------------------------------------------------
-// Sprint: 60 seconds, a combo multiplier, wrong answers cost time
+// Sprint: a time attack. Right answers add time, wrong ones take it, speed and streaks score.
 
 function runSprint(app, courses, done) {
-  const pool = quickQuestions(courses);
-  const { body, stats } = frame(app, { title: '⚡ Błyskawica', stats: '' });
+  // Easier questions first, harder ones as the clock runs.
+  const pool = quickQuestions(courses).sort((a, b) => a.hard - b.hard);
+  const next = deck(pool);
+  const { screen, body, stats } = frame(app, { title: '⚡ Błyskawica', stats: '0 pkt' });
   body.innerHTML = `
-    <div class="timer"><i></i></div>
-    <div class="sprint-row"><span class="combo" hidden></span></div>
+    <div class="timer"><i></i><span class="timer-s"></span></div>
+    <div class="combo-row"><span class="combo" hidden></span></div>
     <div class="game-q"></div>
     <div class="options game-options"></div>`;
   const bar = body.querySelector('.timer i');
+  const secs = body.querySelector('.timer-s');
   const combo = body.querySelector('.combo');
-  let left = SPRINT_SECONDS;
+  let left = SPRINT.start;
   let score = 0;
   let streak = 0;
+  let best = 0;
   let right = 0;
   let asked = 0;
-  let i = 0;
-  let locked = false;
+  let running = false;
   const mistakes = [];
-  const mult = () => Math.min(4, 1 + Math.floor(streak / 3));
-  const show = () => {
-    stats.textContent = `${score} pkt`;
-    combo.hidden = mult() < 2;
-    combo.textContent = `🔥 ×${mult()}`;
+  const showCombo = () => {
+    const m = comboOf(streak);
+    combo.hidden = m === 1;
+    combo.textContent = `🔥 ${streak} z rzędu · ×${m}`;
+    combo.style.setProperty('--heat', String(m - 1));
   };
-  const next = () => {
-    if (i >= pool.length) i = 0;
-    const q = pool[i++];
-    body.querySelector('.game-q').innerHTML = `${q.kicker ? `<p class="ex-kicker">${esc(q.kicker)}</p>` : ''}<h3>${esc(q.q)}</h3>`;
-    const opts = body.querySelector('.game-options');
-    opts.classList.toggle('options-row', q.options.length === 2);
-    opts.innerHTML = optionButtons(q);
-    opts.onclick = (e) => {
-      const b = e.target.closest('.option');
-      if (!b || locked) return;
-      locked = true;
+  const nextQuestion = () => {
+    const q = next();
+    ask(body, q, streak, ({ ok, points, button }) => {
       asked++;
-      const ok = Number(b.dataset.i) === q.answer;
-      b.classList.add(ok ? 'right' : 'wrong');
       if (ok) {
         right++;
+        score += points;
         streak++;
-        score += 10 * mult();
+        best = Math.max(best, streak);
+        left = Math.min(SPRINT.max, left + SPRINT.gain);
+        sfx.right(streak);
+        popup(button, `+${points}`);
+        if (streak % 3 === 0) popup(combo, `×${comboOf(streak)}!`, 'pop-combo');
       } else {
         streak = 0;
-        left -= SPRINT_PENALTY;
-        opts.querySelector(`[data-i="${q.answer}"]`).classList.add('right');
-        mistakes.push({ q: q.q, answer: solutionOf(q) });
-        navigator.vibrate?.(60);
+        left -= SPRINT.loss;
+        mistakes.push({ q: q.q, answer: q.options[q.answer] });
+        sfx.wrong();
+        shake(screen);
+        popup(bar, `−${SPRINT.loss} s`, 'pop-bad');
       }
-      show();
-      setTimeout(() => {
-        locked = false;
-        if (left > 0) next();
-      }, ok ? 250 : 700);
-    };
+      stats.textContent = `${score} pkt`;
+      showCombo();
+      later(app, () => left > 0 && nextQuestion(), ok ? 220 : 800);
+    });
   };
-  show();
-  next();
+  countdown(screen).then(() => {
+    running = true;
+    nextQuestion();
+  });
+  let lastTick = 0;
   loop(app, (dt) => {
-    left -= dt;
-    bar.style.width = `${Math.max(0, left / SPRINT_SECONDS) * 100}%`;
-    bar.classList.toggle('low', left < 10);
+    if (running) left -= dt;
+    bar.style.width = `${Math.max(0, left / SPRINT.max) * 100}%`;
+    bar.classList.toggle('low', left < 8);
+    secs.textContent = `${Math.max(0, Math.ceil(left))} s`;
+    if (running && left < 5 && Math.ceil(left) !== lastTick) {
+      lastTick = Math.ceil(left);
+      sfx.tick();
+    }
     if (left > 0) return true;
+    running = false;
     done({
       score,
+      right,
       title: 'Koniec czasu!',
-      xpFor: right * XP_PER_RIGHT,
-      lines: [`Dobrze: <b>${right}</b> z ${asked}`],
+      lines: [`Dobrze: <b>${right}</b> z ${asked} · najdłuższa seria: <b>${best}</b>`],
       mistakes,
     });
     return false;
@@ -309,137 +505,236 @@ function runSprint(app, courses, done) {
 }
 
 // ---------------------------------------------------------------------------
-// Memory: flip two cards, keep them if they belong together
+// Tug of war: the student against a robot. Whoever answers right first pulls the rope.
 
-function runPairs(app, courses, done) {
-  const pairs = memoryPairs(courses).slice(0, PAIRS);
-  const cards = shuffle(pairs.flatMap((p, k) => [{ k, text: p.a, side: 'a' }, { k, text: p.b, side: 'b' }]));
-  const { body, stats } = frame(app, { title: '🃏 Memory', stats: '0 ruchów' });
-  body.innerHTML = `<div class="memory">${cards.map((c, i) => `
-    <button class="mem-card" data-i="${i}" aria-label="Karta ${i + 1}"><span class="mem-back" aria-hidden="true">?</span><span class="mem-face">${esc(c.text)}</span></button>`).join('')}</div>`;
-  const started = Date.now();
-  let open = [];
-  let moves = 0;
-  let found = 0;
-  let wrong = 0;
-  const grid = body.querySelector('.memory');
-  grid.onclick = (e) => {
-    const el = e.target.closest('.mem-card');
-    if (!el || el.classList.contains('up') || open.length === 2) return;
-    el.classList.add('up');
-    el.setAttribute('aria-label', cards[el.dataset.i].text);
-    open.push(el);
-    if (open.length < 2) return;
-    moves++;
-    stats.textContent = `${moves} ${plural(moves, 'ruch', 'ruchy', 'ruchów')}`;
-    const [a, b] = open.map((x) => cards[x.dataset.i]);
-    if (a.k === b.k) {
-      open.forEach((x) => x.classList.add('matched'));
-      open = [];
-      if (++found === pairs.length) {
-        const sec = Math.round((Date.now() - started) / 1000);
-        setTimeout(() => done({
-          score: moves,
-          title: 'Wszystkie pary!',
-          xpFor: 10 + Math.max(0, 2 * (pairs.length * 2 - moves)) + pairs.length,
-          lines: [`Czas: <b>${sec} s</b>, chybione: ${wrong}`],
-          mistakes: [],
-        }), 600);
-      }
-    } else {
-      wrong++;
-      const pair = open;
-      setTimeout(() => {
-        pair.forEach((x) => {
-          x.classList.remove('up');
-          x.setAttribute('aria-label', `Karta ${Number(x.dataset.i) + 1}`);
-        });
-        open = [];
-      }, 900);
+function runRope(app, courses, done) {
+  const { screen, body, stats } = frame(app, { title: '🪢 Przeciąganie liny', stats: '' });
+  body.innerHTML = `
+    <section class="bot-pick">
+      <h2>Wybierz przeciwnika</h2>
+      ${Object.entries(BOTS).map(([id, b]) => {
+        const won = games().beaten[id];
+        return `<button class="bot-btn" data-bot="${id}"><span class="bot-face">${b.emoji}</span><span><b>${b.name}</b><small>${Math.round(b.right * 100)}% trafień, odpowiada w ${b.wait[0] / 1000}–${b.wait[1] / 1000} s</small></span>${starsHtml(b.stars)}${won ? '<em>pokonany ✓</em>' : ''}</button>`;
+      }).join('')}
+    </section>`;
+  body.onclick = (e) => {
+    const id = e.target.closest('[data-bot]')?.dataset.bot;
+    if (id) {
+      body.onclick = null;
+      play(id);
     }
   };
+
+  function play(botId) {
+    const bot = BOTS[botId];
+    const next = deck(quickQuestions(courses));
+    const me = state.profile.avatar || '🙂';
+    body.innerHTML = `
+      <div class="arena">
+        <div class="fighter bot"><span>${bot.emoji}</span><small>${bot.name}</small></div>
+        <div class="rope"><i class="rope-line"></i><i class="rope-mid"></i><b class="knot">🎀</b></div>
+        <div class="fighter me"><span>${esc(me)}</span><small>Ty</small></div>
+      </div>
+      <div class="bot-think"><i></i><span>${bot.emoji} myśli…</span></div>
+      <div class="game-q"></div>
+      <div class="options game-options"></div>
+      <p class="rope-note muted small center" aria-live="polite"></p>`;
+    const knot = body.querySelector('.knot');
+    const arena = body.querySelector('.arena');
+    const think = body.querySelector('.bot-think i');
+    const note = body.querySelector('.rope-note');
+    let pos = 0; // −goal: the robot wins, +goal: you win
+    let score = 0;
+    let streak = 0;
+    let right = 0;
+    let asked = 0;
+    let botTimer = null;
+    let over = false;
+    const mistakes = [];
+    const show = () => {
+      knot.style.setProperty('--pos', String(pos / ROPE.goal));
+      arena.style.setProperty('--lean', String(pos / ROPE.goal));
+      stats.textContent = `${score} pkt`;
+    };
+    const pull = (dir) => {
+      pos += dir;
+      arena.classList.remove('tug-me', 'tug-bot');
+      void arena.offsetWidth;
+      arena.classList.add(dir > 0 ? 'tug-me' : 'tug-bot');
+      show();
+      if (Math.abs(pos) < ROPE.goal) return false;
+      over = true;
+      const won = pos > 0;
+      if (won) score += 500 * bot.stars;
+      later(app, () => done({
+        score,
+        right,
+        title: won ? `Wygrana z: ${bot.name} ${bot.emoji}` : `${bot.emoji} tym razem wygrał`,
+        lines: [`Dobrze: <b>${right}</b> z ${asked}${won ? ` · bonus za wygraną: <b>${500 * bot.stars}</b>` : ''}`],
+        mistakes,
+        extra: { won, bot: botId },
+      }), 900);
+      return true;
+    };
+    const round = () => {
+      if (over) return;
+      const q = next();
+      // The robot answers after a while, right or wrong; the bar shows it coming.
+      const wait = bot.wait[0] + Math.random() * (bot.wait[1] - bot.wait[0]);
+      const botRight = Math.random() < bot.right;
+      think.style.transition = 'none';
+      think.style.width = '0%';
+      void think.offsetWidth;
+      think.style.transition = `width ${wait}ms linear`;
+      think.style.width = '100%';
+      note.textContent = '';
+      const turn = ask(body, q, streak, ({ ok, points, button }) => {
+        clearTimeout(botTimer);
+        think.style.transition = 'none';
+        asked++;
+        if (ok) {
+          right++;
+          streak++;
+          score += points;
+          sfx.right(streak);
+          popup(button, `+${points}`);
+          if (!pull(1)) later(app, round, 500);
+        } else {
+          streak = 0;
+          mistakes.push({ q: q.q, answer: q.options[q.answer] });
+          sfx.wrong();
+          shake(screen);
+          note.textContent = `Pudło! ${bot.emoji} ciągnie.`;
+          if (!pull(-1)) later(app, round, 1100);
+        }
+      });
+      botTimer = later(app, () => {
+        if (over) return;
+        if (botRight) {
+          turn.close();
+          asked++;
+          streak = 0;
+          mistakes.push({ q: q.q, answer: q.options[q.answer] });
+          note.textContent = `${bot.emoji} był szybszy!`;
+          sfx.wrong();
+          if (!pull(-1)) later(app, round, 1200);
+        } else {
+          // A wrong robot gives the student all the time they need.
+          note.textContent = `${bot.emoji} się pomylił! Masz czas.`;
+          think.classList.add('missed');
+          later(app, () => think.classList.remove('missed'), 600);
+        }
+      }, wait);
+    };
+    show();
+    countdown(screen).then(round);
+  }
 }
 
 // ---------------------------------------------------------------------------
-// Rain: the answers fall, catch the right one before it lands
+// Memory: look, remember, match. Each board cleared brings a bigger one and more time.
 
-function runRain(app, courses, done) {
-  const pool = quickQuestions(courses, { maxOption: 60 });
-  const { body, stats } = frame(app, { title: '🌧️ Deszcz', stats: '' });
-  body.innerHTML = `<div class="game-q rain-q"></div><div class="sky"></div>`;
-  const sky = body.querySelector('.sky');
-  let lives = RAIN_LIVES;
+function runMemory(app, courses, done) {
+  const all = memoryPairs(courses);
+  const { screen, body, stats } = frame(app, { title: '🃏 Memory', stats: '0 pkt' });
+  body.innerHTML = `
+    <div class="timer"><i></i><span class="timer-s"></span></div>
+    <p class="mem-banner" aria-live="polite"></p>
+    <div class="memory"></div>`;
+  const bar = body.querySelector('.timer i');
+  const secs = body.querySelector('.timer-s');
+  const banner = body.querySelector('.mem-banner');
+  const grid = body.querySelector('.memory');
+  let left = MEMORY.seconds;
+  let running = false;
   let score = 0;
-  let speed = 55; // px per second
-  let i = 0;
-  let drops = [];
-  let q = null;
-  let pause = 0;
-  const mistakes = [];
-  const show = () => { stats.textContent = `${'❤️'.repeat(lives)}${'🤍'.repeat(RAIN_LIVES - lives)} ${score} pkt`; };
+  let streak = 0;
+  let found = 0;
+  let missed = 0;
+  let board = 0;
+  let offset = 0;
+  let cards = [];
+  let open = [];
+  let pairsOnBoard = 0;
+  let foundOnBoard = 0;
 
-  const next = () => {
-    if (i >= pool.length) i = 0;
-    q = pool[i++];
-    body.querySelector('.rain-q').innerHTML = `${q.kicker ? `<p class="ex-kicker">${esc(q.kicker)}</p>` : ''}<h3>${esc(q.q)}</h3>`;
-    sky.innerHTML = '';
-    // Staggered in two lanes, so each can be read before the next arrives.
-    drops = shuffle(q.options.map((_, k) => k)).map((k, n) => {
-      const el = document.createElement('button');
-      el.className = `drop lane${n % 2}`;
-      el.dataset.i = k;
-      el.textContent = q.options[k];
-      sky.append(el);
-      return { el, k, y: -60 - n * 95 };
-    });
-  };
-  const lose = (why) => {
-    lives--;
-    navigator.vibrate?.(80);
-    mistakes.push({ q: q.q, answer: solutionOf(q) });
-    sky.classList.add('hit');
-    setTimeout(() => sky.classList.remove('hit'), 300);
-    show();
-    if (why === 'missed') {
-      pause = 0.9;
-      drops.forEach((d) => d.el.classList.add(d.k === q.answer ? 'right' : 'gone'));
-    }
+  const deal = () => {
+    const n = Math.min(MEMORY.boards[Math.min(board, MEMORY.boards.length - 1)], all.length);
+    if (offset + n > all.length) offset = 0;
+    const pairs = all.slice(offset, offset + n);
+    offset += n;
+    pairsOnBoard = n;
+    foundOnBoard = 0;
+    cards = shuffle(pairs.flatMap((p, k) => [{ k, text: p.a, side: 'a' }, { k, text: p.b, side: 'b' }]));
+    grid.style.setProperty('--cols', cards.length > 12 || cards.length === 8 ? 4 : 3);
+    grid.innerHTML = cards.map((c, i) => `
+      <button class="mem-card up side-${c.side}" data-i="${i}"><span class="mem-back" aria-hidden="true">?</span><span class="mem-face">${esc(c.text)}</span></button>`).join('');
+    // A look at every card first: it is a memory game.
+    running = false;
+    banner.textContent = `Plansza ${board + 1}: zapamiętaj!`;
+    later(app, () => {
+      grid.querySelectorAll('.mem-card').forEach((x) => x.classList.remove('up'));
+      banner.textContent = 'Łącz w pary!';
+      running = true;
+    }, MEMORY.peekMs(n));
   };
 
-  sky.onclick = (e) => {
-    const el = e.target.closest('.drop');
-    if (!el || pause > 0 || el.classList.contains('gone')) return;
-    if (Number(el.dataset.i) === q.answer) {
-      score++;
-      speed *= 1.07;
-      el.classList.add('right');
-      pause = 0.35;
-      show();
+  grid.onclick = (e) => {
+    const el = e.target.closest('.mem-card');
+    if (!running || !el || el.classList.contains('up') || open.length === 2) return;
+    el.classList.add('up');
+    sfx.flip();
+    open.push(el);
+    if (open.length < 2) return;
+    const [a, b] = open.map((x) => cards[x.dataset.i]);
+    if (a.k === b.k) {
+      streak++;
+      found++;
+      foundOnBoard++;
+      const points = Math.round(100 * Math.min(3, 1 + (streak - 1) * 0.5));
+      score += points;
+      open.forEach((x) => x.classList.add('matched'));
+      popup(open[1], `+${points}`);
+      sfx.right(streak);
+      open = [];
+      if (foundOnBoard === pairsOnBoard) {
+        const bonus = MEMORY.clearBonus * (board + 1);
+        score += bonus;
+        left += MEMORY.clearSeconds;
+        popup(bar, `Plansza! +${bonus} pkt, +${MEMORY.clearSeconds} s`, 'pop-combo');
+        sfx.win();
+        board++;
+        running = false;
+        later(app, deal, 700);
+      }
     } else {
-      el.classList.add('wrong', 'gone');
-      lose('tapped');
+      streak = 0;
+      missed++;
+      const pair = open;
+      sfx.wrong();
+      later(app, () => {
+        pair.forEach((x) => x.classList.remove('up'));
+        open = [];
+      }, 750);
     }
+    stats.textContent = `${score} pkt`;
   };
 
-  show();
-  next();
+  countdown(screen).then(deal);
   loop(app, (dt) => {
-    if (lives <= 0) {
-      done({ score, title: 'Koniec gry', xpFor: score * XP_PER_RIGHT, lines: [`Złapane: <b>${score}</b>`], mistakes });
-      return false;
-    }
-    if (pause > 0) {
-      pause -= dt;
-      if (pause <= 0) next();
-      return true;
-    }
-    const floor = sky.clientHeight;
-    for (const d of drops) {
-      d.y += speed * dt;
-      d.el.style.transform = `translateY(${d.y}px)`;
-    }
-    const right = drops.find((d) => d.k === q.answer);
-    if (right.y > floor - 30) lose('missed');
-    return true;
+    if (running) left -= dt;
+    bar.style.width = `${Math.min(1, Math.max(0, left / MEMORY.seconds)) * 100}%`;
+    bar.classList.toggle('low', left < 8);
+    secs.textContent = `${Math.max(0, Math.ceil(left))} s`;
+    if (left > 0) return true;
+    running = false;
+    done({
+      score,
+      right: found,
+      title: 'Koniec czasu!',
+      lines: [`Pary: <b>${found}</b> · plansze: <b>${board}</b> · chybione: ${missed}`],
+      mistakes: [],
+    });
+    return false;
   });
 }
