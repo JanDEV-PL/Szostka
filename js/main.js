@@ -15,6 +15,7 @@ import {
 import { ring, planChart, curveChart, bucketsBar, heatmap, courseColor } from './charts.js';
 import { runLesson, theoryHtml } from './lesson.js';
 import { DEMO } from './demo.js';
+import { viewTutorial, tutorialSeen } from './tutorial.js';
 import {
   setRoutes, route, go, render, addActions, nav, topbar, gradeChip, subjectIcon, toast,
   getPendingImport, setPendingImport, pickFile, filePickLost,
@@ -41,6 +42,7 @@ setRoutes([
   ...editorRoutes,
   ...petRoutes,
   ...gameRoutes,
+  [/^#\/tutorial$/, () => viewTutorial(startDemo)],
   [/^#?\/?$/, viewHome],
   [/^#\/welcome$/, viewWelcome],
   [/^#\/new$/, () => viewCourseForm(null)],
@@ -115,7 +117,8 @@ function viewWelcome() {
     </main>`, {
     'submit-welcome': (fd) => {
       saveProfile(fd);
-      go('#/');
+      // First time here: the hands-on tour, unless it was done on another device.
+      go(state.courses.length || state.history.length || tutorialSeen() ? '#/' : '#/tutorial');
     },
   });
 }
@@ -151,6 +154,7 @@ function viewHome() {
           <li>Skopiuj gotowe polecenie do ChatGPT, Claude'a albo Gemini razem ze swoimi notatkami.</li>
           <li>Wklej odpowiedź czatu z powrotem i ucz się kilka minut dziennie.</li>
         </ol>
+        ${state.history.length ? '' : `<a class="btn btn-gold btn-wide btn-big" href="#/tutorial">🎓 ${tutorialSeen() ? 'Samouczek jeszcze raz' : 'Jak to działa? Samouczek (2 min)'}</a>`}
         <a class="btn btn-light btn-wide btn-big" href="#/new">Dodaj sprawdzian</a>
         <button class="btn btn-outline-light btn-wide" data-act="demo">Wypróbuj na przykładzie</button>
       </section>`;
@@ -257,16 +261,19 @@ function viewHome() {
       setDayMinutes(today, step === 'usual' ? null : Math.max(0, Math.min(240, todayMinutes + Number(step))));
       route();
     },
-    demo: () => {
-      const course = createCourse({ subject: DEMO.subject, topic: DEMO.topic, testDate: addDays(dayKey(), 7), targetGrade: 5, priority: 2 });
-      addItems(course.id, DEMO.tasks);
-      addLessons(course.id, DEMO.lessons);
-      go('#/learn/all/plan');
-    },
+    demo: startDemo,
   });
   syncSoon();
   homeClassNews($('#class-news'));
   publishReminderData(plan);
+}
+
+/** The sample biology test, and straight into its first lesson. */
+function startDemo() {
+  const course = createCourse({ subject: DEMO.subject, topic: DEMO.topic, testDate: addDays(dayKey(), 7), targetGrade: 5, priority: 2 });
+  addItems(course.id, DEMO.tasks);
+  addLessons(course.id, DEMO.lessons);
+  go('#/learn/all/plan');
 }
 
 function courseCard(c, plan, today) {

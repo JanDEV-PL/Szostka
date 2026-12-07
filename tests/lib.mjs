@@ -28,6 +28,8 @@ export async function welcome(page, name, avatarIdx = 0) {
   await page.fill('input[name=name]', name);
   await page.click(`.avatars label >> nth=${avatarIdx}`);
   await page.click('text=Zaczynamy');
+  await page.waitForSelector('.appbar, .tutorial');
+  if (await page.$('.tutorial')) await page.click('.tut-skip');
   await page.waitForSelector('.appbar');
 }
 

@@ -8,6 +8,8 @@ Aplikacja webowa (PWA) do nauki na sprawdzian w stylu Duolingo. Działa w przegl
 
 Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”).
 
+Nowa osoba po wpisaniu imienia przechodzi interaktywny samouczek (2 min, można pominąć): ustawia na niby sprawdzian i widzi, ile minut dziennie wyjdzie, „wysyła” notatki do czatu i wkleja zadania, rozwiązuje zadanie z wyborem i z wpisywaniem, robi powtórki na krzywej zapominania i odkrywa nagrody. Na końcu startuje przykładowy zestaw albo dodaje własny sprawdzian. Dopóki ktoś nie zrobił żadnej lekcji, ekran główny proponuje samouczek.
+
 ## Funkcje
 
 - 9 typów zadań: fiszki, wybór ABCD, prawda/fałsz, luki, pary, kolejność, kilka poprawnych, grupy (przydziel do kategorii) i znajdź błąd. Błędy wracają w tej samej lekcji.
