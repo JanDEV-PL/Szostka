@@ -43,7 +43,7 @@ check(!(await inLesson(page)), 'forward to a lesson left with back does not rest
 // A game: finish, go to the games list, press back. Games ask about tasks already met.
 await learn(page);
 await page.goto(`${BASE}?g#/games`);
-await page.click('.game-memory');
+await page.click('.game-tunnel');
 await page.waitForSelector('.game-screen');
 await page.click('[data-quit]');
 await page.waitForSelector('.game-cards');

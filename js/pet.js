@@ -172,6 +172,19 @@ export function pendingStudy(p) {
   return { right, lessons, coins, wisdom: right * STUDY.wisdomPerRight + lessons * STUDY.wisdomPerLesson };
 }
 
+/** Coins won in the games, at most GAME_COINS_PER_DAY a day. Returns what was paid. */
+const GAME_COINS_PER_DAY = 150;
+export function payPet(coins) {
+  const p = state.pet;
+  if (!p || coins <= 0) return 0;
+  if (p.gameCoins?.day !== dayKey()) p.gameCoins = { day: dayKey(), n: 0 };
+  const paid = Math.min(coins, GAME_COINS_PER_DAY - p.gameCoins.n);
+  p.gameCoins.n += paid;
+  p.coins += paid;
+  save();
+  return paid;
+}
+
 /** Pays out the learning since the last visit. Returns what it brought and any new stage. */
 function collectStudy(p) {
   const got = pendingStudy(p);

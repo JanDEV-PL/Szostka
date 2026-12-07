@@ -27,7 +27,6 @@ import { syncSoon } from './classroom.js';
 import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
 import { editorRoutes } from './editor.js';
 import { gameRoutes } from './games.js';
-import { questRoutes } from './quest.js';
 import { petRoutes } from './pet.js';
 import { publishReminderData } from './reminders.js';
 import {
@@ -40,7 +39,6 @@ setRoutes([
   ...journalRoutes,
   ...editorRoutes,
   ...petRoutes,
-  ...questRoutes,
   ...gameRoutes,
   [/^#?\/?$/, viewHome],
   [/^#\/welcome$/, viewWelcome],
@@ -959,7 +957,7 @@ async function offerSetUpdate(c) {
 // Fixes to the ready sets reach every test made from them without anyone asking: checked
 // when the app opens, never in the middle of a lesson or game.
 async function updateReadySets() {
-  if (/^#\/(learn|test|game|quest)\//.test(location.hash)) return setTimeout(updateReadySets, 30_000);
+  if (/^#\/(learn|test|game)\//.test(location.hash)) return setTimeout(updateReadySets, 30_000);
   const done = [];
   for (const c of state.courses) {
     const update = await setUpdateFor(c);

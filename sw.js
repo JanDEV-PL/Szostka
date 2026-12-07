@@ -1,13 +1,13 @@
 // Offline support (app shell cached, network first so updates land quickly)
 // and study reminders that work while the app is closed.
-const CACHE = 'szostka-v35'; // keep the number equal to VERSION in js/version.js
+const CACHE = 'szostka-v36'; // keep the number equal to VERSION in js/version.js
 const DATA_CACHE = 'szostka-data'; // written by js/reminders.js, survives app updates
 const DATA_URL = './reminder.json';
 const SHARE_URL = './shared.json'; // a file or text shared to the app, picked up by #/shared
 const MAX_SHARE = 2_000_000;
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
-  './js/main.js', './js/store.js', './js/srs.js', './js/tasks.js', './js/charts.js', './js/lesson.js', './js/util.js', './js/demo.js', './js/ui.js', './js/class.js', './js/classroom.js', './js/profile.js', './js/reminders.js', './js/journal.js', './js/editor.js', './js/games.js', './js/quest.js', './js/pet.js', './js/merge.js', './js/sync.js', './js/version.js', './firebase/database.rules.json', './fonts/nunito-latin-wght-normal.woff2', './fonts/nunito-latin-ext-wght-normal.woff2',
+  './js/main.js', './js/store.js', './js/srs.js', './js/tasks.js', './js/charts.js', './js/lesson.js', './js/util.js', './js/demo.js', './js/ui.js', './js/class.js', './js/classroom.js', './js/profile.js', './js/reminders.js', './js/journal.js', './js/editor.js', './js/games.js', './js/arcade.js', './js/arena.js', './js/pet.js', './js/merge.js', './js/sync.js', './js/version.js', './firebase/database.rules.json', './fonts/nunito-latin-wght-normal.woff2', './fonts/nunito-latin-ext-wght-normal.woff2',
   './icons/icon.svg', './icons/icon-192.png',
 ];
 
