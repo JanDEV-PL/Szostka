@@ -93,6 +93,19 @@ for (const [name, text] of Object.entries(files)) {
   check(c.items.length === 72 && c.lessons.length === 8, `${name}: ${c.items.length} tasks, ${c.lessons.length} lessons`);
 }
 
+// Files that cannot work say why instead of doing nothing.
+for (const [name, body, why] of [
+  ['pusty.json', '', /pusty/],
+  ['odpowiedz.pdf', '%PDF-1.7 ...', /nie jest plik tekstowy/],
+  ['notatki.docx', 'PK\u0003\u0004...', /nie jest plik tekstowy/],
+  ['tekst.txt', 'Oto twoje zadania, ale bez JSON-a.', /Nie widzę tu żadnego JSON-a/],
+]) {
+  await page.setInputFiles('input[type=file]', { name, mimeType: 'application/octet-stream', buffer: Buffer.from(body) });
+  await page.waitForSelector('.parse-result .error');
+  const msg = await page.textContent('.parse-result .error');
+  check(why.test(msg), `${name || 'empty'}: ${msg}`);
+}
+
 console.log('errors', JSON.stringify(errors));
 await b.close();
 if (errors.length) process.exit(1);

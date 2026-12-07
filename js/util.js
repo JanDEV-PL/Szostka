@@ -178,3 +178,31 @@ export async function copyText(text) {
     return ok;
   }
 }
+
+const MAX_TEXT_FILE = 2_000_000;
+
+/**
+ * Reads a picked file as text, with readable errors. Phones hand over files from cloud
+ * apps or the chat app's downloads that Blob.text() sometimes cannot read, so FileReader
+ * gets a second try; Word/PDF/images are recognised and refused with a hint.
+ */
+export async function readTextFile(file) {
+  if (file.size > MAX_TEXT_FILE) throw new Error('ten plik jest za duży jak na tekst z czatu.');
+  let text;
+  try {
+    text = await file.text();
+  } catch {
+    text = await new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result ?? ''));
+      r.onerror = () => reject(new Error('telefon nie pozwolił go odczytać. Zapisz plik w pamięci telefonu (np. w Pobranych) i wybierz go stamtąd.'));
+      r.readAsText(file);
+    });
+  }
+  const head = text.slice(0, 5);
+  if (head.startsWith('PK') || head.startsWith('%PDF') || /\.(docx?|pdf|odt|png|jpe?g|heic)$/i.test(file.name)) {
+    throw new Error('to nie jest plik tekstowy (np. Word, PDF albo zdjęcie). Poproś czat o plik .json albo .txt.');
+  }
+  if (!text.trim()) throw new Error('plik jest pusty albo telefon nie dał go odczytać. Zapisz go w pamięci telefonu i wybierz jeszcze raz.');
+  return text.replace(/^﻿/, '');
+}

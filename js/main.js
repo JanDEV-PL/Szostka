@@ -26,7 +26,7 @@ import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
 import { editorRoutes } from './editor.js';
 import { publishReminderData } from './reminders.js';
 import {
-  esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural,
+  esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural, readTextFile,
   WEEKDAYS_SHORT, copyText, downloadFile,
 } from './util.js';
 
@@ -435,10 +435,15 @@ function viewAddTasks(id, kind) {
     parse: () => load($('.paste').value),
     file: async (_, input) => {
       const file = input.files?.[0];
-      input.value = '';
-      if (!file) return;
-      if (file.size > 2_000_000) return showError('Ten plik jest za duży jak na odpowiedź czatu.');
-      load(await file.text());
+      if (!file) return showError('Telefon nie przekazał pliku. Spróbuj wybrać go jeszcze raz, najlepiej z folderu Pobrane.');
+      $('.parse-result').innerHTML = `<p class="muted">📄 Wczytuję „${esc(file.name)}”…</p>`;
+      try {
+        load(await readTextFile(file));
+      } catch (err) {
+        showError(`Nie udało się wczytać „${file.name}”: ${err.message}`);
+      } finally {
+        input.value = ''; // the same file can be picked again
+      }
     },
     done: () => go(`#/c/${c.id}`),
   });
@@ -448,7 +453,10 @@ function viewAddTasks(id, kind) {
   let partsLoaded = 0;
   function showError(message) {
     $('.parse-result').innerHTML = `<p class="error">${esc(message)}</p>${partsLoaded ? doneButton() : ''}`;
+    reveal();
   }
+  // After a file picker or a paste the result may be off screen.
+  const reveal = () => $('.parse-result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   const doneButton = () => `<button class="btn btn-primary btn-wide" data-act="done">Gotowe, przejdź do sprawdzianu →</button>`;
 
   function load(text) {
@@ -475,6 +483,7 @@ function viewAddTasks(id, kind) {
           <p class="muted small">Jest kolejny blok? Skopiuj go i wklej wyżej.</p>
         </div>
         ${doneButton()}`;
+      reveal();
     } catch (err) {
       showError(err.message);
     }
@@ -977,7 +986,7 @@ function viewSettings() {
     if (!file) return;
     try {
       if (!confirm('Wczytanie kopii zastąpi obecne dane. Kontynuować?')) return;
-      importBackup(await file.text());
+      importBackup(await readTextFile(file));
       toast('Kopia wczytana.');
       go('#/');
     } catch (err) {
