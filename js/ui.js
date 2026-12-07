@@ -94,10 +94,11 @@ export const nav = (active) => `
     ].map(([id, href, icon, label]) => `<a href="${href}" class="${active === id ? 'on' : ''}"><span aria-hidden="true">${icon}</span>${label}</a>`).join('')}
   </nav>`;
 
-export const topbar = (title, back = '#/') => `
+export const topbar = (title, back = '#/', end = '') => `
   <header class="topbar">
     <a class="icon-btn" href="${back}" aria-label="Wróć">←</a>
     <h1>${title}</h1>
+    ${end}
   </header>`;
 
 export const gradeChip = (g) => `<span class="grade g${g}">${g}</span>`;

@@ -191,15 +191,19 @@ function viewHome() {
       ${past.length ? `
         <details class="past"><summary>Po sprawdzianie (${past.length})</summary>
           <div class="courses">${past.map((c) => `
-            <a class="course course-past" href="#/c/${c.id}" style="--cc:${courseColor(c)}">
-              <span class="course-icon">${subjectIcon(c.subject)}</span>
-              <div class="course-main"><div class="course-title">${esc(c.subject)}</div><div class="course-sub">${esc(c.topic)} · ${formatDay(c.testDate)}</div></div>
-            </a>`).join('')}</div>
+            <div class="course-wrap">
+              <a class="course course-past" href="#/c/${c.id}" style="--cc:${courseColor(c)}">
+                <span class="course-icon">${subjectIcon(c.subject)}</span>
+                <div class="course-main"><div class="course-title">${esc(c.subject)}</div><div class="course-sub">${esc(c.topic)} · ${formatDay(c.testDate)}</div></div>
+              </a>
+              ${menuButton(c)}
+            </div>`).join('')}</div>
         </details>` : ''}
     </main>
     <a class="fab" href="#/new" aria-label="Dodaj sprawdzian">＋</a>
     ${nav('home')}
   `, {
+    ...courseMenuActions(),
     demo: () => {
       const course = createCourse({ subject: DEMO.subject, topic: DEMO.topic, testDate: addDays(dayKey(), 7), targetGrade: 5, priority: 2 });
       addItems(course.id, DEMO.tasks);
@@ -218,6 +222,7 @@ function courseCard(c, plan, today) {
   const readiness = c.items.length ? Math.min(1, st.score / GRADE_THRESHOLD[c.targetGrade]) : 0;
   const when = d === 1 ? '<b class="soon">Jutro!</b>' : d <= 3 ? `<b class="soon">${daysLabel(d)}</b>` : daysLabel(d);
   return `
+    <div class="course-wrap">
     <a class="course" href="#/c/${c.id}" style="--cc:${courseColor(c)}">
       <span class="course-icon">${subjectIcon(c.subject)}</span>
       <div class="course-main">
@@ -233,8 +238,59 @@ function courseCard(c, plan, today) {
           <span class="muted small">teraz</span>${gradeChip(st.grade)}
           <span class="muted small">z planem</span>${gradeChip(out?.grade ?? st.grade)}
         </div>` : ''}
-    </a>`;
+    </a>
+    ${menuButton(c)}
+    </div>`;
 }
+
+// ---------------------------------------------------------------------------
+// Quick actions on a test: change the date or delete it, straight from the home screen
+
+const menuButton = (c) => `<button class="icon-btn course-menu" data-act="courseMenu:${c.id}" aria-label="Zmień datę lub usuń: ${esc(c.subject)}" title="Zmień datę lub usuń">⋯</button>`;
+
+/** Bottom sheet with a date field and delete; returns handlers to add to the page. */
+const courseMenuActions = () => ({
+  courseMenu: (id) => {
+    const c = getCourse(id);
+    if (!c) return;
+    document.querySelector('.sheet')?.remove();
+    document.getElementById('app').insertAdjacentHTML('beforeend', `
+      <dialog class="sheet" aria-label="${esc(c.subject)}">
+        <form class="form" data-form="courseDate">
+          <h2 tabindex="-1" autofocus>${subjectIcon(c.subject)} ${esc(c.subject)}<span class="muted small"> ${esc(c.topic)}</span></h2>
+          <input type="hidden" name="id" value="${c.id}">
+          <label>Data sprawdzianu<input name="testDate" type="date" required value="${esc(c.testDate)}"></label>
+          <button class="btn btn-primary btn-wide">Zapisz datę</button>
+          <a class="btn btn-ghost btn-wide" href="#/c/${c.id}/edit">✏️ Wszystkie ustawienia</a>
+          <button type="button" class="btn btn-danger btn-wide" data-act="deleteCourse:${c.id}">🗑 Usuń sprawdzian</button>
+          <button type="button" class="btn btn-ghost btn-wide" data-act="closeSheet">Anuluj</button>
+        </form>
+      </dialog>`);
+    const sheet = document.querySelector('.sheet');
+    sheet.addEventListener('click', (e) => e.target === sheet && sheet.close());
+    sheet.addEventListener('close', () => sheet.remove());
+    sheet.showModal();
+  },
+  closeSheet: () => document.querySelector('.sheet')?.close(),
+  'submit-courseDate': (fd) => {
+    const c = getCourse(fd.get('id'));
+    const date = String(fd.get('testDate'));
+    document.querySelector('.sheet')?.close();
+    if (!c || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date === c.testDate) return;
+    updateCourse(c.id, { testDate: date });
+    toast(date > dayKey() ? `Nowa data: ${formatDay(date)}. Plan przeliczony.` : `Zapisano datę: ${formatDay(date)}.`);
+    route();
+  },
+  deleteCourse: (id) => {
+    const c = getCourse(id);
+    if (!c || !confirm(`Usunąć „${c.subject}: ${c.topic}” razem z postępami?`)) return;
+    document.querySelector('.sheet')?.close();
+    deleteCourse(c.id);
+    toast('Usunięto sprawdzian.');
+    go('#/');
+    route();
+  },
+});
 
 // ---------------------------------------------------------------------------
 // Course form (new / edit)
@@ -368,6 +424,8 @@ function pathView(course, color) {
   }).join('')}</div>`;
 }
 
+const editLink = (c) => `<a class="icon-btn topbar-end" href="#/c/${c.id}/edit" aria-label="Edytuj sprawdzian: data, ocena, usuwanie" title="Edytuj sprawdzian">✏️</a>`;
+
 function viewCourse(id) {
   const c = getCourse(id);
   if (!c) return go('#/');
@@ -378,7 +436,7 @@ function viewCourse(id) {
 
   if (!c.items.length) {
     return render(`
-      ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}`)}
+      ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}`, '#/', editLink(c))}
       <main class="page">
         <section class="card-box">
           <h2>${esc(c.topic)}</h2>
@@ -399,7 +457,7 @@ function viewCourse(id) {
   const readiness = st.score / threshold;
 
   render(`
-    ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}`)}
+    ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}`, '#/', editLink(c))}
     <main class="page" style="--cc:${color}">
       <section class="card-box course-hero">
         <div class="course-head">

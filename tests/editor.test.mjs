@@ -129,6 +129,23 @@ await page.waitForSelector('.course-hero');
 c = await course(page);
 check(c.targetGrade === 4 && c.testDate === '2026-11-20', 'past test edited without forcing a new date');
 
+// Home screen: ⋯ on a test card changes the date or deletes the test.
+await mutate("state.courses[0].testDate = '2026-12-20';");
+await page.goto(`${BASE}?h#/`);
+await page.waitForSelector('.course-menu');
+await page.click('.course-menu');
+await page.waitForSelector('dialog.sheet[open]');
+await page.screenshot({ path: `${OUT}/e04-sheet.png` });
+await page.fill('dialog.sheet input[name=testDate]', '2026-12-28');
+await page.click('dialog.sheet >> text=Zapisz datę');
+await page.waitForSelector('.toast:has-text("28 grudnia")');
+check((await course(page)).testDate === '2026-12-28', 'date changed from the home screen');
+check(!(await page.$('dialog.sheet')), 'sheet closed after saving');
+await page.click('.course-menu');
+await page.click('dialog.sheet >> text=Usuń sprawdzian');
+await page.waitForSelector('.toast:has-text("Usunięto")');
+check(await page.evaluate(() => (new Promise((r) => setTimeout(r, 300))).then(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.length)) === 0, 'test deleted from the home screen');
+
 console.log('errors', JSON.stringify(errors));
 await b.close();
 if (errors.length) process.exit(1);

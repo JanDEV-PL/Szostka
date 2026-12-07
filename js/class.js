@@ -218,7 +218,7 @@ function viewNoClass() {
       </section>
       <section class="card-box">
         <h2>Zakładasz klasę?</h2>
-        <p class="muted">Robi to jedna osoba, raz. Potrzebna jest darmowa baza Firebase od Google: około 5 minut, bez karty płatniczej. Pozostali tylko klikają link.</p>
+        <p class="muted">Robi to jedna osoba, raz. Potrzebna jest baza Firebase od Google: około 5 minut. Pozostali tylko klikają link.</p>
         <a class="btn btn-primary btn-wide" href="#/class/setup">Załóż klasę</a>
       </section>
     </main>
@@ -230,9 +230,9 @@ function viewSetup() {
     ${topbar('Załóż klasę', '#/class')}
     <main class="page">
       <section class="card-box guide">
-        <h2>1. Utwórz darmową bazę</h2>
+        <h2>1. Utwórz bazę</h2>
         <ol>
-          <li>Wejdź na <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> i zaloguj się kontem Google. Plan darmowy (Spark) nigdy nic nie kosztuje.</li>
+          <li>Wejdź na <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> i zaloguj się kontem Google.</li>
           <li>Kliknij <b>Utwórz projekt</b> (np. „szostka-klasa”). Google Analytics możesz wyłączyć.</li>
           <li>Menu po lewej: <b>Kompilacja → Authentication → Rozpocznij</b>, potem karta <b>Metoda logowania</b>: włącz <b>Anonimowe</b> i zapisz.</li>
           <li>Menu: <b>Kompilacja → Realtime Database → Utwórz bazę danych</b>. Lokalizacja: Europa (europe-west1). Tryb: <b>zablokowany</b>.</li>

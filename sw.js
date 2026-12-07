@@ -1,6 +1,6 @@
 // Offline support (app shell cached, network first so updates land quickly)
 // and study reminders that work while the app is closed.
-const CACHE = 'szostka-v7';
+const CACHE = 'szostka-v9';
 const DATA_CACHE = 'szostka-data'; // written by js/reminders.js, survives app updates
 const DATA_URL = './reminder.json';
 const SHELL = [
