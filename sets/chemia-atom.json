@@ -1058,12 +1058,12 @@
     },
     {
       "type": "error",
-      "q": "Liczba masowa A to liczba protonów w jądrze atomu.",
-      "wrong": "protonów",
-      "fix": "nukleonów (protonów i neutronów)",
+      "q": "Liczba masowa A to suma protonów i elektronów w atomie.",
+      "wrong": "elektronów",
+      "fix": "neutronów",
       "difficulty": 2,
       "concept": "Liczba atomowa i masowa",
-      "explain": "Liczbę protonów podaje liczba atomowa Z."
+      "explain": "Liczba masowa to suma protonów i neutronów, czyli nukleonów w jądrze. Elektrony prawie nic nie ważą."
     },
     {
       "type": "multi",
@@ -1179,6 +1179,12 @@
       "difficulty": 1,
       "concept": "Elektroujemność",
       "explain": "Fluor ma elektroujemność 4,0, tlen 3,5."
+    }
+  ],
+  "retired": [
+    {
+      "type": "error",
+      "q": "Liczba masowa A to liczba protonów w jądrze atomu."
     }
   ]
 }

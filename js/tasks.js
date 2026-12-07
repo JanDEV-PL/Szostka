@@ -85,7 +85,7 @@ ${existingList(course)}
 - "difficulty": 1 = podstawy (definicje, fakty), 2 = zrozumienie i zastosowanie, 3 = trudne, łączenie wiadomości. Proporcje mniej więcej ${a}% / ${b}% / ${c}%.
 - Mieszaj typy, żeby nauka była ciekawa: "flashcard" do pojęć i faktów, "choice" do odróżniania podobnych rzeczy, "truefalse" do typowych błędnych przekonań, "cloze" do kluczowych terminów, "match" do przyporządkowań (2–6 par), "order" do etapów, procesów i chronologii (3–7 elementów), "multi" gdy poprawnych odpowiedzi jest kilka, "sort" do podziału na 2–3 grupy (4–10 elementów razem), "error" do wyłapywania typowych pomyłek.
 - W "multi" "answers" to lista numerów WSZYSTKICH poprawnych odpowiedzi (od 0), co najmniej jedna poprawna i jedna błędna.
-- W "error" "q" to zdanie z jednym błędem merytorycznym, "wrong" to dokładnie ten błędny fragment (1–3 słowa, skopiowany ze zdania), a "fix" to poprawna wersja.
+- W "error" "q" to zdanie z jednym błędem merytorycznym, "wrong" to dokładnie ten błędny fragment (1–3 słowa, skopiowany ze zdania), a "fix" to poprawna wersja. Zdanie musi dać się poprawić tylko w tym jednym miejscu: bez porównań i zależności typu „gdy X rośnie, Y spada”, które można naprawić, zmieniając dowolną stronę.
 - W "choice" złe odpowiedzi mają być wiarygodne (typowe pomyłki uczniów). "answer" to numer poprawnej odpowiedzi liczony od 0.
 - W "cloze" zaznacz dokładnie jedną lukę jako ___ (trzy podkreślniki), a w "accept" podaj WSZYSTKIE odpowiedzi, które nauczyciel by uznał (krótkie, 1–3 słowa, łatwe do wpisania na telefonie): synonimy, formy gramatyczne, skróty w każdej spotykanej kolejności liter (np. "CHONPS" i "CHNOPS"), zapis słowny i liczbowy.
 - W "match" każdy element po prawej stronie ma być inny (bez powtórek typu dwa razy „Jonowe”).

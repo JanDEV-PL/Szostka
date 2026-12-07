@@ -382,9 +382,9 @@
     },
     {
       "type": "error",
-      "q": "Cząsteczka wody jest dipolem: przy atomie tlenu ma ładunek częściowo dodatni.",
-      "wrong": "dodatni",
-      "fix": "ujemny",
+      "q": "Cząsteczka wody jest niepolarna, dlatego dobrze rozpuszcza sole.",
+      "wrong": "niepolarna",
+      "fix": "polarna",
       "difficulty": 2,
       "concept": "Znaczenie wody",
       "explain": "Tlen mocniej przyciąga elektrony, więc przy nim jest ładunek częściowo ujemny, a przy wodorach dodatni."
@@ -1222,6 +1222,10 @@
     {
       "type": "sort",
       "q": "Mitoza czy mejoza?"
+    },
+    {
+      "type": "error",
+      "q": "Cząsteczka wody jest dipolem: przy atomie tlenu ma ładunek częściowo dodatni."
     }
   ],
   "retiredLessons": [
