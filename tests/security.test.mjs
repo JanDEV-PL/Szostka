@@ -99,5 +99,17 @@ await expect('banned hacker unbans himself', false, req(hacker, 'DELETE', `${C}/
 await expect('Ola deletes her own set', true, req(ola, 'DELETE', `${C}/sets/s1`));
 await expect('Ola leaves the class', true, req(ola, 'DELETE', `${C}/members/${ola.uid}`));
 
+console.log('-- device sync (one person, a secret key)');
+const SK = `sync/${'k'.repeat(8)}${Math.random().toString(36).slice(2).padEnd(24, 'x')}`;
+const copy = (extra = {}) => ({ data: '{}', updated: TS, device: 'telefon', ...extra });
+await expect('Ola saves her data under her key', true, req(ola, 'PUT', SK, copy()));
+await expect('Ola reads it back', true, req(ola, 'GET', SK));
+await expect('anonymous (not signed in) reads it', false, req(null, 'GET', SK));
+await expect('signed-in user lists everyone\'s sync data', false, req(hacker, 'GET', 'sync'));
+await expect('a short, guessable key', false, req(hacker, 'PUT', 'sync/abc', copy()));
+await expect('junk next to the data', false, req(ola, 'PUT', SK, copy({ junk: 1 })));
+await expect('a made-up save time', false, req(ola, 'PUT', SK, copy({ updated: 1 })));
+await expect('data that is not text', false, req(ola, 'PUT', SK, copy({ data: { a: 1 } })));
+
 console.log(failures ? `\n${failures} FAILED` : '\nall security checks passed');
 process.exit(failures ? 1 : 0);

@@ -21,6 +21,7 @@ import {
 } from './ui.js';
 import { profileFields, saveProfile } from './profile.js';
 import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
+import { syncRoutes } from './sync.js';
 import { VERSION } from './version.js';
 import { syncSoon } from './classroom.js';
 import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
@@ -57,6 +58,7 @@ setRoutes([
   [/^#\/import$/, viewImport],
   [/^#\/shared$/, viewShared],
   ...classRoutes,
+  ...syncRoutes,
 ], async (hash) => {
   // A new test stays a draft while its add-tasks page or its form is open; leaving
   // any other way cancels it, so it never lands on the list empty.
@@ -80,6 +82,8 @@ setRoutes([
     }
   } else if (hash.startsWith('#k=')) {
     history.replaceState(null, '', `#/join/${hash.slice(3)}`);
+  } else if (hash.startsWith('#d=')) {
+    history.replaceState(null, '', `#/sync/join/${hash.slice(3)}`);
   }
 });
 
@@ -1123,7 +1127,13 @@ function viewSettings() {
 
       <h2 class="section">Twoje dane</h2>
       <section class="card-box">
-        <p class="muted small">Postępy są zapisane tylko na tym telefonie. Zrób kopię przed zmianą telefonu albo czyszczeniem danych przeglądarki.</p>
+        <a class="memo-card sync-row" href="#/sync">
+          <span class="memo-icon" aria-hidden="true">🔄</span>
+          <span class="memo-text"><b>Synchronizacja z innym urządzeniem</b>
+          <span class="muted small">${state.sync ? (state.sync.error ? '⚠️ Coś nie działa, zajrzyj' : '✅ Włączona') : 'Te same postępy na komputerze i telefonie'}</span></span>
+          <span aria-hidden="true">›</span>
+        </a>
+        <p class="muted small">${state.sync ? 'Postępy synchronizują się z twoim drugim urządzeniem.' : 'Bez synchronizacji postępy są zapisane tylko na tym urządzeniu.'} Kopia w pliku przyda się przed czyszczeniem danych przeglądarki.</p>
         <div class="row-links">
           <button class="btn btn-ghost" data-act="backup">💾 Zapisz kopię</button>
           <button class="btn btn-ghost" data-act="restore">📂 Wczytaj kopię</button>

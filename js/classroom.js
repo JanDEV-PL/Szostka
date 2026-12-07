@@ -128,7 +128,7 @@ export const myUid = () => authStore()[state.classroom?.apiKey]?.uid ?? null;
 // ---------------------------------------------------------------------------
 // REST
 
-async function fb(cfg, path, { method = 'GET', body } = {}) {
+export async function fb(cfg, path, { method = 'GET', body } = {}) {
   const a = await token(cfg.db, cfg.apiKey);
   const url = new URL(cfg.db);
   url.pathname = `/${path}.json`;
@@ -155,8 +155,8 @@ const base = (c = cls()) => `classes/${c.code}`;
 // ---------------------------------------------------------------------------
 // Invite links
 
-const b64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-const unb64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+export const b64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+export const unb64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 
 export const inviteLink = () => {
   const c = cls();

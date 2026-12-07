@@ -31,6 +31,7 @@ Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”)
 - Udostępnianie zestawu linkiem: zadania są zakodowane w adresie.
 - Długą odpowiedź czatu trudno skopiować na telefonie, więc polecenie prosi o krótkie bloki (lekcje po 4, zadania po 12). Każdy wklejony blok wczytuje się od razu, a powtórzony nie dubluje zadań. Można też wczytać odpowiedź z pliku, a na Androidzie (zainstalowana aplikacja) udostępnić plik z menedżera plików: Udostępnij → Szóstka. To działa nawet wtedy, gdy Android zamyka aplikację przy otwartym oknie wyboru plików.
 - Gotowe zestawy z folderu `sets/` (wpisane do `sets/index.json`) są do wybrania w aplikacji: Dodaj sprawdzian → „Albo weź gotowy zestaw”. Otwiera je też krótki link `…/Szostka/#z=<nazwa-pliku-bez-.json>`, np. `#z=chemia-atom`.
+- **Synchronizacja komputer ↔ telefon** (Ustawienia → Synchronizacja): na tej samej bazie Firebase co klasa. Jedno urządzenie ją włącza i daje link, drugie go otwiera. Dane łączą się trójstronnie (merge.js): zadania przećwiczone na obu urządzeniach, testy dodane i usunięte na każdym z nich, a liczniki dnia się sumują. Synchronizacja dzieje się sama przy otwarciu aplikacji, po powrocie do niej i po lekcji, nigdy w trakcie lekcji ani gry. Dane leżą pod tajnym kluczem z linku (`sync/<klucz>`). Po aktualizacji trzeba opublikować nowe reguły z `firebase/database.rules.json`.
 - **Klasa:** ranking (tydzień / od początku) z podium i wysyłanie zestawów do całej klasy.
 
 ## Klasa: jak to działa bez serwera

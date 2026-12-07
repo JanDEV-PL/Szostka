@@ -63,6 +63,7 @@ export async function route() {
     if (m) {
       await view(...m.slice(1));
       window.scrollTo(0, 0);
+      dispatchEvent(new Event('screen'));
       return;
     }
   }
