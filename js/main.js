@@ -13,7 +13,7 @@ import {
   buildPrompt, buildLessonsPrompt, conceptsWithoutLesson, parseTasks, setToJson, encodeShare, decodeShare, TYPE_NAMES,
 } from './tasks.js';
 import { ring, planChart, curveChart, bucketsBar, heatmap, courseColor } from './charts.js';
-import { runLesson, theoryHtml } from './lesson.js';
+import { runLesson, theoryHtml, harderForm } from './lesson.js';
 import { DEMO } from './demo.js';
 import { viewTutorial, tutorialSeen } from './tutorial.js';
 import { helpRoutes } from './help.js';
@@ -34,7 +34,7 @@ import { petRoutes } from './pet.js';
 import { publishReminderData } from './reminders.js';
 import {
   esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural, readTextFile,
-  WEEKDAYS_SHORT, copyText, downloadFile, normalizeAnswer,
+  WEEKDAYS_SHORT, copyText, downloadFile, normalizeAnswer, shuffle,
 } from './util.js';
 
 
@@ -56,7 +56,8 @@ setRoutes([
   [/^#\/c\/([\w-]+)\/lessons$/, viewLessons],
   [/^#\/c\/([\w-]+)\/skip$/, viewSkip],
   [/^#\/test\/([\w-]+)\/k(\d+)$/, viewPlacement],
-  [/^#\/learn\/([\w-]+)\/(plan|extra|k\d+)$/, viewLesson],
+  [/^#\/quiz\/([\w-]+)$/, viewQuiz],
+  [/^#\/learn\/([\w-]+)\/(plan|extra|last|k\d+)$/, viewLesson],
   [/^#\/stats$/, viewStats],
   [/^#\/settings$/, viewSettings],
   [/^#\/import$/, viewImport],
@@ -214,7 +215,7 @@ function viewHome() {
     <section class="card-box luck">
       <h2>Dziś sprawdzian! Powodzenia 🍀</h2>
       <p class="muted">Wyspany mózg pamięta więcej niż zmęczony. Jeśli masz chwilę, przejrzyj najsłabsze rzeczy.</p>
-      ${testToday.map((c) => `<a class="btn btn-ghost btn-wide" href="#/learn/${c.id}/extra">Szybka powtórka: ${esc(c.subject)}</a>`).join('')}
+      ${testToday.map((c) => `<a class="btn btn-primary btn-wide" href="#/learn/${c.id}/last">⚡ 5 min przed sprawdzianem: ${esc(c.subject)}</a>`).join('')}
     </section>` : '';
 
   const chartCourses = active.filter((c) => c.items.length);
@@ -719,6 +720,72 @@ function viewPlacement(id, idx) {
   });
 }
 
+// ---------------------------------------------------------------------------
+// Practice test: like the real one, mostly written answers, a grade and a percentage at the
+// end. Picking from a list is kept to a minimum: it tests recognising, not knowing.
+
+const QUIZ_SIZE = 20;
+const QUIZ_GRADES = [[0.96, 6], [0.86, 5], [0.71, 4], [0.51, 3], [0.31, 2], [0, 1]];
+const GRADE_WORDS = { 1: 'niedostateczny', 2: 'dopuszczający', 3: 'dostateczny', 4: 'dobry', 5: 'bardzo dobry', 6: 'celujący' };
+
+/** Up to QUIZ_SIZE tasks from every concept, written forms first, at most 3 true/false. */
+function quizEntries(c) {
+  const written = (it) => ['cloze', 'error', 'order', 'match', 'sort', 'multi'].includes(it.type) || harderForm(it);
+  const byConcept = new Map();
+  for (const it of shuffle(c.items.filter((x) => x.type !== 'flashcard'))) {
+    const k = it.concept || 'Ogólne';
+    if (!byConcept.has(k)) byConcept.set(k, []);
+    byConcept.get(k).push(it);
+  }
+  for (const list of byConcept.values()) list.sort((a, b) => Number(Boolean(written(b))) - Number(Boolean(written(a))));
+  const out = [];
+  let tf = 0;
+  // Round robin over concepts so the whole material is covered.
+  while (out.length < QUIZ_SIZE && [...byConcept.values()].some((l) => l.length)) {
+    for (const list of byConcept.values()) {
+      const it = list.shift();
+      if (!it || out.length >= QUIZ_SIZE) continue;
+      if (it.type === 'truefalse' && ++tf > 3) continue;
+      out.push(it);
+    }
+  }
+  return shuffle(out).map((item) => ({ course: c, item, variant: harderForm(item) }));
+}
+
+function viewQuiz(id) {
+  const c = getCourse(id);
+  if (!c || c.items.length < 5) return go('#/');
+  const entries = quizEntries(c);
+  render('');
+  runLesson(document.querySelector('#app'), entries, {
+    onExit: () => go(`#/c/${c.id}`, { replace: true }),
+    onAgain: () => go(`#/quiz/${c.id}`, { replace: true }),
+    exam: {
+      done: (results) => {
+        const points = results.reduce((s, r) => s + (r.rating >= 2 ? 1 : r.rating === 1 ? 0.5 : 0), 0);
+        const pct = results.length ? points / results.length : 0;
+        const grade = QUIZ_GRADES.find(([min]) => pct >= min - 1e-9)[1];
+        const weak = [...new Set(results.filter((r) => r.rating < 2).map((r) => r.item.concept || 'Ogólne'))];
+        (c.quizzes ??= []).push({ day: dayKey(), pct: Math.round(pct * 100), grade });
+        c.quizzes = c.quizzes.slice(-20);
+        return {
+          passed: grade >= 3,
+          icon: grade >= 5 ? '🏆' : grade >= 3 ? '📝' : '💪',
+          title: `Ocena: ${grade} (${GRADE_WORDS[grade]})`,
+          text: grade >= c.targetGrade ? `Twój cel to ${c.targetGrade}, więc dziś by się udało!` : `Twój cel to ${c.targetGrade}. Jeszcze trochę powtórek i będzie!`,
+          html: `
+            <div class="quiz-result">
+              ${gradeChip(grade)}
+              <div class="quiz-pct"><b>${Math.round(pct * 100)}%</b><span>${points.toString().replace('.', ',')} / ${results.length} pkt</span></div>
+            </div>
+            ${weak.length ? `<p class="quiz-weak">Do powtórki: ${weak.map(esc).join(', ')}</p>` : '<p class="quiz-weak">Bez ani jednej pomyłki! 🎉</p>'}`,
+          next: { href: `#/quiz/${c.id}`, label: 'Nowy sprawdzian' },
+        };
+      },
+    },
+  });
+}
+
 const editLink = (c) => `<a class="icon-btn topbar-end" href="#/c/${c.id}/edit" aria-label="Edytuj sprawdzian: data, ocena, usuwanie" title="Edytuj sprawdzian">✏️</a>`;
 
 /** Invites to add lessons when some concepts have none (e.g. sets made before lessons existed). */
@@ -805,14 +872,14 @@ function viewCourse(id) {
         </div>
         ${active ? `
           <div class="predict-row">
-            <div class="stat" data-tip="Ocena, jaką prawdopodobnie byś dostał, gdybyś przestał się teraz uczyć."><span>Bez dalszej nauki</span><b>${gradeChip(st.grade)}</b></div>
+            <div class="stat" data-tip="Ocena, którą najpewniej dostaniesz, jeśli przestaniesz się teraz uczyć."><span>Bez dalszej nauki</span><b>${gradeChip(st.grade)}</b></div>
             <div class="stat" data-tip="Ocena, jeśli będziesz codziennie robić plan w czasie z ustawień."><span>Jeśli zrobisz plan</span><b>${gradeChip(out?.grade ?? st.grade)}</b></div>
           </div>
           ${out?.missing ? `<p class="warn">⚠️ Przy obecnym czasie nauki nie zdążysz poznać ${out.missing} ${plural(out.missing, 'zadania', 'zadań', 'zadań')}. Dodaj minut w <a href="#/settings">ustawieniach</a> albo podnieś priorytet.</p>` : ''}
           ${out && out.grade < c.targetGrade && !out.missing ? `<p class="warn">⚠️ Plan może nie wystarczyć na ${c.targetGrade}. Ucz się dodatkowo albo daj więcej czasu.</p>` : ''}
           <a class="btn btn-primary btn-wide btn-big" href="#/learn/${c.id}/${planned ? 'plan' : 'extra'}">${planned ? `▶ Ucz się (${planned} na dziś)` : 'Dodatkowa powtórka'}</a>
         ` : d === 0
-          ? `<p><b>Sprawdzian dziś. Powodzenia! 🍀</b></p><a class="btn btn-primary btn-wide" href="#/learn/${c.id}/extra">Szybka powtórka</a>`
+          ? `<p><b>Sprawdzian dziś. Powodzenia! 🍀</b></p><a class="btn btn-primary btn-wide btn-big" href="#/learn/${c.id}/last">⚡ Powtórka przed sprawdzianem · 5 min</a><p class="muted small">Najsłabsze rzeczy na świeżo, tuż przed wejściem do klasy.</p>`
           : `<p class="muted">Ten sprawdzian już był. Jeśli będzie poprawka, zmień datę w edycji.</p>`}
       </section>
 
@@ -838,11 +905,12 @@ function viewCourse(id) {
       ${active && c.items.some((it) => it.srs) ? `
         <h2 class="section">Krzywa zapominania</h2>
         <section class="card-box">
-          <p class="muted small">Tyle materiału zostałoby ci w głowie, gdybyś od dziś przestał się uczyć. Powtórki podnoszą tę krzywą.</p>
+          <p class="muted small">Tyle materiału zostanie ci w głowie, jeśli od dziś przestaniesz się uczyć. Powtórki podnoszą tę krzywą.</p>
           ${curveChart(forgettingCurve(c), threshold, String(c.targetGrade), color)}
         </section>` : ''}
 
       <section class="actions">
+        ${c.items.length >= 5 ? `<a class="btn btn-ghost" href="#/quiz/${c.id}">📝 Sprawdzian próbny</a>` : ''}
         ${c.items.length ? `<a class="btn btn-ghost" href="#/c/${c.id}/cards">🃏 Fiszki</a>
         <a class="btn btn-ghost" href="#/c/${c.id}/print">🖨️ Drukuj fiszki</a>` : ''}
         <a class="btn btn-ghost" href="#/c/${c.id}/add">➕ Więcej zadań</a>
@@ -1050,6 +1118,8 @@ function viewImport() {
 // ---------------------------------------------------------------------------
 // Lesson
 
+const LAST_REVIEW_SECONDS = 5 * 60;
+
 function viewLesson(scope, mode) {
   const ids = scope === 'all' ? state.courses.map((c) => c.id) : [scope];
   let concept = null;
@@ -1058,7 +1128,8 @@ function viewLesson(scope, mode) {
     concept = course && conceptPath(course)[Number(mode.slice(1))]?.name;
     if (!concept) return go('#/');
   }
-  const entries = buildLesson(ids, concept ? 'extra' : mode, simulate(), state.settings.sessionMinutes * 60, concept);
+  // 'last': five minutes just before the test, the shakiest things first.
+  const entries = buildLesson(ids, concept || mode === 'last' ? 'extra' : mode, simulate(), mode === 'last' ? LAST_REVIEW_SECONDS : state.settings.sessionMinutes * 60, concept);
   const back = scope === 'all' ? '#/' : `#/c/${scope}`;
   if (!entries.length) {
     if (mode === 'plan') return go(`#/learn/${scope}/extra`);

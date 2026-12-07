@@ -58,7 +58,7 @@ export function setRoutes(list, hook) {
  * Lessons, tests and games start when the student taps to start them, never by going
  * back in history: once left, their history entry leads to a calmer page instead.
  */
-const ONE_OFF = [[/^#\/learn\//, '#/'], [/^#\/test\//, '#/'], [/^#\/game\//, '#/games']];
+const ONE_OFF = [[/^#\/learn\//, '#/'], [/^#\/test\//, '#/'], [/^#\/quiz\//, '#/'], [/^#\/game\//, '#/games']];
 const USED_KEY = 'szostka.used';
 let openOneOff = null; // id of the one-off page on screen
 

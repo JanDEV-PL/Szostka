@@ -156,6 +156,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
         <div class="done-trophy" aria-hidden="true">${outcome.icon}</div>
         <h2>${esc(outcome.title)}</h2>
         <p class="exam-text">${esc(outcome.text)}</p>
+        ${outcome.html ?? ''}
         <div class="done-stats">
           <div class="stat stat-xp"><span>XP</span><b>+<span class="count" data-to="${xp}">0</span></b></div>
           <div class="stat stat-acc"><span>Wynik</span><b>${examResults.filter((r) => r.rating > 0).length}/${examResults.length}</b></div>
@@ -191,7 +192,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     if (pos >= queue.length) return finish();
     const entry = queue[pos];
     if (entry.theory) return showTheory(entry);
-    const variant = exam ? null : easierForm(entry);
+    const variant = exam ? entry.variant ?? null : easierForm(entry);
     const shown = variant ?? entry.item;
     const ex = EXERCISES[entry.intro ? 'intro' : shown.type];
     phase = 'answer';
@@ -1078,7 +1079,7 @@ export const knows = (item) => Boolean(item.srs && !item.srs.skipped && item.srs
 const typeable = (a) => typeof a === 'string' && a.length <= 40 && a.trim().split(/\s+/).length <= 5 && !/[^\p{L}\p{Nd}\s,.\-–()%/']/u.test(a);
 
 /** A known choice task, with the answer to type instead of pick. */
-function harderForm(item) {
+export function harderForm(item) {
   if (item.type !== 'choice') return null;
   const right = item.options?.[item.answer];
   if (!typeable(right)) return null;
