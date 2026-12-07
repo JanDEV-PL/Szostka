@@ -19,7 +19,7 @@ import {
   setRoutes, route, go, render, addActions, nav, topbar, gradeChip, subjectIcon, toast,
   getPendingImport, setPendingImport, pickFile, filePickLost,
 } from './ui.js';
-import { profileFields, saveProfile } from './profile.js';
+import { profileFields, saveProfile, profileRoutes, avatarHtml, lookOf } from './profile.js';
 import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
 import { syncRoutes } from './sync.js';
 import { leagueRoutes } from './league.js';
@@ -59,6 +59,7 @@ setRoutes([
   ...classRoutes,
   ...syncRoutes,
   ...leagueRoutes,
+  ...profileRoutes,
 ], async (hash) => {
   // A new test stays a draft while its add-tasks page or its form is open; leaving
   // any other way cancels it, so it never lands on the list empty.
@@ -212,7 +213,7 @@ function viewHome() {
   render(`
     <header class="appbar">
       <a class="me" href="#/stats" aria-label="Twoje postępy">
-        <span class="me-avatar">${esc(state.profile.avatar)}</span>
+        ${avatarHtml(state.profile, 'me-avatar')}
         <span class="me-text">
           <b>Cześć, ${esc(state.profile.name)}!</b>
           <span class="me-level"><span>Poziom ${lvl.level}</span><span class="mini-bar"><i style="width:${Math.round(lvl.progress * 100)}%"></i></span></span>
@@ -1081,12 +1082,14 @@ function viewStats() {
     <header class="appbar"><div class="brand">📊 Postępy</div></header>
     <main class="page">
       <section class="card-box profile-card">
-        <span class="profile-avatar">${esc(state.profile.avatar)}</span>
+        ${avatarHtml(state.profile, 'pf-big')}
         <div class="profile-main">
           <h2>${esc(state.profile.name)}</h2>
+          ${lookOf().motto ? `<p class="pf-motto">${esc(lookOf().motto)}</p>` : ''}
           <p class="muted">Poziom ${lvl.level} · ${stats.xp} XP</p>
           <div class="level-bar" data-tip="${lvl.to - stats.xp} XP do poziomu ${lvl.level + 1}"><i style="width:${Math.round(lvl.progress * 100)}%"></i></div>
           <p class="muted small">${lvl.to - stats.xp} XP do poziomu ${lvl.level + 1}</p>
+          <a class="btn btn-ghost btn-sm pf-edit" href="#/profile">✏️ Edytuj profil</a>
         </div>
       </section>
       <section class="row-links stats-links">
@@ -1133,6 +1136,7 @@ function viewSettings() {
       <form class="form card-box" data-form="profile">
         ${profileFields()}
         <button class="btn btn-ghost btn-wide">Zapisz profil</button>
+        <a class="btn btn-ghost btn-wide" href="#/profile">🎨 Kolor, ramka i motto</a>
       </form>
 
       <h2 class="section">Ile masz czasu na naukę?</h2>

@@ -11,6 +11,7 @@
 import { state, save, profileStats, weekId } from './store.js';
 import { fb, b64, unb64, uidFor, allowedXp, normalizeDbUrl, normalizeApiKey, ClassError, XP_LIMITS, onScores } from './classroom.js';
 import { addDays, daysBetween, dayKey } from './util.js';
+import { lookOf } from './profile.js';
 
 export const TIERS = [
   { icon: '🥉', name: 'Brązowa' },
@@ -163,6 +164,7 @@ async function push(retry = true) {
     streak: Math.min(3650, stats.streak),
     level: stats.level,
     tier: c.tier,
+    ...lookOf(),
     updated: TS,
     ...(last ? { lastWeek: last.week, lastWeekXp: last.xp } : {}),
   };
@@ -267,6 +269,7 @@ const clean = (id, p) => ({
   streak: Number(p.streak) || 0,
   level: Number(p.level) || 1,
   tier: Math.max(0, Math.min(TIERS.length - 1, Number(p.tier) || 0)),
+  ...lookOf(p),
   updated: Number(p.updated) || 0,
 });
 
@@ -277,7 +280,7 @@ export async function fetchLeague() {
   const friends = await fetchFriends();
   const week = weekId();
   const mine = {
-    id: me(c), me: true, name: state.profile.name, avatar: state.profile.avatar,
+    id: me(c), me: true, name: state.profile.name, avatar: state.profile.avatar, ...lookOf(),
     weekXp: c.synced?.week === week ? c.synced.weekXp : 0, streak: profileStats().streak, level: profileStats().level, tier: c.tier,
   };
   const people = [mine, ...friends.map((f) => ({ ...f, weekXp: xpIn(f, week) }))];

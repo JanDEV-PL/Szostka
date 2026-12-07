@@ -35,6 +35,9 @@
         "weekXp": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 7000 && (data.exists() && newData.parent().child('week').val() === data.parent().child('week').val() ? newData.val() <= data.val() + (newData.parent().child('xp').val() - data.parent().child('xp').val()) : newData.val() <= newData.parent().child('xp').val() - (data.parent().child('xp').exists() ? data.parent().child('xp').val() : 0))" },
         "lastWeek": { ".validate": "newData.isString() && (data.parent().exists() && newData.parent().child('week').val() !== data.parent().child('week').val() ? newData.val() === data.parent().child('week').val() : newData.val() === data.val())" },
         "lastWeekXp": { ".validate": "newData.isNumber() && (data.parent().exists() && newData.parent().child('week').val() !== data.parent().child('week').val() ? newData.val() === data.parent().child('weekXp').val() : newData.val() === data.val())" },
+        "color": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "frame": { ".validate": "newData.isString() && newData.val().length <= 12" },
+        "motto": { ".validate": "newData.isString() && newData.val().length <= 40" },
         "tier": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && (data.exists() ? newData.val() === data.val() || (newData.parent().child('week').val() !== data.parent().child('week').val() && newData.val() - data.val() >= -1 && newData.val() - data.val() <= 1) : newData.val() === 0)" },
         "$other": { ".validate": false }
       }

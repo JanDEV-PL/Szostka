@@ -953,6 +953,36 @@ h2 { font-weight: 800; }
 @keyframes grow { from { transform: scaleX(0); } }
 
 @keyframes hop { to { translate: 0 -2px; } }
+/* ---- Profile look ---- */
+.pf-avatar { --pf: #bbf7d0; position: relative; display: inline-grid; place-items: center; flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; background: var(--pf); line-height: 1; box-shadow: 0 0 0 2px var(--surface); }
+.pf-big { width: 76px; height: 76px; font-size: 2.6rem; }
+.pf-small { width: 44px; height: 44px; font-size: 1.4rem; }
+.pf-frame-silver { box-shadow: 0 0 0 3px #cbd5e1, 0 0 0 5px #64748b; }
+.pf-frame-gold { box-shadow: 0 0 0 3px #fde047, 0 0 0 5px #ca8a04, 0 0 12px #facc15; }
+.pf-frame-fire { box-shadow: 0 0 0 3px #f97316, 0 0 14px 2px #ef4444; animation: pf-flicker 1.6s ease-in-out infinite; }
+.pf-frame-rainbow::before, .pf-frame-cosmic::before { content: ''; position: absolute; inset: -5px; z-index: -1; border-radius: 50%; background: conic-gradient(#ef4444, #f59e0b, #facc15, #22c55e, #06b6d4, #6366f1, #d946ef, #ef4444); animation: pf-spin 4s linear infinite; }
+.pf-frame-cosmic::before { background: conic-gradient(#0f172a, #7c3aed, #22d3ee, #f0abfc, #0f172a); box-shadow: 0 0 16px #7c3aed; }
+.pf-frame-rainbow, .pf-frame-cosmic { isolation: isolate; }
+@keyframes pf-flicker { 50% { box-shadow: 0 0 0 3px #fb923c, 0 0 20px 4px #f97316; } }
+@keyframes pf-spin { to { rotate: 360deg; } }
+.pf-motto { margin: 0; font-style: italic; color: var(--text-2); overflow-wrap: anywhere; }
+.pf-edit { align-self: flex-start; margin-top: 4px; }
+.pf-colors { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.pf-colors label, .pf-frames label { display: block; }
+.pf-colors input, .pf-frames input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pf-colors span { display: block; aspect-ratio: 1; border-radius: 50%; background: var(--pf); border: 3px solid var(--border); cursor: pointer; }
+.pf-colors input:checked + span { border-color: var(--accent); transform: scale(1.12); }
+.pf-frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pf-frames label > span { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 8px; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); cursor: pointer; text-align: center; }
+.pf-frames b { font-size: 0.8rem; }
+.pf-frames small { font-size: 0.68rem; color: var(--text-2); }
+.pf-frames input:checked + span { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.pf-frames .locked > span { opacity: 0.55; cursor: default; }
+.pf-colors input:focus-visible + span, .pf-frames input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.r-motto { font-size: 0.78rem; font-style: italic; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-avatar.pf-avatar { font-size: 1.5rem; }
+.r-avatar .pf-avatar { font-size: 1.25rem; }
+
 /* ---- Friends league ---- */
 .league-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 16px; background: var(--surface-2); }
 .league-tabs a { padding: 8px; border-radius: 12px; text-align: center; font-weight: 800; color: var(--text-2); text-decoration: none; }

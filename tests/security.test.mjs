@@ -156,6 +156,8 @@ await expect('hacker still cannot read Kasia', false, req(hacker, 'GET', P(kasia
 console.log('   scores and tiers');
 await sleep(1100);
 await expect('Kasia gains 40 XP', true, req(kasia, 'PUT', P(kasia), player('Kasia', KC, 40)));
+await expect('Kasia sets a colour, frame and motto', true, req(kasia, 'PUT', P(kasia), player('Kasia', KC, 40, { color: 'night', frame: 'gold', motto: 'Szóstka!' })));
+await expect('a 100-letter motto', false, req(kasia, 'PUT', P(kasia), player('Kasia', KC, 40, { motto: 'x'.repeat(100) })));
 await expect('Kasia jumps 3000 XP at once', false, req(kasia, 'PUT', P(kasia), player('Kasia', KC, 3040)));
 await expect('Kasia lowers her XP', false, req(kasia, 'PUT', P(kasia), player('Kasia', KC, 10)));
 await expect('Kasia raises her tier mid-week', false, req(kasia, 'PUT', P(kasia), player('Kasia', KC, 40, { tier: 1 })));

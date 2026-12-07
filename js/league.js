@@ -8,7 +8,7 @@ import {
 } from './friends.js';
 import { readFirebaseConfig, normalizeDbUrl, normalizeApiKey, loadRules } from './classroom.js';
 import { render, go, nav, topbar, toast, spinner } from './ui.js';
-import { profileFields, saveProfile } from './profile.js';
+import { profileFields, saveProfile, avatarHtml } from './profile.js';
 import { esc, $, copyText, plural } from './util.js';
 
 export const leagueRoutes = [
@@ -184,9 +184,10 @@ function leagueHtml(people) {
       ${people.map((p) => `
         <li class="${p.me ? 'me' : ''} ${!live ? '' : p.move > 0 ? 'zone-up' : p.move < 0 ? 'zone-down' : ''}">
           <span class="rank">${p.place}</span>
-          <span class="r-avatar">${esc(p.avatar)}</span>
+          <span class="r-avatar">${avatarHtml(p)}</span>
           <span class="r-main">
             <b>${esc(p.name)}${p.me ? ' (ty)' : ''} ${tierHtml(p.tier)}</b>
+            ${p.motto ? `<span class="r-motto">„${esc(p.motto)}”</span>` : ''}
             <span class="muted small">Poziom ${p.level}${p.streak ? ` · 🔥 ${p.streak}` : ''}</span>
             <span class="r-bar"><i style="width:${Math.round((p.weekXp / top) * 100)}%"></i></span>
           </span>

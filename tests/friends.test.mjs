@@ -73,6 +73,9 @@ check(r[0].name === 'Ola' && r[0].xp > 0 && r[0].up, `Ola leads with ${r[0].xp} 
 await openLeague(A, 'a1');
 r = await rows(A);
 check(r[0].name === 'Ola' && r[1].me && r[1].xp === 0, 'Janek sees Ola ahead');
+await B.evaluate(() => Promise.all([import('./js/store.js'), import('./js/friends.js')]).then(([{ state }, f]) => { Object.assign(state.profile, { color: 'night', motto: 'Do boju!' }); return f.pushMe(); }));
+await openLeague(A, 'a1m');
+check(/Do boju!/.test(await A.textContent('.league-list li:has-text("Ola")')), 'Janek sees Ola\'s motto');
 await A.screenshot({ path: `${OUT}/f04-league.png`, fullPage: true });
 
 // Kuba: sets up on the same base and types Janek's code (any case, with or without the dash).

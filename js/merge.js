@@ -28,7 +28,10 @@ const meta = ({ items, lessons, ...rest }) => rest;
 export function syncable(state) {
   const out = {};
   for (const [k, v] of Object.entries(state)) if (!LOCAL_FIELDS.includes(k)) out[k] = v;
-  if (out.profile) out.profile = { name: out.profile.name, avatar: out.profile.avatar };
+  if (out.profile) {
+    const { name, avatar, color, frame, motto } = out.profile;
+    out.profile = { name, avatar, color, frame, motto };
+  }
   if (out.settings?.reminder) out.settings = { ...out.settings, reminder: { ...out.settings.reminder, notify: undefined } };
   // Sign-ins travel (so both devices are one person in the class), their short-lived tokens do not.
   if (out.fbAuth) out.fbAuth = Object.fromEntries(Object.entries(out.fbAuth).map(([k, a]) => [k, { uid: a?.uid, refreshToken: a?.refreshToken }]));

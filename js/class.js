@@ -120,6 +120,7 @@ const MODES = {
   streak: { key: 'streak', unit: 'dni' },
 };
 const XP_PER_TASK = 10; // a right first answer
+const ONLINE_MS = 5 * 60_000; // a score sent this recently: learning right now
 
 /**
  * Places as they were on the last day the student looked, per mode, so the board can
@@ -194,7 +195,6 @@ function boardHtml(members) {
   }
   const moveOf = placeChanges(mode, sorted);
   const top = Math.max(1, sorted[0][key]);
-  const today = dayKey();
   const podium = sorted.slice(0, 3);
   const order = [podium[1], podium[0], podium[2]].filter(Boolean); // 2nd, 1st, 3rd
   const place = (m) => sorted.indexOf(m) + 1;
@@ -215,7 +215,7 @@ function boardHtml(members) {
       ${sorted.map((m, i) => `
         <li class="${m.me ? 'me' : ''}">
           <span class="rank">${i + 1}${moveHtml(moveOf(m))}</span>
-          <span class="r-avatar">${esc(m.avatar)}${m.updated && dayKey(new Date(m.updated)) === today ? '<i class="online" title="Uczył(a) się dziś"></i>' : ''}</span>
+          <span class="r-avatar">${esc(m.avatar)}${m.updated && Date.now() - m.updated < ONLINE_MS ? '<i class="online" title="Uczy się teraz"></i>' : ''}</span>
           <span class="r-main">
             <b>${esc(m.name)}${m.me ? ' (ty)' : ''}${m.owner ? ' <span title="Założyciel klasy">👑</span>' : ''}</b>
             <span class="muted small">Poziom ${m.level}${m.streak && mode !== 'streak' ? ` · 🔥 ${m.streak}` : ''}</span>
@@ -225,7 +225,7 @@ function boardHtml(members) {
           ${state.classroom.owner && !m.me ? `<button class="icon-btn r-ban" data-act="ban:${esc(m.id)}" aria-label="Usuń ${esc(m.name)} z klasy" title="Usuń z klasy">⛔</button>` : ''}
         </li>`).join('')}
     </ol>
-    <p class="muted small center">${mode === 'streak' ? 'Seria to dni nauki z rzędu (gry się nie liczą).' : 'XP za dobre odpowiedzi i gry. Ranking tygodniowy zeruje się w poniedziałek.'} Zielona kropka: uczył(a) się dziś.</p>`;
+    <p class="muted small center">${mode === 'streak' ? 'Seria to dni nauki z rzędu (gry się nie liczą).' : 'XP za dobre odpowiedzi i gry. Ranking tygodniowy zeruje się w poniedziałek.'} Zielona kropka: uczy się teraz.</p>`;
 }
 
 let cachedSets = [];
