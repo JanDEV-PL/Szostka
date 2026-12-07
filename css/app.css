@@ -434,7 +434,7 @@ legend { font-weight: 600; margin-bottom: 6px; }
 .cloze-input.right { border-color: var(--ok); color: var(--ok); }
 .cloze-input.wrong { border-color: var(--bad); color: var(--bad); }
 
-.match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.match { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 40px; }
 .match-col { display: flex; flex-direction: column; gap: 10px; }
 .match .tile { justify-content: center; text-align: center; font-size: 0.95rem; padding: 10px; }
 
@@ -931,3 +931,34 @@ h2 { font-weight: 800; }
 .mistakes li b { color: var(--ok); }
 .row-btns { display: flex; gap: 10px; }
 .row-btns .btn { flex: 1; }
+
+/* Pairs: a line in the pair's colour joins matched tiles */
+.match-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.match-lines line { stroke-width: 3; stroke-linecap: round; animation: draw 0.3s ease-out; }
+@keyframes draw { from { opacity: 0; } }
+.match .tile.paired { opacity: 1; border-color: var(--pc); box-shadow: 0 3px 0 var(--pc); background: color-mix(in srgb, var(--pc) 10%, var(--surface)); }
+
+/* Leaderboard: your place, moves since last time, bars against the leader */
+.me-rank { background: var(--hero); color: #fff; border-radius: 20px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 0 #075c34; animation: pop 0.3s ease-out; }
+.me-rank p { margin: 0; font-size: 0.92rem; }
+.me-rank-top { display: flex; align-items: center; gap: 12px; }
+.me-rank-place { font-size: 2.2rem; font-weight: 900; line-height: 1; }
+.me-rank-text { flex: 1; display: flex; flex-direction: column; font-size: 0.85rem; }
+.me-rank-text b { font-size: 1.05rem; }
+.me-rank-move { display: flex; flex-direction: column; align-items: flex-end; font-weight: 900; font-size: 1.1rem; }
+.me-rank-move small { font-size: 0.68rem; font-weight: 600; opacity: 0.85; }
+.me-rank-move.down { color: #ffd2d2; }
+.me-rank-week { opacity: 0.9; font-weight: 700; }
+.crown { font-size: 1.5rem; margin-bottom: -6px; animation: bob 1.6s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+.rank { display: flex; flex-direction: column; align-items: center; width: 28px; line-height: 1.1; }
+.move { font-size: 0.62rem; font-weight: 800; }
+.move.up { color: var(--ok); }
+.move.down { color: var(--bad); }
+.move.same, .move.new { color: var(--text-2); }
+.r-avatar { position: relative; }
+.online { position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; border: 2px solid var(--surface); }
+.r-bar { display: block; height: 5px; margin-top: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.r-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); animation: grow 0.6s ease-out both; transform-origin: left; }
+.ranking li.me .r-bar i { background: linear-gradient(90deg, var(--accent), #22c55e); }
+@keyframes grow { from { transform: scaleX(0); } }

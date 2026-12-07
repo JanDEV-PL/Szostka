@@ -165,12 +165,13 @@ function frame(root, { title, stats }) {
   root.innerHTML = `
     <div class="game-screen">
       <header class="game-top">
-        <a class="icon-btn" href="#/games" aria-label="Zakończ grę">✕</a>
+        <button class="icon-btn" data-quit aria-label="Zakończ grę">✕</button>
         <b>${title}</b>
         <span class="game-stats" aria-live="polite">${stats}</span>
       </header>
       <main class="game-body"></main>
     </div>`;
+  root.querySelector('[data-quit]').onclick = () => go('#/games', { replace: true });
   return { body: root.querySelector('.game-body'), stats: root.querySelector('.game-stats'), top: root.querySelector('.game-top') };
 }
 
@@ -204,11 +205,12 @@ function finish(mode, scope, result) {
           <ul class="mistakes">${result.mistakes.slice(0, 12).map((m) => `<li><span>${esc(m.q)}</span><b>${esc(m.answer)}</b></li>`).join('')}</ul>
         </section>` : ''}
       <div class="row-btns">
-        <a class="btn btn-ghost" href="#/games">Inne gry</a>
+        <button class="btn btn-ghost" data-act="games">Inne gry</button>
         <button class="btn btn-primary" data-act="again">Jeszcze raz</button>
       </div>
     </main>`, {
-    again: () => viewGame(mode, scope),
+    again: () => go(`#/game/${mode}/${scope}`),
+    games: () => go('#/games', { replace: true }),
   });
 }
 

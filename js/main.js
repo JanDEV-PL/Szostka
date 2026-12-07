@@ -383,7 +383,7 @@ function viewCourseForm(id) {
       } else {
         const created = createCourse(data, { draft: true });
         if (pendingShared && !pendingShared.courseId) pendingShared.courseId = created.id;
-        go(`#/c/${created.id}/add`);
+        go(`#/c/${created.id}/add`, { replace: true });
       }
     },
     delete: () => {
@@ -657,8 +657,8 @@ function viewPlacement(id, idx) {
   }
   render('');
   runLesson(document.querySelector('#app'), items.map((item) => ({ course: c, item, isNew: true })), {
-    onExit: () => go(`#/c/${c.id}`),
-    onAgain: () => go(`#/c/${c.id}/skip`),
+    onExit: () => go(`#/c/${c.id}`, { replace: true }),
+    onAgain: () => go(`#/c/${c.id}/skip`, { replace: true }),
     exam: {
       done: (results) => {
         const out = applyPlacement(c, concept, results);
@@ -958,11 +958,12 @@ function viewLesson(scope, mode) {
   render('');
   runLesson(document.querySelector('#app'), entries, {
     theoryFirst: Boolean(concept),
-    onExit: () => go(back),
+    // A finished lesson is not kept in history: "back" must not start it again.
+    onExit: () => go(back, { replace: true }),
     onAgain: () => {
       // Continue the plan if anything is left, otherwise extra practice.
       const next = concept ? `#/learn/${scope}/${mode}` : `#/learn/${scope}/${todaySummary(simulate()).tasks ? 'plan' : 'extra'}`;
-      location.hash === next ? route() : go(next);
+      go(next, { replace: true });
     },
   });
 }

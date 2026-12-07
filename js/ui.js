@@ -20,7 +20,41 @@ export function setRoutes(list, hook) {
   if (hook) beforeRoute = hook;
 }
 
+/**
+ * Lessons, tests and games start when the student taps to start them, never by going
+ * back in history: once left, their history entry leads to a calmer page instead.
+ */
+const ONE_OFF = [[/^#\/learn\//, '#/'], [/^#\/test\//, '#/'], [/^#\/game\//, '#/games']];
+const USED_KEY = 'szostka.used';
+let openOneOff = null; // id of the one-off page on screen
+
+const usedOneOffs = () => {
+  try {
+    return JSON.parse(sessionStorage.getItem(USED_KEY)) ?? [];
+  } catch {
+    return [];
+  }
+};
+
+function guardOneOff() {
+  if (openOneOff) {
+    sessionStorage.setItem(USED_KEY, JSON.stringify([...usedOneOffs(), openOneOff].slice(-200)));
+    openOneOff = null;
+  }
+  const fallback = ONE_OFF.find(([re]) => re.test(location.hash))?.[1];
+  if (!fallback) return true;
+  const id = history.state?.oneOff;
+  if (id && usedOneOffs().includes(id)) {
+    history.replaceState(null, '', fallback);
+    return false;
+  }
+  openOneOff = id ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+  if (!id) history.replaceState({ oneOff: openOneOff }, '');
+  return true;
+}
+
 export async function route() {
+  if (!guardOneOff()) return route();
   await beforeRoute(location.hash);
   actions = {};
   shownDay = dayKey();
@@ -35,9 +69,16 @@ export async function route() {
   go('#/');
 }
 
-export function go(hash) {
-  if (location.hash === hash) route();
-  else location.hash = hash;
+/** replace: the page left is not kept in history (a finished form, for one). */
+export function go(hash, { replace = false } = {}) {
+  if (location.hash === hash) {
+    // The same page again ("one more lesson") is a fresh start.
+    history.replaceState(null, '', hash);
+    route();
+  } else if (replace) {
+    history.replaceState(null, '', hash);
+    route();
+  } else location.hash = hash;
 }
 
 /** Replaces the page and its action handlers (data-act="name:arg" / data-form="name"). */

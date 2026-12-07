@@ -81,6 +81,29 @@ const order = await A.$$eval('.ranking li', (li) => li.map((l) => l.querySelecto
 console.log('board', order);
 check(order.length === 3, 'three people on the board');
 check(await A.$$eval('.r-ban', (x) => x.length) === 2, 'owner sees ban buttons for the two others');
+// Your place, what it takes to go up, who learned today, and the other boards.
+const meRank = await A.textContent('.me-rank');
+check(/Twoje miejsce/.test(meRank) && /(brakuje \d+ XP|Prowadzisz)/.test(meRank) && /tygodnia/.test(meRank), `your place card: ${meRank.replace(/\s+/g, ' ').trim()}`);
+check(await A.$$eval('.ranking .online', (x) => x.length) === 3 && await A.$$eval('.r-bar i', (x) => x.length) === 3, 'everyone who learned today is marked, with bars against the leader');
+await A.click('.board-toggle label:has-text("Seria")');
+await A.waitForSelector('.r-xp:has-text("dni")');
+check(/dni/.test(await A.textContent('.me-rank')), 'a board of streaks');
+// Places moved since yesterday show as arrows.
+await A.click('.board-toggle label:has-text("Od początku")');
+await A.waitForSelector('.r-xp:has-text("XP")');
+await A.waitForTimeout(400);
+await A.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
+  const r = state.classroom.ranks.all;
+  const ids = Object.keys(r.now);
+  r.day = '2000-01-01';
+  r.now = Object.fromEntries(ids.map((id, i) => [id, ids.length - i])); // reversed order "yesterday"
+  flush();
+}));
+await A.goto(BASE + '?mv#/class');
+await A.click('.board-toggle label:has-text("Od początku")');
+await A.waitForSelector('.move');
+check(await A.$$eval('.move.up, .move.down', (x) => x.length) >= 2, 'moves since the last visit are shown');
+await A.screenshot({ path: `${out}/c08b-board-moves.png`, fullPage: true });
 
 // B sees the news on home, imports
 await B.goto(BASE + '?r#/');

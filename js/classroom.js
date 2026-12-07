@@ -337,6 +337,7 @@ export async function fetchBoard() {
       weekXp: m.week === week ? Number(m.weekXp) || 0 : 0,
       streak: Number(m.streak) || 0,
       level: Number(m.level) || 1,
+      updated: Number(m.updated) || 0,
     }));
 }
 

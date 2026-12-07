@@ -104,7 +104,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     if (act === 'exam-next') {
       record();
       cleanup();
-      location.hash = examNext;
+      location.replace(examNext);
       return;
     }
     if (act === 'theory') return theoryDone();
@@ -746,7 +746,7 @@ const EXERCISES = {
   },
 
   match: {
-    render: (it) => `<p class="ex-kicker">${esc(it.q)}</p><div class="match"><div class="match-col" data-side="l"></div><div class="match-col" data-side="r"></div></div>`,
+    render: (it) => `<p class="ex-kicker">${esc(it.q)}</p><div class="match"><svg class="match-lines" aria-hidden="true"></svg><div class="match-col" data-side="l"></div><div class="match-col" data-side="r"></div></div>`,
     bind(el, it, api) {
       const left = shuffle(it.pairs.map((p, i) => [p[0], i]));
       const right = shuffle(it.pairs.map((p, i) => [p[1], i]));
@@ -755,6 +755,7 @@ const EXERCISES = {
       let sel = { l: null, r: null };
       let mistakes = 0;
       let matched = 0;
+      const lines = drawLines(el.querySelector('.match'));
       el.addEventListener('click', (e) => {
         const tile = e.target.closest('.tile');
         if (!tile || tile.disabled) return;
@@ -768,11 +769,14 @@ const EXERCISES = {
         // Compare by text, not position: "NaCl → Jonowe" and "MgO → Jonowe" share a tile text,
         // and either "Jonowe" tile is a right answer for both.
         if (sameAnswer(it.pairs[l.dataset.i][1], it.pairs[r.dataset.i][1])) {
+          const color = `var(--c${(matched % 8) + 1})`;
           for (const t of [l, r]) {
             t.classList.remove('picked');
-            t.classList.add('right');
+            t.classList.add('right', 'paired');
+            t.style.setProperty('--pc', color);
             t.disabled = true;
           }
+          lines.add(l, r, color);
           if (++matched === it.pairs.length) api.submit();
         } else {
           mistakes++;
@@ -937,6 +941,36 @@ export function errorSpan(it) {
     if (bad.every((b, k) => words[i + k] === b)) return [i, i + bad.length];
   }
   return [-1, -1];
+}
+
+/**
+ * Lines between matched tiles of a pairs task, drawn in an SVG over the two columns and
+ * redrawn when the layout changes (rotation, text wrapping).
+ */
+function drawLines(box) {
+  const svg = box.querySelector('.match-lines');
+  const pairs = [];
+  const redraw = () => {
+    const at = box.getBoundingClientRect();
+    svg.setAttribute('viewBox', `0 0 ${at.width} ${at.height}`);
+    svg.innerHTML = pairs.map(({ l, r, color }) => {
+      const a = l.getBoundingClientRect();
+      const b = r.getBoundingClientRect();
+      const x1 = a.right - at.left;
+      const y1 = a.top + a.height / 2 - at.top;
+      const x2 = b.left - at.left;
+      const y2 = b.top + b.height / 2 - at.top;
+      return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}"/><circle cx="${x1}" cy="${y1}" r="4" fill="${color}"/><circle cx="${x2}" cy="${y2}" r="4" fill="${color}"/>`;
+    }).join('');
+  };
+  const watch = new ResizeObserver(() => (box.isConnected ? redraw() : watch.disconnect()));
+  watch.observe(box);
+  return {
+    add(l, r, color) {
+      pairs.push({ l, r, color });
+      redraw();
+    },
+  };
 }
 
 function lock(el, sel, cls) {

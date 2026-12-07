@@ -1,2 +1,2 @@
 // App version, shown in Settings. sw.js names its cache after it (tests check they match).
-export const VERSION = 26;
+export const VERSION = 27;
