@@ -107,3 +107,7 @@ Działa też na każdym innym hostingu plików statycznych.
 Dane z wcześniejszej nazwy aplikacji (Kujon) przenoszą się same przy pierwszym uruchomieniu.
 
 Czcionka Nunito: SIL Open Font License (`fonts/OFL.txt`).
+
+## Zastrzeżenie
+
+Szóstka jest udostępniana „tak jak jest”, bez żadnych gwarancji. Autor nie bierze odpowiedzialności za działanie aplikacji, poprawność treści i zadań (także tych wygenerowanych przez czat AI), wyniki w nauce ani za dane zapisane w aplikacji lub w bazie Firebase. Korzystasz na własną odpowiedzialność.
