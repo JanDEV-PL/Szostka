@@ -38,7 +38,7 @@ const isLocal = (host) => host === 'localhost' || host === '127.0.0.1';
 export function normalizeDbUrl(input) {
   let url;
   try {
-    url = new URL(String(input).trim());
+    url = new URL(readFirebaseConfig(input).databaseURL || String(input).trim());
   } catch {
     throw new ClassError('To nie wygląda na adres. Skopiuj go z konsoli Firebase (zaczyna się od https://).');
   }
@@ -52,8 +52,18 @@ export function normalizeDbUrl(input) {
   return url.origin;
 }
 
+/**
+ * Pulls apiKey and databaseURL out of the firebaseConfig snippet the Firebase console shows,
+ * so the founder can paste the whole block instead of picking values out on a phone.
+ */
+export function readFirebaseConfig(text) {
+  const pick = (name) => String(text || '').match(new RegExp(`["']?${name}["']?\\s*:\\s*["']([^"']+)["']`))?.[1]?.trim() ?? '';
+  return { apiKey: pick('apiKey'), databaseURL: pick('databaseURL') };
+}
+
 export function normalizeApiKey(input, db) {
-  const key = String(input || '').trim();
+  const raw = String(input || '').trim();
+  const key = readFirebaseConfig(raw).apiKey || raw;
   if (isLocal(new URL(db).hostname) && key) return key;
   if (!/^AIza[0-9A-Za-z_-]{35}$/.test(key)) {
     throw new ClassError('Klucz API wygląda inaczej: zaczyna się od „AIza” i ma 39 znaków. Znajdziesz go w ustawieniach projektu Firebase.');

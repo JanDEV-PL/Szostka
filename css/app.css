@@ -775,3 +775,4 @@ h2 { font-weight: 800; }
 .sheet .form { padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); }
 .sheet h2 { display: flex; flex-direction: column; font-size: 1.15rem; }
 .sheet h2:focus { outline: none; }
+.ok-text { color: var(--ok-dark); font-weight: 700; margin: 0; }

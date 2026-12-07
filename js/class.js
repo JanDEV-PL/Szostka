@@ -2,7 +2,7 @@
 
 import { state, save } from './store.js';
 import {
-  normalizeDbUrl, normalizeApiKey, createClass, joinClass, leaveClass, classInfo, parseInvite, inviteLink,
+  normalizeDbUrl, normalizeApiKey, readFirebaseConfig, createClass, joinClass, leaveClass, classInfo, parseInvite, inviteLink,
   syncMe, fetchBoard, fetchSets, sendSet, deleteSet, banMember, markSetsSeen, markImported, loadRules,
 } from './classroom.js';
 import { encodeShare, decodeShare, parseTasks, setToJson } from './tasks.js';
@@ -244,6 +244,10 @@ function viewSetup() {
       </section>
       <form class="form card-box" data-form="create">
         <h2>2. Połącz Szóstkę z bazą</h2>
+        <label>Najprościej: wklej cały kod z Firebase
+          <textarea name="config" rows="3" data-change="pasteConfig" autocomplete="off" spellcheck="false" placeholder="const firebaseConfig = { apiKey: &quot;AIza…&quot;, … }"></textarea>
+          <span class="muted small">Ustawienia projektu → Twoje aplikacje → przycisk &lt;/&gt; → skopiuj kod z „firebaseConfig” (ikona kopiowania). Adres i klucz uzupełnią się same.</span>
+        </label>
         <label>Adres bazy (karta „Dane”, zaczyna się od https://)
           <input name="db" required inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://szostka-klasa-default-rtdb.europe-west1.firebasedatabase.app">
         </label>
@@ -256,6 +260,16 @@ function viewSetup() {
         <button class="btn btn-primary btn-wide">Utwórz klasę</button>
       </form>
     </main>`, {
+    pasteConfig: (value) => {
+      const { apiKey, databaseURL } = readFirebaseConfig(value);
+      const form = $('form[data-form="create"]');
+      if (apiKey) form.key.value = apiKey;
+      if (databaseURL) form.db.value = databaseURL;
+      const out = $('.form-result');
+      out.innerHTML = apiKey || databaseURL
+        ? `<p class="ok-text">✓ Uzupełniono: ${[databaseURL && 'adres bazy', apiKey && 'klucz API'].filter(Boolean).join(' i ')}.${databaseURL ? '' : ' Adresu bazy w kodzie nie ma: skopiuj go z karty „Dane” w Realtime Database.'}</p>`
+        : '<p class="error">W tym tekście nie ma „apiKey”. Skopiuj cały blok firebaseConfig.</p>';
+    },
     copyRules: async () => {
       try {
         toast((await copyText(await loadRules())) ? 'Reguły skopiowane.' : 'Nie udało się skopiować.');
