@@ -79,20 +79,12 @@ app.addEventListener('submit', (e) => {
 
 addEventListener('hashchange', route);
 
-// Coming back to the app the next day or after a long break: refresh screens that only
-// show things. A short trip elsewhere (the file picker, the chat to copy the next part)
-// must not re-render: that used to throw away a picked file and half-filled forms.
-const REFRESHABLE = [/^(#\/?)?$/, /^#\/stats$/, /^#\/journal$/, /^#\/class$/, /^#\/c\/[\w-]+$/];
-const AWAY_BEFORE_REFRESH = 30 * 60_000;
+// Coming back to the app never re-renders the screen, so nothing typed or picked is lost.
+// The one exception is the home screen on a new day, which has no inputs and would
+// otherwise show yesterday's plan.
 let shownDay = dayKey();
-let hiddenAt = Date.now();
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') {
-    hiddenAt = Date.now();
-    return;
-  }
-  const stale = dayKey() !== shownDay || Date.now() - hiddenAt > AWAY_BEFORE_REFRESH;
-  if (stale && REFRESHABLE.some((re) => re.test(location.hash))) route();
+  if (document.visibilityState === 'visible' && dayKey() !== shownDay && /^(#\/?)?$/.test(location.hash)) route();
 });
 
 // ---------------------------------------------------------------------------

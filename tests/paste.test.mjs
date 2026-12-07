@@ -102,6 +102,17 @@ await newCourse(page, 'Atom po powrocie');
 await page.fill('textarea.paste', 'tekst wpisany przed wyjściem');
 await leaveAndComeBack(page);
 check(await page.inputValue('textarea.paste') === 'tekst wpisany przed wyjściem', 'a short trip out of the app does not re-render the page');
+// Other screens are not re-rendered on return either (only home, and only on a new day).
+const cidNow = (await courseOf(page, 3)).id; // after the debounced save
+for (const hash of [`#/c/${cidNow}`, '#/stats', '#/settings']) {
+  await page.goto(`${BASE}?r${hash.length}${hash}`);
+  await page.waitForSelector('main');
+  await page.evaluate(() => { document.querySelector('main').dataset.mark = '1'; });
+  await leaveAndComeBack(page);
+  check(await page.$eval('main', (m) => m.dataset.mark === '1'), `${hash.split('/')[1]} is kept as it was after coming back`);
+}
+await page.goto(`${BASE}?back#/c/${cidNow}/add`);
+await page.waitForSelector('textarea.paste');
 await page.fill('textarea.paste', '');
 await pickFile(page, 'odpowiedz.json', 'application/json', parts.join('\n\n'), async () => {
   await leaveAndComeBack(page);
@@ -110,7 +121,7 @@ await pickFile(page, 'odpowiedz.json', 'application/json', parts.join('\n\n'), a
   await page.waitForSelector('textarea.paste');
 });
 await page.waitForSelector('.parse-ok');
-c = await courseOf(page, (await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.length)) - 1);
+c = await courseOf(page, 3);
 check(c.items.length === 72 && c.lessons.length === 8, 'a file picked while the app was in the background and re-rendered still loads');
 const raw = (obj) => JSON.stringify(obj, null, 2);
 const files = {
