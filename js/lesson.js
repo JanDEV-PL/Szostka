@@ -407,7 +407,9 @@ const EXERCISES = {
         if (!sel.l || !sel.r) return;
         const { l, r } = sel;
         sel = { l: null, r: null };
-        if (l.dataset.i === r.dataset.i) {
+        // Compare by text, not position: "NaCl → Jonowe" and "MgO → Jonowe" share a tile text,
+        // and either "Jonowe" tile is a right answer for both.
+        if (sameAnswer(it.pairs[l.dataset.i][1], it.pairs[r.dataset.i][1])) {
           for (const t of [l, r]) {
             t.classList.remove('picked');
             t.classList.add('right');
@@ -498,6 +500,8 @@ function keyPick(el, sel, api) {
   };
   document.addEventListener('keydown', handler);
 }
+
+const sameAnswer = (a, b) => normalizeAnswer(a) === normalizeAnswer(b);
 
 export function gradeTyped(given, accepted) {
   const g = normalizeAnswer(given);

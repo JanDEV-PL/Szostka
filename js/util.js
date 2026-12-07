@@ -120,8 +120,14 @@ export function stripDiacritics(s) {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l').replace(/Ł/g, 'L');
 }
 
+// Phones make ² and ₂ hard to type: "2n2", "2n^2" and "2n²" are the same answer, as are "H2O" and "H₂O".
+const SCRIPT_CHARS = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '-', '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9', '₊': '+', '₋': '-', '−': '-' };
+const SCRIPT_RE = new RegExp(`[${Object.keys(SCRIPT_CHARS).join('')}]`, 'g');
+
 export function normalizeAnswer(s) {
   return String(s ?? '')
+    .replace(SCRIPT_RE, (c) => SCRIPT_CHARS[c])
+    .replace(/\^/g, '')
     .toLowerCase()
     .trim()
     .replace(/[.,;:!?"'()]/g, '')

@@ -32,6 +32,7 @@ export function buildPrompt(course) {
   const grade = course.targetGrade;
   const n = TASKS_FOR_GRADE[grade] ?? 30;
   const [a, b, c] = DIFF_MIX[grade] ?? DIFF_MIX[4];
+  const concepts = `${Math.max(3, Math.round(n / 7))}–${Math.max(5, Math.round(n / 4))}`;
   return `Jesteś doświadczonym nauczycielem przedmiotu: ${course.subject}. Przygotuj zestaw zadań do nauki na sprawdzian dla ucznia.
 
 Temat sprawdzianu: ${course.topic}
@@ -44,12 +45,14 @@ Materiał (notatki / zakres z podręcznika):
 
 Wymagania:
 - Około ${n} zadań po polsku, pokrywających CAŁY materiał, nie tylko początek.
-- Każde zadanie sprawdza jedną konkretną rzecz. "concept" to krótka nazwa zagadnienia (2–4 słowa); kilka zadań może sprawdzać to samo zagadnienie z różnych stron.
+- Każde zadanie sprawdza jedną konkretną rzecz.
+- "concept" to nazwa zagadnienia (2–4 słowa), czyli działu materiału, a nie pojedynczego faktu. Podziel materiał na ${concepts} zagadnień, każde z co najmniej 3 zadaniami, i pisz ich nazwy zawsze identycznie (np. wszystkie zadania o izotopach mają "concept": "Izotopy"). Aplikacja robi z nich ścieżkę nauki.
 - "difficulty": 1 = podstawy (definicje, fakty), 2 = zrozumienie i zastosowanie, 3 = trudne, łączenie wiadomości. Proporcje mniej więcej ${a}% / ${b}% / ${c}%.
 - Mieszaj typy: "flashcard" do pojęć i faktów, "choice" do odróżniania podobnych rzeczy, "truefalse" do typowych błędnych przekonań, "cloze" do kluczowych terminów, "match" do przyporządkowań (2–6 par), "order" do etapów, procesów i chronologii (3–7 elementów).
 - W "choice" złe odpowiedzi mają być wiarygodne (typowe pomyłki uczniów). "answer" to numer poprawnej odpowiedzi liczony od 0.
-- W "cloze" zaznacz dokładnie jedną lukę jako ___ (trzy podkreślniki), a w "accept" podaj wszystkie akceptowalne odpowiedzi (krótkie, 1–3 słowa).
-- W "order" podaj elementy w POPRAWNEJ kolejności — aplikacja sama je wymiesza.
+- W "cloze" zaznacz dokładnie jedną lukę jako ___ (trzy podkreślniki), a w "accept" podaj wszystkie akceptowalne odpowiedzi (krótkie, 1–3 słowa, łatwe do wpisania na telefonie).
+- W "match" każdy element po prawej stronie ma być inny (bez powtórek typu dwa razy „Jonowe”).
+- "order" tylko wtedy, gdy kolejność jest jednoznaczna (etapy procesu, chronologia). Podaj elementy w POPRAWNEJ kolejności — aplikacja sama je wymiesza.
 - "explain": 1–2 zdania wyjaśnienia albo skojarzenie/mnemotechnika ułatwiająca zapamiętanie.
 - Wzory pisz zwykłym tekstem (np. a² + b² = c², √2, H₂O), bez LaTeX-a.
 - Trzymaj się materiału i nie wymyślaj faktów. Jeśli materiał jest skąpy, uzupełnij go standardową wiedzą szkolną.
@@ -152,9 +155,10 @@ function normalizeTask(raw) {
         .map((p) => (Array.isArray(p) ? [str(p[0]), str(p[1])] : [str(p?.left), str(p?.right)]))
         .filter(([l, r]) => l && r);
       if (pairs.length < 2) throw new Error('pary wymagają co najmniej 2 par');
-      const lefts = new Set(pairs.map((p) => p[0]));
-      const rights = new Set(pairs.map((p) => p[1]));
-      if (lefts.size !== pairs.length || rights.size !== pairs.length) throw new Error('pary mają powtórzenia');
+      // The right side may repeat ("NaCl → Jonowe", "MgO → Jonowe"): the lesson compares by text.
+      // A repeated left side would make the answer ambiguous.
+      if (new Set(pairs.map((p) => p[0])).size !== pairs.length) throw new Error('pary mają powtórzony lewy element');
+      if (new Set(pairs.map((p) => p[1])).size < 2) throw new Error('pary mają tylko jedną odpowiedź po prawej');
       return { ...base, q: q || 'Połącz w pary', pairs: pairs.slice(0, 6) };
     }
     case 'order': {

@@ -1,0 +1,34 @@
+{
+  "tasks": [
+    {
+      "type": "match",
+      "q": "Dopasuj wzór substancji do dominującego rodzaju wiązania.",
+      "pairs": [
+        ["NaCl", "Jonowe"],
+        ["H₂", "Kowalencyjne niespolaryzowane"],
+        ["HCl", "Kowalencyjne spolaryzowane"],
+        ["MgO", "Jonowe"],
+        ["O₂", "Kowalencyjne niespolaryzowane"]
+      ],
+      "difficulty": 2,
+      "concept": "Rodzaje wiązań",
+      "explain": "Rodzaj wiązania zależy między innymi od różnicy elektroujemności."
+    },
+    {
+      "type": "cloze",
+      "q": "Maksymalną liczbę elektronów na powłoce o numerze n określa wzór ___.",
+      "accept": ["2n²", "2n^2", "2 razy n do kwadratu"],
+      "difficulty": 2,
+      "concept": "Pojemność powłok",
+      "explain": "Dla n = 1 otrzymujemy 2 elektrony, a dla n = 2 otrzymujemy 8 elektronów."
+    },
+    {
+      "type": "cloze",
+      "q": "Wzór cząsteczki wody to ___.",
+      "accept": ["H₂O"],
+      "difficulty": 1,
+      "concept": "Wzory",
+      "explain": "Dwa atomy wodoru i jeden tlenu."
+    }
+  ]
+}
