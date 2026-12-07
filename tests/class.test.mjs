@@ -82,7 +82,7 @@ const order = await A.$$eval('.ranking li', (li) => li.map((l) => l.querySelecto
 console.log('board', order);
 check(order.length === 3, 'three people in the class league');
 check(await A.$$eval('.r-ban', (x) => x.length) === 2, 'owner sees ban buttons for the two others');
-check(/Liga Brązowa/.test(await A.textContent('.league-head')) && /cała klasa/.test(await A.textContent('.league-head')), 'everyone starts in the bronze class league');
+check(/Liga Brązowa/.test(await A.textContent('.league-head')) && /całą klasą, z każdej ligi/.test(await A.textContent('.league-head')), 'everyone starts in the bronze class league');
 // Where I stand, who learned today, the zones.
 const meRank = await A.textContent('.league-stand');
 check(/Twoje miejsce/.test(meRank) && /(awansu|spadku|Prowadzisz|spadasz)/.test(meRank), `your place card: ${meRank.replace(/\s+/g, ' ').trim()}`);

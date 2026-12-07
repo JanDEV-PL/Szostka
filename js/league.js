@@ -215,12 +215,12 @@ export function leagueListHtml(people, { extra = () => '', who = 'ty i twoi znaj
           ${extra(p)}
         </li>`).join('')}
     </ol>
-    <p class="muted small center">XP z tego tygodnia. W niedzielę o północy ${up === 1 ? 'pierwsze miejsce awansuje' : `${up} pierwsze miejsca awansują`} do wyższej ligi${down ? `, ${down === 1 ? 'ostatnie spada' : `${down} ostatnie spadają`}` : ''}; kto nic nie zdobędzie, też spada. W lidze: ${who}.</p>`;
+    <p class="muted small center">XP z tego tygodnia. W niedzielę o północy ${up === 1 ? 'pierwsze miejsce awansuje' : `${up} pierwsze miejsca awansują`} do wyższej ligi${down ? `, ${down === 1 ? 'ostatnie spada' : `${down} ostatnie spadają`}` : ''}; kto nic nie zdobędzie, też spada. Liga to twoja ranga (ikonka przy imieniu): wszyscy grają w jednej tabeli, więc nie potrzebujesz nikogo na swoim poziomie. W tabeli: ${who}.</p>`;
 }
 
 function leagueHtml(people) {
   const f = state.friends;
-  const header = leagueHeadHtml(f.tier);
+  const header = leagueHeadHtml(f.tier, '👥 Grasz ze wszystkimi znajomymi, z każdej ligi');
   if (people.length < 2) {
     return `${header}
       <section class="card-box empty-board">

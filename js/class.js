@@ -115,7 +115,7 @@ async function viewClass() {
 /** The class league: my tier, the week's standings, owner's tools. */
 function boardHtml(people) {
   const c = state.classroom;
-  const head = leagueHeadHtml(clampTier(c.tier), 'Liga klasowa: gra cała klasa');
+  const head = leagueHeadHtml(clampTier(c.tier), '👥 Grasz z całą klasą, z każdej ligi');
   const rulesNote = c.leagueOff
     ? (c.owner
       ? '<p class="warn">⚠️ Baza klasy ma stare reguły, więc ligi (awanse i spadki) jeszcze nie działają. Otwórz <b>Więcej → Kopiuj reguły bazy</b> i opublikuj je w Firebase.</p>'
