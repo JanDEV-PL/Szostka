@@ -822,3 +822,6 @@ h2 { font-weight: 800; }
    display:none, which some mobile browsers refuse to open from the label. */
 .file-btn { position: relative; overflow: hidden; }
 .file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.shared-list { display: grid; gap: 8px; margin-top: 10px; }
+.shared-list .btn { justify-content: flex-start; text-align: left; gap: 10px; }
+.app-version { text-align: center; margin: 18px 0 4px; }

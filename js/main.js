@@ -21,6 +21,7 @@ import {
 } from './ui.js';
 import { profileFields, saveProfile } from './profile.js';
 import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
+import { VERSION } from './version.js';
 import { syncSoon } from './classroom.js';
 import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
 import { editorRoutes } from './editor.js';
@@ -48,6 +49,7 @@ setRoutes([
   [/^#\/stats$/, viewStats],
   [/^#\/settings$/, viewSettings],
   [/^#\/import$/, viewImport],
+  [/^#\/shared$/, viewShared],
   ...classRoutes,
 ], async (hash) => {
   if (hash.startsWith('#s=')) {
@@ -346,6 +348,7 @@ function viewCourseForm(id) {
         </fieldset>
         <button class="btn btn-primary btn-wide">${c ? 'Zapisz' : 'Dalej'}</button>
       </form>
+      ${!c && pendingShared && !pendingShared.courseId ? '<p class="parse-ok">📥 Po kliknięciu „Dalej” dodam zadania z odebranego pliku.</p>' : ''}
       ${c ? `<button class="btn btn-danger btn-wide" data-act="delete">Usuń ten sprawdzian</button>` : '<section class="card-box ready-sets" hidden></section>'}
     </main>`, {
     'submit-course': (fd) => {
@@ -357,7 +360,9 @@ function viewCourseForm(id) {
         toast('Zapisano. Plan przeliczony od nowa.');
         go(`#/c/${c.id}`);
       } else {
-        go(`#/c/${createCourse(data).id}/add`);
+        const created = createCourse(data);
+        if (pendingShared && !pendingShared.courseId) pendingShared.courseId = created.id;
+        go(`#/c/${created.id}/add`);
       }
     },
     delete: () => {
@@ -429,11 +434,13 @@ function viewAddTasks(id, kind) {
         <div class="parse-result" aria-live="polite"></div>
         <button class="btn btn-primary btn-wide" data-act="parse">${lessonsOnly ? 'Wczytaj lekcje' : 'Wczytaj zadania'}</button>
         <label class="btn btn-ghost btn-wide file-btn">📄 Wczytaj z pliku<input type="file" class="file-input" data-change="file"></label>
+        <p class="muted small">Na Androidzie pewniej: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij <b>Udostępnij → Szóstka</b>.</p>
       </section>
     </main>`, {
     copy: async () => toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.'),
     parse: () => load($('.paste').value),
     file: async (_, input) => {
+      sessionStorage.removeItem(PICK_KEY);
       const file = input.files?.[0];
       if (!file) return showError('Telefon nie przekazał pliku. Spróbuj wybrać go jeszcze raz, najlepiej z folderu Pobrane.');
       $('.parse-result').innerHTML = `<p class="muted">📄 Wczytuję „${esc(file.name)}”…</p>`;
@@ -449,6 +456,11 @@ function viewAddTasks(id, kind) {
   });
   // Pasting a part is enough: it loads at once, ready for the next one.
   $('.paste').addEventListener('paste', () => setTimeout(() => load($('.paste').value), 0));
+  // Android may close an installed app while its file picker is open; the page then
+  // reloads and the file never arrives. Remember the attempt to explain it afterwards.
+  const picker = $('.file-input');
+  picker.addEventListener('click', () => sessionStorage.setItem(PICK_KEY, JSON.stringify({ page: PAGE_ID, at: Date.now() })));
+  picker.addEventListener('cancel', () => sessionStorage.removeItem(PICK_KEY));
 
   let partsLoaded = 0;
   function showError(message) {
@@ -488,6 +500,93 @@ function viewAddTasks(id, kind) {
       showError(err.message);
     }
   }
+
+  if (pendingShared?.courseId === c.id) {
+    const { text } = pendingShared;
+    pendingShared = null;
+    load(text);
+  } else if (pickerLostOnReload()) {
+    showError('Android zamknął Szóstkę, kiedy wybierałeś plik, więc plik nie dotarł. Zrób tak: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij Udostępnij i wybierz Szóstkę. Możesz też kopiować i wklejać bloki z czatu po kolei.');
+  }
+}
+
+const PICK_KEY = 'szostka.picking';
+const PAGE_ID = Math.random().toString(36).slice(2);
+
+/** True once after a reload that happened while a file picker of an earlier page was open. */
+function pickerLostOnReload() {
+  let flag = null;
+  try {
+    flag = JSON.parse(sessionStorage.getItem(PICK_KEY));
+  } catch { /* ignore */ }
+  if (!flag || flag.page === PAGE_ID) return false;
+  sessionStorage.removeItem(PICK_KEY);
+  return Date.now() - flag.at < 10 * 60_000;
+}
+
+// ---------------------------------------------------------------------------
+// Files and text shared to the app ("Share → Szóstka", see sw.js)
+
+const SHARE_URL = './shared.json';
+let pendingShared = null; // { text, courseId } waiting for the add-tasks page of that course
+
+async function viewShared() {
+  render(`${topbar('📥 Odebrany plik', '#/')}<main class="page"><p class="muted">Wczytuję…</p></main>`);
+  let shared = null;
+  try {
+    const cache = await caches.open('szostka-data');
+    const res = await cache.match(SHARE_URL);
+    if (res) {
+      shared = await res.json();
+      await cache.delete(SHARE_URL);
+    }
+  } catch { /* no cache API: nothing was shared */ }
+  if (!shared) {
+    toast('Nic nie odebrano. Udostępnij plik jeszcze raz.');
+    return go('#/');
+  }
+  const fail = (message) => render(`
+    ${topbar('📥 Odebrany plik', '#/')}
+    <main class="page"><section class="card-box"><p class="error">${esc(message)}</p>
+      <a class="btn btn-primary btn-wide" href="#/">Wróć</a></section></main>`);
+  if (shared.error) return fail(shared.error);
+  let parsed;
+  try {
+    parsed = parseTasks(shared.text);
+    if (!parsed.tasks.length && !parsed.lessons.length) throw new Error('Nie ma tu poprawnych zadań ani lekcji.');
+  } catch (err) {
+    return fail(`${shared.name ? `„${shared.name}”: ` : ''}${err.message}`);
+  }
+  const what = [
+    parsed.tasks.length ? `${parsed.tasks.length} ${plural(parsed.tasks.length, 'zadanie', 'zadania', 'zadań')}` : '',
+    parsed.lessons.length ? `${parsed.lessons.length} ${plural(parsed.lessons.length, 'lekcja', 'lekcje', 'lekcji')}` : '',
+  ].filter(Boolean).join(' i ');
+  const courses = [...state.courses].sort((a, b) => Number(isActive(b)) - Number(isActive(a)));
+  render(`
+    ${topbar('📥 Odebrany plik', '#/')}
+    <main class="page">
+      <section class="card-box">
+        <p>${shared.name ? `W pliku <b>${esc(shared.name)}</b>` : 'W odebranym tekście'} jest ${what}. Gdzie je dodać?</p>
+        <div class="shared-list">
+          ${courses.map((c) => `<button class="btn btn-light btn-wide" data-act="sharedTo:${c.id}">${subjectIcon(c.subject)} <span><b>${esc(c.subject)}: ${esc(c.topic)}</b></span></button>`).join('')}
+          <button class="btn btn-primary btn-wide" data-act="sharedNew">➕ Nowy sprawdzian</button>
+        </div>
+      </section>
+    </main>`, {
+    sharedTo: (id) => {
+      pendingShared = { text: shared.text, courseId: id };
+      go(`#/c/${id}/add`);
+    },
+    sharedNew: () => {
+      // A whole shared set knows its subject and topic: the import screen fits better.
+      if (parsed.meta?.subject && parsed.meta?.topic) {
+        setPendingImport(parsed);
+        return go('#/import');
+      }
+      pendingShared = { text: shared.text, courseId: null };
+      go('#/new');
+    },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -951,6 +1050,7 @@ function viewSettings() {
         <p><b>iPhone (Safari):</b> przycisk Udostępnij → „Do ekranu początkowego”.</p>
         <p class="muted">Po instalacji Szóstka działa też bez internetu (ranking klasy potrzebuje internetu).</p>
       </section>
+      <p class="muted small app-version">Szóstka · wersja ${VERSION}</p>
     </main>
     ${nav('settings')}`, {
     'submit-profile': (fd) => {

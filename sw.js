@@ -1,11 +1,13 @@
 // Offline support (app shell cached, network first so updates land quickly)
 // and study reminders that work while the app is closed.
-const CACHE = 'szostka-v20';
+const CACHE = 'szostka-v21'; // keep the number equal to VERSION in js/version.js
 const DATA_CACHE = 'szostka-data'; // written by js/reminders.js, survives app updates
 const DATA_URL = './reminder.json';
+const SHARE_URL = './shared.json'; // a file or text shared to the app, picked up by #/shared
+const MAX_SHARE = 2_000_000;
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/app.css',
-  './js/main.js', './js/store.js', './js/srs.js', './js/tasks.js', './js/charts.js', './js/lesson.js', './js/util.js', './js/demo.js', './js/ui.js', './js/class.js', './js/classroom.js', './js/profile.js', './js/reminders.js', './js/journal.js', './js/editor.js', './firebase/database.rules.json', './fonts/nunito-latin-wght-normal.woff2', './fonts/nunito-latin-ext-wght-normal.woff2',
+  './js/main.js', './js/store.js', './js/srs.js', './js/tasks.js', './js/charts.js', './js/lesson.js', './js/util.js', './js/demo.js', './js/ui.js', './js/class.js', './js/classroom.js', './js/profile.js', './js/reminders.js', './js/journal.js', './js/editor.js', './js/version.js', './firebase/database.rules.json', './fonts/nunito-latin-wght-normal.woff2', './fonts/nunito-latin-ext-wght-normal.woff2',
   './icons/icon.svg', './icons/icon-192.png',
 ];
 
@@ -23,6 +25,10 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
+  if (e.request.method === 'POST' && url.origin === location.origin && url.pathname.endsWith('/share-target')) {
+    e.respondWith(receiveShare(e.request));
+    return;
+  }
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   // Revalidate with the server so a fresh deploy is not hidden behind the HTTP cache
   // (GitHub Pages caches for 10 minutes). Navigations cannot take a RequestInit.
@@ -37,6 +43,30 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('./index.html'))),
   );
 });
+
+// ---------------------------------------------------------------------------
+// Share target: "Share → Szóstka" from a file manager or another app (Android).
+// No file picker involved, so it works even when Android closes the app meanwhile.
+
+async function receiveShare(request) {
+  let payload;
+  try {
+    const form = await request.formData();
+    const file = form.get('file');
+    if (file && typeof file !== 'string') {
+      payload = file.size > MAX_SHARE
+        ? { error: 'Ten plik jest za duży jak na tekst z czatu.', name: file.name }
+        : { text: await file.text(), name: file.name };
+    } else {
+      payload = { text: [form.get('title'), form.get('text'), form.get('url')].filter(Boolean).join('\n'), name: '' };
+    }
+  } catch (err) {
+    payload = { error: `Nie udało się odebrać pliku (${err.message}).`, name: '' };
+  }
+  const cache = await caches.open(DATA_CACHE);
+  await cache.put(SHARE_URL, new Response(JSON.stringify({ ...payload, at: Date.now() }), { headers: { 'Content-Type': 'application/json' } }));
+  return Response.redirect(new URL('./#/shared', self.registration.scope).href, 303);
+}
 
 // ---------------------------------------------------------------------------
 // Reminders
