@@ -212,7 +212,7 @@ const SUBJECT_ICONS = [
 ];
 export const subjectIcon = (subject) => SUBJECT_ICONS.find(([re]) => re.test(subject))?.[1] ?? '📘';
 
-export const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐯', '🐨', '🐙', '🦄', '🐧', '🦉', '🐢', '🐝', '🐳', '🦖', '🐱', '🐶'];
+export const AVATARS = ['🦊', '🐼', '🐸', '🦁', '🐯', '🐨', '🐙', '🦄', '🐧', '🦉', '🐢', '🐝', '🐳', '🦖', '🐱', '🐶', '🦋'];
 
 export function toast(msg) {
   document.querySelectorAll('.toast').forEach((old) => old.remove());

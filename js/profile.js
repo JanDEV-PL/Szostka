@@ -6,7 +6,7 @@ import { syncSoon } from './classroom.js';
 import { AVATARS, render, topbar, toast, go } from './ui.js';
 import { esc } from './util.js';
 
-export const MORE_AVATARS = ['🐰', '🐻', '🐵', '🦋', '🐞', '🦈', '🐲', '🦩', '🦦', '🦔', '🐺', '🦝', '👽', '🤖', '👾', '🎃', '🌵', '🍕', '⚽', '🎮', '🎸', '🚀', '⭐', '🔥'];
+export const MORE_AVATARS = ['🐰', '🐻', '🐵', '🐞', '🦈', '🐲', '🦩', '🦦', '🦔', '🐺', '🦝', '👽', '🤖', '👾', '🎃', '🌵', '🍕', '⚽', '🎮', '🎸', '🚀', '⭐', '🔥'];
 const ALL_AVATARS = [...AVATARS, ...MORE_AVATARS];
 
 export const COLORS = {
