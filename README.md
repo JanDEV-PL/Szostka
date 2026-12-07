@@ -67,6 +67,10 @@ Testy ataków (`tests/security.test.mjs`) uruchamiają ponad 40 prób włamania 
 - Odstępy są przycięte do daty sprawdzianu, a ostatnia powtórka wypada dzień przed nim.
   Nowy materiał uczeń poznaje w pierwszych ~60% czasu. Docelowa ocena ustala wymagany poziom pamięci i zakres materiału.
 - Planer symuluje kolejne dni do sprawdzianu, dzieli limit czasu między przedmioty i ostrzega, gdy czasu nie wystarczy.
+- Trafienie w prawda/fałsz albo w zadaniu z wyborem liczy się tylko w tej części, której nie dało się zgadnąć (prawda/fałsz w połowie, wybór z 4 odpowiedzi w ¾), więc takie zadania wracają częściej niż te z wpisywaną odpowiedzią.
+- Nowe zadania przychodzą zagadnienie po zagadnieniu, w kolejności z zestawu, a w obrębie zagadnienia od łatwych do trudnych (definicje na początek).
+- Dwa różne błędy w jednym zagadnieniu podczas lekcji przywracają jego krótką lekcję przed kolejnym zadaniem.
+- Aplikacja uczy się tempa pamięci ucznia: po każdej powtórce (z przerwą co najmniej 2 h) porównuje przewidywaną szansę przypomnienia z wynikiem i lekko rozciąga albo skraca wszystkie odstępy (od ×0,5 do ×2). Wynik widać w „Postępach”.
 
 ## Uruchomienie i testy
 

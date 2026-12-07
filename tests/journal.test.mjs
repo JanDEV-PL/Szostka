@@ -155,10 +155,10 @@ async function playOne(p) {
   else if (type === 'cloze') await p.fill('.cloze-input', 'x');
   else if (type === 'order') for (const t of await p.$$('.order-pool .tile')) await t.click();
   else if (type === 'match') {
-    const n = await p.$$eval('[data-side=l] .tile', (x) => x.length);
-    for (let i = 0; i < n; i++) {
-      await p.click(`[data-side=l] .tile >> nth=${i}`);
-      await p.click(`[data-side=r] .tile:not(.done) >> nth=0`);
+    // Tiles carry their pair index, so matching them up is enough to finish the task.
+    for (const i of await p.$$eval('[data-side=l] .tile', (x) => x.map((t) => t.dataset.i))) {
+      await p.click(`[data-side=l] .tile[data-i="${i}"]`);
+      await p.click(`[data-side=r] .tile[data-i="${i}"]`);
     }
   }
   if (await p.$('[data-l="check"]:not([disabled])')) await p.click('[data-l="check"]');

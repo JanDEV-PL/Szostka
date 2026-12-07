@@ -30,7 +30,24 @@ const PRIORITY_WEIGHT = { 1: 1, 2: 1.7, 3: 2.8 };
 export const GRADE_NAMES = { 1: 'niedostateczny', 2: 'dopuszczający', 3: 'dostateczny', 4: 'dobry', 5: 'bardzo dobry', 6: 'celujący' };
 export const PRIORITY_NAMES = { 1: 'Niski', 2: 'Normalny', 3: 'Wysoki' };
 
-export const recall = (S, days) => Math.pow(0.9, Math.max(0, days) / S);
+// Personal memory speed, learned from this student's reviews: >1 remembers longer than the
+// model assumes, <1 forgets faster. It stretches every interval, so it never compounds.
+const FACTOR_MIN = 0.5;
+const FACTOR_MAX = 2;
+const CALIB_RATE = 0.03;
+const CALIB_MIN_GAP = 2 * 3_600_000; // re-asks within one sitting say little about memory
+
+const clampFactor = (f) => (Number.isFinite(f) ? Math.min(FACTOR_MAX, Math.max(FACTOR_MIN, f)) : 1);
+export const memoryFactor = () => clampFactor(state.memory?.factor);
+
+export const recall = (S, days) => Math.pow(0.9, Math.max(0, days) / (S * memoryFactor()));
+
+/** Chance of a right answer without knowing it: picking an option proves less than typing it. */
+export function guessChance(item) {
+  if (item.type === 'truefalse') return 0.5;
+  if (item.type === 'choice') return 1 / Math.max(2, item.options?.length ?? 4);
+  return 0;
+}
 
 export const testTime = (course) => dayStart(course.testDate).getTime() + TEST_HOUR * 3_600_000;
 const lastPrepStart = (course) => dayStart(addDays(course.testDate, -1)).getTime();
@@ -53,8 +70,10 @@ export const taskCost = (item) => TASK_SECONDS[item.type] ?? 15;
 export function nextSrs(course, item, srs, rating, now) {
   let S;
   let lapses = srs?.lapses ?? 0;
+  // A right answer counts only as far as it could not have been guessed.
+  const sure = 1 - guessChance(item);
   if (!srs) {
-    S = [0.15, 0.6, 1.2, 3][rating];
+    S = rating === 0 ? 0.15 : 0.15 + ([0, 0.6, 1.2, 3][rating] - 0.15) * sure;
   } else if (rating === 0) {
     S = Math.max(0.15, srs.S * 0.35);
     lapses++;
@@ -65,7 +84,7 @@ export function nextSrs(course, item, srs, rating, now) {
     // Reviewing near the forgetting point and after a real gap is what builds memory;
     // same-day repetition adds little.
     const gain = 9 * (1 - R) + 0.4 * Math.min(1, elapsed) + 0.15;
-    S = srs.S * Math.min(4, 1 + DIFF_GROWTH[item.difficulty] * rateF * gain);
+    S = srs.S * Math.min(4, 1 + (DIFF_GROWTH[item.difficulty] ?? 1) * rateF * gain * sure);
   }
   return {
     S,
@@ -79,7 +98,7 @@ export function nextSrs(course, item, srs, rating, now) {
 
 function dueAfter(course, S, now) {
   const r = TARGET_RETENTION[course.targetGrade] ?? 0.85;
-  const intervalDays = (S * Math.log(r)) / Math.log(0.9);
+  const intervalDays = (S * memoryFactor() * Math.log(r)) / Math.log(0.9);
   const due = now + intervalDays * DAY_MS;
   const lastPrep = lastPrepStart(course);
   // Guarantee one refresh the day before the test, and nothing after it.
@@ -89,7 +108,47 @@ function dueAfter(course, S, now) {
 }
 
 export function applyReview(course, item, rating, now = Date.now()) {
+  calibrate(item, rating, now);
   item.srs = nextSrs(course, item, item.srs, rating, now);
+}
+
+/**
+ * Nudges the personal memory factor towards what reviews show: remembering more often
+ * than predicted stretches intervals, forgetting more often shrinks them. Small steps,
+ * so one lucky or bad day barely moves it.
+ */
+function calibrate(item, rating, now) {
+  const srs = item.srs;
+  if (!srs || now - srs.last < CALIB_MIN_GAP) return;
+  const p = recall(srs.S, (now - srs.last) / DAY_MS);
+  const g = guessChance(item);
+  const expected = p + (1 - p) * g;
+  const hit = rating > 0 ? 1 : 0;
+  const m = (state.memory ??= { factor: 1, reviews: 0 });
+  m.factor = clampFactor(memoryFactor() * Math.exp(CALIB_RATE * (hit - expected)));
+  m.reviews = (m.reviews ?? 0) + 1;
+}
+
+const TYPE_ORDER = { flashcard: 0, truefalse: 1, choice: 2, match: 3, cloze: 4, order: 5 };
+
+/**
+ * Order in which new material is met: concept by concept, in the order the set
+ * introduces them, and within a concept from easy to hard (definitions first).
+ * Returns item id -> rank.
+ */
+export function introRank(course) {
+  const conceptAt = new Map();
+  for (const it of course.items) {
+    const k = it.concept || 'Ogólne';
+    if (!conceptAt.has(k)) conceptAt.set(k, conceptAt.size);
+  }
+  const sorted = course.items
+    .map((it, i) => ({ it, i }))
+    .sort((a, b) => conceptAt.get(a.it.concept || 'Ogólne') - conceptAt.get(b.it.concept || 'Ogólne')
+      || (a.it.difficulty ?? 2) - (b.it.difficulty ?? 2)
+      || (TYPE_ORDER[a.it.type] ?? 9) - (TYPE_ORDER[b.it.type] ?? 9)
+      || a.i - b.i);
+  return new Map(sorted.map(({ it }, rank) => [it.id, rank]));
 }
 
 // ---------------------------------------------------------------------------
@@ -217,6 +276,10 @@ export function simulate(now = Date.now()) {
 
   const lastDay = courses.reduce((m, c) => (c.testDate > m ? c.testDate : m), today);
   const horizon = Math.min(daysBetween(today, lastDay), MAX_SIM_DAYS);
+  const ordered = new Map(courses.map((c) => {
+    const rank = introRank(c);
+    return [c.id, [...c.items].sort((a, b) => rank.get(a.id) - rank.get(b.id))];
+  }));
   const introducedToday = new Map(
     courses.map((c) => [c.id, c.items.filter((it) => it.srs?.first === today).length]),
   );
@@ -235,7 +298,7 @@ export function simulate(now = Date.now()) {
     const plans = live.map((c) => {
       const due = [];
       const unseen = [];
-      for (const it of c.items) {
+      for (const it of ordered.get(c.id)) {
         const s = sim.get(it.id);
         if (!s) {
           if (isRequired(c, it)) unseen.push(it);
@@ -377,7 +440,9 @@ export function buildLesson(courseIds, mode, plan, lessonSeconds, concept = null
     // Weakest at test time first, but skip what was just practiced.
     const score = ({ c, it }) => recallAtTest(c, it.srs) + (now - it.srs.last < 20 * 60_000 ? 1 : 0);
     seen.sort((a, b) => score(a) - score(b));
-    unseen.sort((a, b) => Number(isRequired(b.c, b.it)) - Number(isRequired(a.c, a.it)) || a.it.difficulty - b.it.difficulty);
+    const ranks = new Map(courses.map((c) => [c.id, introRank(c)]));
+    const rankOf = ({ c, it }) => ranks.get(c.id).get(it.id);
+    unseen.sort((a, b) => Number(isRequired(b.c, b.it)) - Number(isRequired(a.c, a.it)) || rankOf(a) - rankOf(b));
     const weak = seen.filter((e) => score(e) < 0.85);
     for (const e of weak) if (!push(e, false)) break;
     for (const e of unseen) if (budget > 0 && !push(e, true)) break;

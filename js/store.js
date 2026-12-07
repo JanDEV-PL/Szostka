@@ -22,6 +22,7 @@ function defaults() {
     log: {}, // dayKey -> { xp, answers, correct, seconds, sessions }
     history: [], // finished lessons, oldest first: see recordSession()
     classroom: null, // { db, code, name, seenSets: [], importedSets: { setId: courseId } }
+    memory: { factor: 1, reviews: 0 }, // personal memory speed, see calibrate() in srs.js
   };
 }
 
@@ -54,6 +55,7 @@ function migrate(data) {
     },
     history: Array.isArray(data.history) ? data.history : [],
     profile: { ...base.profile, ...(data.profile || {}) },
+    memory: { ...base.memory, ...(data.memory || {}) },
     schema: SCHEMA,
   };
 }

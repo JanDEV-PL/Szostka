@@ -31,7 +31,8 @@ for (let step = 0; step < 80; step++) {
   await page.waitForSelector('.ex');
   const type = await page.$eval('.ex', (e) => e.dataset.type);
   if (type === 'theory') {
-    seen.push(await page.textContent('.theory .ex-kicker'));
+    // Wrong answers here may also bring a lesson back as a refresher; count first showings.
+    if (!(await page.$('.chip:has-text("Przypomnienie")'))) seen.push(await page.textContent('.theory .ex-kicker'));
     await page.click('[data-l="theory"]');
     continue;
   }
@@ -151,6 +152,43 @@ await p2.click('text=Dodaj do moich');
 await p2.waitForSelector('.course-hero');
 const picked = await p2.evaluate(() => (new Promise((r) => setTimeout(r, 300))).then(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.at(-1)));
 check(picked.items.length === 72 && picked.lessons.length === 8, 'ready set picked in the app is added with its lessons');
+
+// Two first-try misses in one concept bring its lesson back before the next task.
+await p2.goto(`${BASE}?r#/c/${picked.id}`);
+await p2.waitForSelector('.path');
+await p2.click('.node >> nth=3');
+let refresher = false;
+for (let step = 0; step < 30 && !refresher; step++) {
+  if (await p2.$('.done')) break;
+  await p2.waitForSelector('.ex');
+  if (await p2.$('.chip:has-text("Przypomnienie")')) { refresher = true; break; }
+  const type = await p2.$eval('.ex', (e) => e.dataset.type);
+  if (type === 'theory') { await p2.click('[data-l="theory"]'); continue; }
+  if (await p2.$('[data-l="rate:2"]:has-text("Zapamiętane")')) { await p2.click('[data-l="rate:2"]'); continue; }
+  const q = await p2.$eval('.ex', (e) => (e.querySelector('.ex-q') || e.querySelector('.card-front') || e.querySelector('.ex-kicker')).textContent.trim());
+  const item = await p2.evaluate(([cid, text]) => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.find((c) => c.id === cid).items.find((it) => it.q === text), [picked.id, q]);
+  if (type === 'flashcard') { await p2.click('[data-l="check"]'); await p2.click('[data-l="rate:0"]'); continue; }
+  if (type === 'truefalse') await p2.click(`.option[data-v="${!item.answer}"]`);
+  else if (type === 'choice') await p2.click(`.option:not([data-i="${item.answer}"]) >> nth=0`);
+  else if (type === 'cloze') await p2.fill('.cloze-input', 'zzz');
+  else if (type === 'order') for (const t of [...item.sequence].reverse()) await p2.locator('.order-pool .tile').filter({ hasText: new RegExp(`^${t}$`) }).first().click();
+  else if (type === 'match') {
+    const n = item.pairs.length;
+    for (let i = 0; i < n; i++) {
+      await p2.click(`[data-side=l] .tile:not([disabled]) >> nth=0`);
+      await p2.click(`[data-side=r] .tile:not([disabled]) >> nth=0`);
+    }
+  }
+  if (await p2.$('[data-l="check"]:not([disabled])')) await p2.click('[data-l="check"]');
+  await p2.waitForSelector('[data-l="next"]');
+  await p2.click('[data-l="next"]');
+}
+check(refresher && /Dwa błędy/.test(await p2.textContent('.refresher-note')), 'lesson comes back after two misses in one concept');
+await p2.screenshot({ path: `${OUT}/t04-refresher.png`, fullPage: true });
+
+// The progress page says what the app learned about the student's memory.
+await p2.goto(`${BASE}?st#/stats`);
+check(/poznaje twoją pamięć/.test(await p2.textContent('.memory-speed')), 'progress page explains the memory calibration');
 
 console.log('errors', JSON.stringify(errors));
 await b.close();

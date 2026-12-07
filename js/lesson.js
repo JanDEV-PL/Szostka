@@ -9,6 +9,7 @@ import { courseColor } from './charts.js';
 
 const RETRY_GAP = 3;
 const MAX_RETRIES = 2;
+const REFRESH_AFTER = 2; // first-try misses in one concept before its lesson comes back
 const PRAISE = ['Świetnie!', 'Dobrze!', 'Brawo!', 'Tak jest!', 'Super!', 'Idealnie!'];
 
 /**
@@ -48,6 +49,8 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
   const entryOf = new Map(); // item.id -> entry, for the journal
   let spent = 0; // seconds actually spent on tasks
   let recorded = false;
+  const misses = new Map(); // concept key -> items missed on the first try this lesson
+  const refreshed = new Set(); // concept keys whose lesson was already brought back
 
   /** Writes the lesson to the study journal once, also when it is left early. */
   function record() {
@@ -164,12 +167,13 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
     body.innerHTML = `
       <div class="ex-meta">
         <span class="chip" style="--chip:${courseColor(course)}">${esc(course.subject)}</span>
-        <span class="chip chip-soft">📖 Lekcja</span>
+        <span class="chip chip-soft">${entry.refresher ? '📖 Przypomnienie' : '📖 Lekcja'}</span>
       </div>
+      ${entry.refresher ? '<p class="refresher-note">Dwa błędy w tym zagadnieniu. Rzuć okiem jeszcze raz, potem będzie łatwiej.</p>' : ''}
       <div class="ex" data-type="theory">${theoryHtml(l)}</div>`;
     current = { entry, started: Date.now() };
     foot.className = 'lesson-foot';
-    foot.innerHTML = `<button class="btn btn-primary btn-wide" data-l="theory">Rozumiem, do zadań</button>`;
+    foot.innerHTML = `<button class="btn btn-primary btn-wide" data-l="theory">${entry.refresher ? 'Jasne, wracam do zadań' : 'Rozumiem, do zadań'}</button>`;
     window.scrollTo(0, 0);
   }
 
@@ -213,6 +217,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
     xpEl.textContent = `${xp} XP`;
     logToday({ answers: 1, correct: correct ? 1 : 0, seconds, xp: gained });
 
+    if (first && !correct) refreshAfterMisses(entry);
     if (correct) {
       doneCount++;
     } else if (entry.attempt < MAX_RETRIES) {
@@ -223,6 +228,22 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
     updateProgress();
     feedback(correct, verdict, item);
     sound(correct);
+  }
+
+  /**
+   * Two different tasks of one concept missed in a lesson usually means the idea itself
+   * is unclear, not one fact: bring its short lesson back before the next task.
+   */
+  function refreshAfterMisses({ course, item }) {
+    const concept = item.concept || 'Ogólne';
+    const key = `${course.id}|${concept}`;
+    const n = (misses.get(key) ?? 0) + 1;
+    misses.set(key, n);
+    if (n < REFRESH_AFTER || refreshed.has(key)) return;
+    const lessons = lessonsFor(course, concept);
+    if (!lessons.length) return;
+    refreshed.add(key);
+    queue.splice(pos + 1, 0, ...lessons.map((l) => ({ course, theory: l, refresher: true, item: { id: l.id, type: 'theory' } })));
   }
 
   function feedback(correct, verdict, item) {

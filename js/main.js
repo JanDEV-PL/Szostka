@@ -5,7 +5,7 @@ import {
   exportBackup, importBackup, resetAll, profileStats, levelInfo,
 } from './store.js';
 import {
-  simulate, courseStatus, forgettingCurve, buildLesson, todaySummary, isActive,
+  simulate, courseStatus, forgettingCurve, buildLesson, todaySummary, isActive, memoryFactor,
   GRADE_THRESHOLD, GRADE_NAMES, PRIORITY_NAMES,
 } from './srs.js';
 import {
@@ -707,6 +707,25 @@ function viewLesson(scope, mode) {
 // ---------------------------------------------------------------------------
 // Progress
 
+const MEMORY_MIN_REVIEWS = 15;
+
+/** What the app has learned about how fast this student forgets. */
+function memoryCard() {
+  const reviews = state.memory?.reviews ?? 0;
+  const f = memoryFactor();
+  let text;
+  if (reviews < MEMORY_MIN_REVIEWS) {
+    text = `Aplikacja jeszcze poznaje twoją pamięć (${reviews} z ${MEMORY_MIN_REVIEWS} powtórek). Potem sama dopasuje, jak często wracać do zadań.`;
+  } else if (f >= 1.1) {
+    text = `Pamiętasz dłużej, niż zakładała aplikacja, więc powtórki są rzadziej (przerwy ×${f.toFixed(1).replace('.', ',')}).`;
+  } else if (f <= 0.9) {
+    text = `Zapominasz trochę szybciej, niż zakładała aplikacja, więc powtórki są częściej (przerwy ×${f.toFixed(1).replace('.', ',')}). To normalne, plan sam się dopasował.`;
+  } else {
+    text = 'Pamiętasz mniej więcej tak, jak zakłada aplikacja, więc przerwy między powtórkami zostają standardowe.';
+  }
+  return `<section class="card-box memory-speed"><h3>🧠 Twoja pamięć</h3><p class="muted">${text}</p></section>`;
+}
+
 function viewStats() {
   const days = Object.values(state.log);
   const totalMin = days.reduce((s, d) => s + d.seconds, 0) / 60;
@@ -738,6 +757,7 @@ function viewStats() {
         <div class="stat"><span>Czas nauki</span><b>${formatMinutes(totalMin)}</b></div>
         <div class="stat"><span>Poprawne odpowiedzi</span><b>${answers ? Math.round((correct / answers) * 100) : 0}%</b></div>
       </section>
+      ${memoryCard()}
       <h2 class="section">Aktywność</h2>
       <section class="card-box">${heatmap(state.log)}</section>
       ${active.length ? `

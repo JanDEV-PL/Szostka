@@ -796,3 +796,8 @@ h2 { font-weight: 800; }
 .ready-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ready-list .btn { justify-content: flex-start; text-align: left; gap: 10px; }
 .ready-list .btn span { display: grid; }
+
+/* Lesson brought back after mistakes */
+.refresher-note { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; background: var(--warn-bg); font-size: 0.92rem; }
+.memory-speed h3 { margin: 0 0 4px; font-size: 1rem; }
+.memory-speed p { margin: 0; }
