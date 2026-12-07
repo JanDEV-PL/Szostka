@@ -1422,3 +1422,62 @@ a.play-game { text-decoration: none; }
 .help-faq p { margin: 8px 0 0; color: var(--text-2); }
 .help-tips ul { margin: 6px 0 0; padding-left: 20px; color: var(--text-2); }
 .help-tips li { margin: 4px 0; }
+
+/* ---- Flashcards ---- */
+.fc-page { display: flex; flex-direction: column; gap: 12px; }
+.card-filter { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.fc-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-weight: 700; font-size: 0.9rem; }
+.fc-flip { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text-2); font-size: 0.82rem; }
+.fc-progress { height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.fc-progress i { display: block; height: 100%; background: var(--ok); border-radius: 99px; transition: width 0.3s; }
+.fc-stack { perspective: 1200px; }
+.fc { position: relative; display: block; width: 100%; min-height: 300px; padding: 0; border: 0; background: none; font: inherit; color: var(--text); cursor: pointer; transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(.3, 1.3, .5, 1); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.fc.open { transform: rotateY(180deg); }
+.fc-face { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 26px 22px; border-radius: 26px; backface-visibility: hidden; -webkit-backface-visibility: hidden; text-align: center; background: var(--surface); border: 2px solid var(--border); box-shadow: 0 6px 0 var(--border), 0 16px 36px rgb(0 0 0 / 0.08); }
+.fc-front { background: linear-gradient(160deg, var(--surface), color-mix(in srgb, var(--accent) 7%, var(--surface))); }
+.fc-back { transform: rotateY(180deg); border-color: var(--accent); background: linear-gradient(160deg, var(--surface), color-mix(in srgb, var(--accent) 14%, var(--surface))); }
+.fc-text { font-size: 1.25rem; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.fc-text ul, .fc-text ol { margin: 0; padding-left: 1.2em; text-align: left; font-size: 1.05rem; }
+.fc-text p { margin: 4px 0; font-size: 1.05rem; text-align: left; }
+.fc-concept { position: absolute; top: 14px; left: 0; right: 0; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-dark); }
+.fc-hint { position: absolute; bottom: 14px; color: var(--text-2); font-size: 0.75rem; }
+.fc-explain { color: var(--text-2); font-size: 0.85rem; }
+.card-gap { display: inline-block; min-width: 3em; border-bottom: 3px solid var(--accent); }
+.fc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fc-keys { margin: 0; }
+@media (hover: none) { .fc-keys { display: none; } }
+.fc-done { padding-top: 10px; }
+
+/* Printing flashcards */
+.pr-modes { display: flex; flex-direction: column; gap: 8px; border: 0; padding: 0; margin: 10px 0; }
+.pr-modes label { display: block; }
+.pr-modes input { position: absolute; opacity: 0; }
+.pr-modes span { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; border: 2px solid var(--border); cursor: pointer; }
+.pr-modes small { color: var(--text-2); }
+.pr-modes input:checked + span { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.pr-sheets { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 0 12px 40px; }
+.pr-page { width: min(100%, 520px); aspect-ratio: 210 / 297; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4, 1fr); background: #fff; color: #111; box-shadow: 0 4px 18px rgb(0 0 0 / 0.15); font-size: 9px; }
+.pr-page.pr-fold { grid-template-rows: repeat(8, 1fr); }
+.pr-card { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; padding: 6% 8%; border: 1px dashed #9ca3af; text-align: center; overflow: hidden; }
+.pr-card > div { font-weight: 700; font-size: 1.35em; line-height: 1.3; }
+.pr-card ul, .pr-card ol { margin: 0; padding-left: 1.2em; text-align: left; }
+.pr-card p { margin: 2px 0; text-align: left; }
+.pr-card small { position: absolute; top: 5%; left: 0; right: 0; font-size: 0.8em; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+.pr-card small.pr-explain { position: static; text-transform: none; letter-spacing: 0; font-size: 0.95em; }
+.pr-card.back { background: #f7fdf9; }
+.pr-fold .pr-card.front { border-right: 1px dotted #d1d5db; }
+.pr-n { position: absolute; bottom: 4%; right: 5%; font-size: 0.75em; color: #9ca3af; }
+.pr-card.empty { border-color: transparent; }
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff !important; }
+  body > *:not(#app), #app > *:not(.pr-sheets) { display: none !important; }
+  .pr-sheets { display: block; padding: 0; }
+  .pr-page { width: 210mm; height: 297mm; aspect-ratio: auto; box-shadow: none; font-size: 11pt; break-after: page; padding: 8mm; box-sizing: border-box; }
+  .pr-card.back { background: #fff; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+.pr-card.long > div { font-size: 1em; font-weight: 600; }
+.pr-fold .pr-card.long > div { font-size: 0.9em; }
+.pr-fold .pr-card.long ul { columns: 2; column-gap: 1.6em; }
+.fc-text.long { font-size: 1.05rem; }

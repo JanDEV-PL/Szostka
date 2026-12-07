@@ -17,6 +17,7 @@ import { runLesson, theoryHtml } from './lesson.js';
 import { DEMO } from './demo.js';
 import { viewTutorial, tutorialSeen } from './tutorial.js';
 import { helpRoutes } from './help.js';
+import { cardRoutes } from './cards.js';
 import {
   setRoutes, route, go, render, addActions, nav, topbar, gradeChip, subjectIcon, toast,
   getPendingImport, setPendingImport, pickFile, filePickLost,
@@ -45,6 +46,7 @@ setRoutes([
   ...gameRoutes,
   [/^#\/tutorial$/, () => viewTutorial(startDemo)],
   ...helpRoutes,
+  ...cardRoutes,
   [/^#?\/?$/, viewHome],
   [/^#\/welcome$/, viewWelcome],
   [/^#\/new$/, () => viewCourseForm(null)],
@@ -842,6 +844,8 @@ function viewCourse(id) {
         </section>` : ''}
 
       <section class="actions">
+        ${c.items.length ? `<a class="btn btn-ghost" href="#/c/${c.id}/cards">🃏 Fiszki</a>
+        <a class="btn btn-ghost" href="#/c/${c.id}/print">🖨️ Drukuj fiszki</a>` : ''}
         <a class="btn btn-ghost" href="#/c/${c.id}/add">➕ Więcej zadań</a>
         ${c.lessons?.length ? `<a class="btn btn-ghost" href="#/c/${c.id}/lessons">📖 Lekcje (${c.lessons.length})</a>` : ''}
         <a class="btn btn-ghost" href="#/c/${c.id}/tasks">📝 Zadania (${c.items.length})</a>
