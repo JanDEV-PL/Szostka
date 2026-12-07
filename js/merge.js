@@ -29,8 +29,8 @@ export function syncable(state) {
   const out = {};
   for (const [k, v] of Object.entries(state)) if (!LOCAL_FIELDS.includes(k)) out[k] = v;
   if (out.profile) {
-    const { name, avatar, color, frame, motto } = out.profile;
-    out.profile = { name, avatar, color, frame, motto };
+    const { name, avatar, color, frame, motto, updated } = out.profile;
+    out.profile = { name, avatar, color, frame, motto, updated };
   }
   if (out.settings?.reminder) out.settings = { ...out.settings, reminder: { ...out.settings.reminder, notify: undefined } };
   // Sign-ins travel (so both devices are one person in the class), their short-lived tokens do not.
@@ -126,6 +126,14 @@ function mergeHistory(local = [], remote = []) {
   return [...seen.values()].sort((a, b) => a.at - b.at).slice(-HISTORY_MAX);
 }
 
+/** Both changed: the later change (by its `updated` time), else the same pick on both devices. */
+const newer = (l, r) => {
+  const lt = l?.updated ?? 0;
+  const rt = r?.updated ?? 0;
+  if (lt !== rt) return rt > lt ? r : l;
+  return hash(r) > hash(l) ? r : l;
+};
+
 /** Both devices changed a whole group (settings, the pet…): how to settle it. */
 const GROUP_PICK = {
   // Both devices joined on their own: the same pick on both (smaller uid, smaller class code).
@@ -176,7 +184,7 @@ export function mergeData(local, remote, base) {
     else if (!base || !(k in (base.groups ?? {}))) out[k] = k === 'games' || (['friends', 'fbAuth', 'classroom'].includes(k) && l && r) ? GROUP_PICK[k](l, r) : r ?? l;
     else if (hash(l) === base.groups?.[k]) out[k] = r;
     else if (hash(r) === base.groups?.[k]) out[k] = l;
-    else out[k] = (GROUP_PICK[k] ?? ((a) => a))(l, r);
+    else out[k] = (GROUP_PICK[k] ?? newer)(l, r);
   }
   return out;
 }

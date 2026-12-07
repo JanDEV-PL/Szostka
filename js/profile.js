@@ -55,6 +55,7 @@ export function profileFields() {
 export function saveProfile(fd) {
   state.profile.name = String(fd.get('name') || '').trim().slice(0, 24);
   state.profile.avatar = String(fd.get('avatar') || state.profile.avatar);
+  state.profile.updated = Date.now(); // the later edit wins when both devices changed it
   save();
   syncSoon();
 }
@@ -117,6 +118,7 @@ function viewProfile() {
         color: COLORS[fd.get('color')] ? fd.get('color') : look.color,
         frame: frame && earned(frame, stats) ? frame.id : look.frame,
         motto: String(fd.get('motto') || '').trim().slice(0, MOTTO_MAX),
+        updated: Date.now(),
       });
       save();
       syncSoon();

@@ -20,7 +20,7 @@ export const syncRoutes = [
 const TS = { '.sv': 'timestamp' };
 const CHECK_EVERY_MS = 60_000;
 // Screens where the data may change under the student: anything else waits.
-const QUIET = /^(#\/?)?$|^#\/(c\/[\w-]+(\/lessons)?|stats|settings|sync|games|class)$/;
+const QUIET = /^(#\/?)?$|^#\/(c\/[\w-]+(\/lessons)?|stats|settings|sync|games|class|friends)$/;
 
 const cfg = () => state.sync;
 const path = (c = cfg()) => `sync/${c.key}`;
