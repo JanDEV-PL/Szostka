@@ -5,12 +5,13 @@
     {
       "concept": "2.1 Skład chemiczny organizmów",
       "title": "Skład chemiczny organizmów",
-      "text": "Organizmy zbudowane są z tych samych pierwiastków co przyroda nieożywiona, ale w innych proporcjach. Pierwiastki występujące w organizmach to **pierwiastki biogenne**. Najważniejsze z nich to **C, H, O, N, P, S** (skrót CHONPS): budują związki organiczne – węglowodany, lipidy, białka i kwasy nukleinowe.\n**Węgiel** tworzy cztery wiązania i łączy się sam ze sobą w łańcuchy i pierścienie, dlatego jest szkieletem związków organicznych. **Azot** jest w każdym aminokwasie i w zasadach azotowych, **fosfor** w kwasach nukleinowych, ATP i fosfolipidach, a **siarka** w niektórych aminokwasach (tworzy mostki w białkach).\nZe względu na ilość dzielimy pierwiastki na **makroelementy** (ponad 0,01% suchej masy: C, H, O, N, P, S, Ca, K, Mg, Na, Cl) i **mikroelementy** (mniej niż 0,01%: np. Fe, Zn, Cu, Mn, I, F, Se, Co). Mikroelementów jest mało, ale są **niezbędne** – ich brak wywołuje choroby.\nPrzykłady roli i niedoboru: **wapń** – kości, zęby, krzepnięcie krwi i skurcz mięśni (niedobór: krzywica, osteoporoza); **magnez** – składnik chlorofilu; **żelazo** – hemoglobina (niedobór: niedokrwistość, czyli anemia); **jod** – hormony tarczycy (niedobór: wole); **fluor** – szkliwo zębów (niedobór: próchnica); **sód i potas** – przewodzenie impulsów nerwowych.\nZwiązki chemiczne organizmów dzielimy na **nieorganiczne** (woda, sole mineralne, CO₂, O₂) i **organiczne** (cukry, tłuszcze, białka, kwasy nukleinowe). Sole mineralne występują jako **jony** rozpuszczone w płynach ustrojowych albo w postaci stałej, np. fosforany wapnia w kościach.",
+      "text": "Organizmy zbudowane są z tych samych pierwiastków co przyroda nieożywiona, ale w innych proporcjach. Pierwiastki występujące w organizmach to **pierwiastki biogenne**. Najważniejsze z nich to **C, H, O, N, P, S** (skrót CHONPS): budują związki organiczne – węglowodany, lipidy, białka i kwasy nukleinowe.\n**Węgiel** tworzy cztery wiązania i łączy się sam ze sobą w łańcuchy i pierścienie, dlatego jest szkieletem związków organicznych. **Azot** jest w każdym aminokwasie i w zasadach azotowych, **fosfor** w kwasach nukleinowych, ATP i fosfolipidach, a **siarka** w niektórych aminokwasach (tworzy mostki w białkach).\nZe względu na ilość dzielimy pierwiastki na **makroelementy** (ponad 0,01% suchej masy: C, H, O, N, P, S, Ca, K, Mg, Na, Cl) i **mikroelementy** (mniej niż 0,01%: np. Fe, Zn, Cu, Mn, I, F, Se, Co). Mikroelementów jest mało, ale są **niezbędne** – ich brak wywołuje choroby.\nPrzykłady roli i niedoboru: **wapń** – kości, zęby, krzepnięcie krwi i skurcz mięśni (niedobór: krzywica, osteoporoza); **magnez** – składnik chlorofilu; **żelazo** – hemoglobina (niedobór: niedokrwistość, czyli anemia); **jod** – hormony tarczycy (niedobór: wole); **fluor** – szkliwo zębów (niedobór: próchnica); **sód i potas** – przewodzenie impulsów nerwowych.\nZwiązki chemiczne organizmów dzielimy na **nieorganiczne** (woda, sole mineralne, CO₂, O₂) i **organiczne** (cukry, tłuszcze, białka, kwasy nukleinowe). Sole mineralne występują jako **jony** rozpuszczone w płynach ustrojowych albo w postaci stałej, np. fosforany wapnia w kościach.\nWg podręcznika: **makroelementy** to pierwiastki biogenne oraz **Ca, Mg, K, Na, Cl**; **mikroelementy** to m.in. **Fe, Cu, I, F, Co**. Role: **H** – jony H⁺ decydują o **pH** płynów (np. krwi) i biorą udział w wytwarzaniu ATP w mitochondriach; **O** – **substrat oddychania tlenowego**; **P** – buduje **zęby i kości**; **S** – w białkach **włosów i paznokci**; **Mg** – reguluje działanie **enzymów**, potrzebny mięśniom i nerwom; **K** – impulsy nerwowe i **ciśnienie krwi**; **Na** – impulsy nerwowe i **ilość wody** w organizmie; **Cl** – składnik **soku żołądkowego**; **Cu** – enzymy i synteza **melaniny** (barwnika skóry); **Co** – składnik **witaminy B₁₂** (powstawanie erytrocytów).\nKto co buduje: **C, H, O** – węglowodany i lipidy; **+N** – aminokwasy i białka; **+S** – niektóre aminokwasy i białka; **+P** – nukleotydy, RNA i DNA.",
       "points": [
         "CHONPS: 6 głównych pierwiastków biogennych",
         "Makroelementy > 0,01% suchej masy, mikroelementy < 0,01%",
         "Fe – hemoglobina, I – tarczyca, Mg – chlorofil, Ca – kości",
-        "Związki nieorganiczne: woda i sole; organiczne: cukry, lipidy, białka, kwasy nukleinowe"
+        "Związki nieorganiczne: woda i sole; organiczne: cukry, lipidy, białka, kwasy nukleinowe",
+        "Cl – sok żołądkowy, Co – witamina B₁₂, Cu – melanina, K – ciśnienie krwi"
       ],
       "example": "Brak jodu w diecie powoduje powiększenie tarczycy (wole), dlatego sól kuchenna jest jodowana."
     },
@@ -18,7 +19,7 @@
       "concept": "2.2 Znaczenie wody dla organizmów",
       "title": "Znaczenie wody dla organizmów",
       "diagram": "water",
-      "text": "Woda stanowi zwykle **60–70% masy** organizmu człowieka (u noworodka nawet ok. 75%, w nasionach tylko kilka procent). Wszystkie procesy życiowe zachodzą w środowisku wodnym.\nCząsteczka wody jest **polarna**: atom tlenu przyciąga elektrony silniej, więc ma **ładunek cząstkowy ujemny**, a atomy wodoru **dodatni**. Dzięki temu cząsteczki wody przyciągają się nawzajem **wiązaniami wodorowymi**.\nZ budowy wynikają właściwości wody: \n**Dobry rozpuszczalnik** substancji polarnych i jonowych (np. soli, cukrów) – to substancje **hydrofilowe**. Tłuszcze się w niej nie rozpuszczają – są **hydrofobowe**.\n**Duże ciepło właściwe** – woda wolno się nagrzewa i wolno stygnie, więc stabilizuje temperaturę organizmów i zbiorników wodnych.\n**Duże ciepło parowania** – parowanie potu chłodzi ciało.\n**Napięcie powierzchniowe** – na powierzchni wody mogą chodzić np. nartniki.\n**Spójność i przyleganie** – woda wędruje w cienkich naczyniach roślin (włoskowatość).\n**Największa gęstość w temperaturze 4°C** – lód pływa po wodzie, więc zbiorniki zamarzają od góry, a organizmy przeżywają zimę pod lodem.\nRole wody: rozpuszczalnik, **środowisko reakcji**, **transport** substancji (krew, soki roślinne), **substrat** reakcji (np. fotosyntezy i hydrolizy), regulacja temperatury, utrzymanie jędrności komórek roślinnych (turgor).",
+      "text": "Woda stanowi zwykle **60–70% masy** organizmu człowieka (u noworodka nawet ok. 75%, w nasionach tylko kilka procent). Wszystkie procesy życiowe zachodzą w środowisku wodnym.\nCząsteczka wody jest **polarna**: atom tlenu przyciąga elektrony silniej, więc ma **ładunek cząstkowy ujemny**, a atomy wodoru **dodatni**. Dzięki temu cząsteczki wody przyciągają się nawzajem **wiązaniami wodorowymi**.\nZ budowy wynikają właściwości wody: \n**Dobry rozpuszczalnik** substancji polarnych i jonowych (np. soli, cukrów) – to substancje **hydrofilowe**. Tłuszcze się w niej nie rozpuszczają – są **hydrofobowe**.\n**Duże ciepło właściwe** – woda wolno się nagrzewa i wolno stygnie, więc stabilizuje temperaturę organizmów i zbiorników wodnych.\n**Duże ciepło parowania** – parowanie potu chłodzi ciało.\n**Napięcie powierzchniowe** – na powierzchni wody mogą chodzić np. nartniki.\n**Spójność i przyleganie** – woda wędruje w cienkich naczyniach roślin (włoskowatość).\n**Największa gęstość w temperaturze 4°C** – lód pływa po wodzie, więc zbiorniki zamarzają od góry, a organizmy przeżywają zimę pod lodem.\nRole wody: rozpuszczalnik, **środowisko reakcji**, **transport** substancji (krew, soki roślinne), **substrat** reakcji (np. fotosyntezy i hydrolizy), regulacja temperatury, utrzymanie jędrności komórek roślinnych (turgor).\nTabela z podręcznika (właściwość → znaczenie): **dobry rozpuszczalnik** → środowisko reakcji i transport; **gęstość zależna od temperatury** → organizmy wodne przeżywają zimę pod lodem; **duże napięcie powierzchniowe** → nartnik utrzymuje się na wodzie; **wysokie ciepło parowania** → **termoregulacja** (pocenie); **wysokie ciepło właściwe** → ochrona przed **nagłymi zmianami temperatury** otoczenia.",
       "points": [
         "Woda jest polarna i tworzy wiązania wodorowe",
         "Rozpuszcza substancje hydrofilowe, nie rozpuszcza hydrofobowych",
@@ -31,12 +32,12 @@
       "concept": "2.3 Węglowodany",
       "title": "Węglowodany – budowa i znaczenie",
       "diagram": "glycosidic",
-      "text": "Węglowodany (cukry, sacharydy) zbudowane są z **C, H i O**. Są głównym źródłem energii i materiałem budulcowym.\n**Monosacharydy** (cukry proste) są słodkie i dobrze rozpuszczają się w wodzie. Dzielimy je według liczby atomów węgla: **triozy** (3 C), **pentozy** (5 C: **ryboza** w RNA, **deoksyryboza** w DNA) i **heksozy** (6 C: **glukoza** – główne paliwo komórek, **fruktoza** – cukier owocowy, **galaktoza**).\n**Disacharydy** (dwucukry) powstają z połączenia dwóch cukrów prostych **wiązaniem glikozydowym**; przy tym odłącza się woda (kondensacja). **Sacharoza** = glukoza + fruktoza (cukier z buraków i trzciny), **laktoza** = glukoza + galaktoza (cukier mleczny), **maltoza** = glukoza + glukoza (cukier słodowy). Rozkład wiązania z udziałem wody to **hydroliza**.\n**Polisacharydy** (wielocukry) to długie łańcuchy cukrów prostych. Nie są słodkie i słabo rozpuszczają się w wodzie. **Skrobia** – materiał zapasowy roślin (ziemniaki, zboża); **glikogen** – materiał zapasowy zwierząt i grzybów, u człowieka w **wątrobie i mięśniach**; **celuloza** – buduje ściany komórkowe roślin (dla człowieka to błonnik); **chityna** – ściany komórkowe grzybów i pancerze stawonogów.\nWykrywanie: **skrobia** z **płynem Lugola** (roztworem jodu) barwi się na **granatowo**. **Cukry redukujące** (glukoza, fruktoza, maltoza, laktoza) w **próbie Trommera** dają po ogrzaniu **ceglastoczerwony osad**. Sacharoza nie jest cukrem redukującym.",
+      "text": "Węglowodany (cukry, sacharydy) zbudowane są z **C, H i O**. Są głównym źródłem energii i materiałem budulcowym.\n**Monosacharydy** (cukry proste) są słodkie i dobrze rozpuszczają się w wodzie. Mają **3–10 atomów węgla** i postać **łańcucha lub pierścienia**. Dzielimy je według liczby atomów węgla: **triozy** (3 C), **pentozy** (5 C: **ryboza** w RNA, **deoksyryboza** w DNA) i **heksozy** (6 C: **glukoza** – główne paliwo komórek, **fruktoza** – cukier owocowy, dodatkowe źródło energii, bo łatwo przechodzi w glukozę, **galaktoza** – składnik laktozy).\n**Disacharydy** (dwucukry) powstają z połączenia dwóch cukrów prostych **wiązaniem O-glikozydowym**; przy tym odłącza się woda (kondensacja). **Sacharoza** = glukoza + fruktoza (cukier z buraków i trzciny; u roślin **forma transportowa** cukrów), **laktoza** = glukoza + galaktoza (cukier mleczny), **maltoza** = glukoza + glukoza (cukier słodowy, powstaje przy **trawieniu skrobi**). Rozkład wiązania z udziałem wody to **hydroliza**.\n**Polisacharydy** (wielocukry) to długie łańcuchy cukrów prostych, **proste lub rozgałęzione**. Nie są słodkie i słabo rozpuszczają się w wodzie. **Skrobia** – materiał zapasowy roślin (ziemniaki, zboża); **glikogen** – materiał zapasowy zwierząt i grzybów, u człowieka w **wątrobie i mięśniach**; **celuloza** – buduje ściany komórkowe roślin (dla człowieka to błonnik); **chityna** – ściany komórkowe grzybów i pancerze stawonogów.\nWykrywanie: **skrobia** z **płynem Lugola** (roztworem jodu) barwi się na **granatowo**. **Cukry redukujące** (glukoza, fruktoza, maltoza, laktoza) z **odczynnikami Fehlinga I i II** (w podręczniku) albo w **próbie Trommera** dają po ogrzaniu **ceglastoczerwony osad**. Sacharoza nie jest cukrem redukującym.",
       "points": [
         "Mono-, di- i polisacharydy",
         "Wiązanie glikozydowe powstaje z wydzieleniem wody",
         "Skrobia – rośliny, glikogen – zwierzęta, celuloza – ściany roślin, chityna – grzyby",
-        "Lugol → skrobia granatowa; Trommer → ceglasty osad z cukrem redukującym"
+        "Lugol (jodyna) → skrobia granatowa; Fehling/Trommer → ceglasty osad z glukozą"
       ],
       "example": "Po kropli płynu Lugola przekrojony ziemniak robi się granatowy, bo zawiera skrobię."
     },
@@ -44,7 +45,7 @@
       "concept": "2.4 Białka – budowa i funkcje",
       "title": "Białka – budowa i funkcje",
       "diagram": "peptide",
-      "text": "Białka zbudowane są z **C, H, O, N** i często **S**. Ich cegiełkami są **aminokwasy**. Każdy aminokwas ma **grupę aminową (–NH₂)**, **grupę karboksylową (–COOH)** i **resztę R**, która odróżnia aminokwasy od siebie. W białkach występuje około **20 rodzajów** aminokwasów.\n**Aminokwasy egzogenne** organizm musi dostać z pożywieniem, **endogenne** wytwarza sam.\nAminokwasy łączą się **wiązaniem peptydowym** (–CO–NH–): grupa karboksylowa jednego reaguje z grupą aminową drugiego i wydziela się woda. Z dwóch aminokwasów powstaje dipeptyd, z wielu – **polipeptyd**. Białko to jeden lub kilka łańcuchów polipeptydowych.\nStruktura białka: **I-rzędowa** – kolejność aminokwasów w łańcuchu; **II-rzędowa** – zwinięcie fragmentów w **helisę** albo **harmonijkę** (utrzymują je wiązania wodorowe); **III-rzędowa** – przestrzenne zwinięcie całego łańcucha; **IV-rzędowa** – połączenie kilku łańcuchów (np. hemoglobina ma 4).\n**Białka proste** składają się tylko z aminokwasów (np. albuminy, kolagen, keratyna). **Białka złożone** mają też część niebiałkową: **glikoproteiny** (cukier), **lipoproteiny** (lipid), **chromoproteiny** (barwnik, np. hemoglobina), **metaloproteiny** (metal), **nukleoproteiny** (kwas nukleinowy).\nFunkcje białek: **budulcowa** (kolagen, keratyna), **enzymatyczna** (enzymy przyspieszają reakcje), **transportowa** (hemoglobina), **odpornościowa** (przeciwciała), **regulacyjna** (niektóre hormony, np. insulina), **ruchowa** (aktyna i miozyna w mięśniach), **zapasowa** (np. kazeina w mleku).",
+      "text": "Białka zbudowane są z **C, H, O, N**, a także **S** i **P**. Ich cegiełkami są **aminokwasy**. Każdy aminokwas ma **grupę aminową (–NH₂)**, **grupę karboksylową (–COOH)** i **resztę R**, która odróżnia aminokwasy od siebie. W białkach występuje około **20 rodzajów** aminokwasów.\n**Aminokwasy egzogenne** organizm musi dostać z pożywieniem, **endogenne** wytwarza sam.\nAminokwasy łączą się **wiązaniem peptydowym** (–CO–NH–): grupa karboksylowa jednego reaguje z grupą aminową drugiego i wydziela się woda. Z dwóch aminokwasów powstaje dipeptyd, z wielu – **polipeptyd**. Białko to jeden lub kilka łańcuchów polipeptydowych.\nStruktura białka: **I-rzędowa** – kolejność aminokwasów w łańcuchu; **II-rzędowa** – zwinięcie fragmentów w **helisę** albo **harmonijkę** (utrzymują je wiązania wodorowe); **III-rzędowa** – przestrzenne zwinięcie całego łańcucha; **IV-rzędowa** – połączenie kilku łańcuchów (np. hemoglobina ma 4).\n**Białka proste** składają się tylko z aminokwasów: **keratyna** (włosy, paznokcie), **pepsyna** (enzym trawiący białka), **albuminy** (transportują hormony, leki, witaminy, jony metali), **globuliny** (przeciwciała, transport hormonów), **histony** (podpora dla nawiniętej nici DNA). **Białka złożone** mają też część niebiałkową: **glikoproteiny** (cukier), **lipoproteiny** (lipid), **chromoproteiny** (barwnik, np. hemoglobina), **metaloproteiny** (metal), **nukleoproteiny** (kwas nukleinowy). Przykłady z podręcznika: **kolagen** (skóra, ścięgna, więzadła), **mioglobina** (gromadzi tlen w mięśniach), **hemoglobina** (przenosi O₂ i CO₂ we krwi), **fibrynogen** (krzepnięcie krwi).\nFunkcje białek: **budulcowa** (kolagen, keratyna), **enzymatyczna** (enzymy przyspieszają reakcje), **transportowa** (hemoglobina), **odpornościowa** (przeciwciała), **regulacyjna** (niektóre hormony, np. insulina), **ruchowa** (aktyna i miozyna w mięśniach), **zapasowa** (np. kazeina w mleku).",
       "points": [
         "Aminokwas: grupa aminowa, karboksylowa i reszta R",
         "Wiązanie peptydowe –CO–NH–",
@@ -57,7 +58,7 @@
     {
       "concept": "2.5 Właściwości i wykrywanie białek",
       "title": "Właściwości i wykrywanie białek",
-      "text": "Działanie białka zależy od jego **kształtu przestrzennego**. Białka **globularne** (kłębuszkowe, np. albuminy, enzymy, hemoglobina) zwykle rozpuszczają się w wodzie. Białka **fibrylarne** (włókniste, np. kolagen, keratyna) nie rozpuszczają się i pełnią funkcje budulcowe.\nBiałka w wodzie tworzą **koloidy**. Mogą się z nich wytrącać na dwa sposoby:\n**Wysalanie** – po dodaniu soli metalu lekkiego (np. NaCl) białko wytrąca się, ale **nie traci struktury**. Proces jest **odwracalny**: po dodaniu wody białko znowu się rozpuszcza.\n**Denaturacja** – nieodwracalna utrata struktury przestrzennej (II, III i IV-rzędowej). **Wiązania peptydowe zostają**, ale białko traci swoją funkcję, np. enzym przestaje działać. Denaturację powodują: **wysoka temperatura**, mocne **kwasy i zasady**, **alkohol**, **sole metali ciężkich** (np. CuSO₄, Pb), promieniowanie. Wytrącanie się białka w postaci kłaczków to **koagulacja** (ścinanie) – tak ścina się białko jajka na patelni.\nWykrywanie białek:\n**Reakcja biuretowa** – z roztworem CuSO₄ w środowisku zasadowym białko daje **fioletowe** zabarwienie (wykrywa wiązania peptydowe).\n**Reakcja ksantoproteinowa** – ze stężonym kwasem azotowym(V) białko barwi się na **żółto** (wykrywa aminokwasy z pierścieniem). Dlatego kwas azotowy zostawia żółte plamy na skórze.\nGorączka powyżej ok. 41°C jest groźna, bo może denaturować białka organizmu, w tym enzymy.",
+      "text": "Działanie białka zależy od jego **kształtu przestrzennego**. Białka **globularne** (kłębuszkowe, np. albuminy, enzymy, hemoglobina) zwykle rozpuszczają się w wodzie. Białka **fibrylarne** (włókniste, np. kolagen, keratyna) nie rozpuszczają się i pełnią funkcje budulcowe.\nBiałka w wodzie tworzą **koloidy**. Mogą się z nich wytrącać na dwa sposoby:\n**Wysalanie** – po dodaniu soli metalu lekkiego (np. NaCl) białko wytrąca się, ale **nie traci struktury**. Proces jest **odwracalny**: po dodaniu wody białko znowu się rozpuszcza.\n**Denaturacja** – nieodwracalna utrata struktury przestrzennej (II, III i IV-rzędowej). **Wiązania peptydowe zostają**, ale białko traci swoją funkcję, np. enzym przestaje działać. Denaturację powodują: **wysoka temperatura**, mocne **kwasy i zasady**, **alkohol**, **sole metali ciężkich** (np. CuSO₄, Pb), promieniowanie. Wytrącanie się białka w postaci kłaczków to **koagulacja** (ścinanie) – tak ścina się białko jajka na patelni.\nWykrywanie białek:\n**Reakcja biuretowa** – świeży **Cu(OH)₂** (z roztworów **CuSO₄ i NaOH**) zmienia barwę z **niebieskiej na fioletową** (wykrywa wiązania peptydowe).\n**Reakcja ksantoproteinowa** – ze stężonym kwasem azotowym(V) białko barwi się na **żółto** (wykrywa aminokwasy z pierścieniem). Dlatego kwas azotowy zostawia żółte plamy na skórze.\nGorączka powyżej ok. 41°C jest groźna, bo może denaturować białka organizmu, w tym enzymy.",
       "points": [
         "Wysalanie – odwracalne, denaturacja – nieodwracalna",
         "Denaturacja niszczy kształt, nie wiązania peptydowe",
@@ -70,7 +71,7 @@
       "concept": "2.6 Lipidy",
       "title": "Lipidy – budowa i znaczenie",
       "diagram": "triglyceride",
-      "text": "Lipidy to tłuszcze i substancje do nich podobne. Zbudowane są głównie z **C, H, O**. Są **hydrofobowe**: nie rozpuszczają się w wodzie, ale dobrze rozpuszczają się w **rozpuszczalnikach organicznych** (np. benzynie, eterze, acetonie).\n**Lipidy proste**: **tłuszcze właściwe** (triacyloglicerole) – estry **glicerolu** i **trzech kwasów tłuszczowych**, połączonych **wiązaniami estrowymi**; oraz **woski** – chronią liście, owoce i pióra przed wodą i utratą wody.\nKwasy tłuszczowe **nasycone** mają tylko wiązania pojedyncze – tłuszcze z nich są zwykle **stałe** (masło, smalec, tłuszcze zwierzęce). **Nienasycone** mają wiązania podwójne – tłuszcze są zwykle **płynne** (oleje roślinne, tłuszcze ryb).\n**Lipidy złożone**, np. **fosfolipidy**, mają resztę kwasu fosforowego. Fosfolipid ma **hydrofilową główkę** i **dwa hydrofobowe ogony**, dlatego tworzy **dwuwarstwę – podstawę błon komórkowych**. **Glikolipidy** mają przyłączony cukier.\n**Lipidy izoprenowe**: **steroidy** – mają szkielet z czterech pierścieni (**cholesterol**, hormony płciowe jak **testosteron** i estrogeny, **witamina D**, kwasy żółciowe) i **karotenoidy** – żółte i pomarańczowe barwniki roślin.\nFunkcje lipidów: **zapasowa i energetyczna** (1 g tłuszczu daje ok. 38 kJ, ponad 2 razy więcej niż 1 g cukru), **budulcowa** (błony), **izolacja cieplna** (tkanka tłuszczowa), **ochrona** narządów przed urazami, **regulacyjna** (hormony steroidowe), rozpuszczalnik witamin A, D, E, K.\nWykrywanie: tłuszcz zostawia na bibule **trwałą, przeświecającą plamę**; barwnik **Sudan III** barwi tłuszcze na **czerwono**.",
+      "text": "Lipidy to tłuszcze i substancje do nich podobne. Zbudowane są z **C, H, O**, a niektóre także z **N lub P**. Są **hydrofobowe**: nie rozpuszczają się w wodzie, ale dobrze rozpuszczają się w **rozpuszczalnikach organicznych** (np. benzynie, eterze, acetonie).\n**Lipidy proste**: **tłuszcze właściwe** (triacyloglicerole) – estry **glicerolu** i **trzech kwasów tłuszczowych**, połączonych **wiązaniami estrowymi**; oraz **woski** – chronią przed nadmiernym **parowaniem** (liście roślin) lub **przemakaniem** (sierść, pióra zwierząt wodnych). Tłuszcze właściwe pełnią funkcję **zapasową i termoizolacyjną**.\nKwasy tłuszczowe **nasycone** mają tylko wiązania pojedyncze – tłuszcze z nich są zwykle **stałe** (masło, smalec, tłuszcze zwierzęce). **Nienasycone** mają wiązania podwójne – tłuszcze są zwykle **płynne** (oleje roślinne, tłuszcze ryb).\n**Lipidy złożone**, np. **fosfolipidy**, mają resztę kwasu fosforowego. Fosfolipid ma **hydrofilową główkę** i **dwa hydrofobowe ogony**, dlatego tworzy **dwuwarstwę – podstawę błon komórkowych**. **Glikolipidy** mają przyłączony cukier; pełnią funkcje **receptorowe i antygenowe** (np. antygeny **grup krwi AB0**).\n**Lipidy izoprenowe**: **steroidy** – mają szkielet z czterech pierścieni (**cholesterol**, hormony płciowe jak **testosteron** i estrogeny, **witamina D**, kwasy żółciowe) i **karotenoidy** – żółte i pomarańczowe barwniki roślin.\nFunkcje lipidów: **zapasowa i energetyczna** (1 g tłuszczu daje ok. 38 kJ, ponad 2 razy więcej niż 1 g cukru), **budulcowa** (błony), **izolacja cieplna** (tkanka tłuszczowa), **ochrona** narządów przed urazami, **regulacyjna** (hormony steroidowe), rozpuszczalnik witamin A, D, E, K.\nWykrywanie: tłuszcz zostawia na bibule **trwałą, przeświecającą plamę**; barwnik **Sudan III** barwi tłuszcze na **czerwono**.",
       "points": [
         "Tłuszcz właściwy = glicerol + 3 kwasy tłuszczowe (wiązania estrowe)",
         "Nasycone – stałe, nienasycone – płynne",
@@ -84,13 +85,14 @@
       "concept": "2.7 Kwasy nukleinowe",
       "title": "Budowa i funkcje kwasów nukleinowych",
       "diagram": "dna",
-      "text": "Kwasy nukleinowe – **DNA** i **RNA** – przechowują i przekazują informację genetyczną. Są polimerami zbudowanymi z **nukleotydów**. Każdy nukleotyd ma trzy części: **cukier pięciowęglowy (pentozę)**, **resztę kwasu fosforowego** i **zasadę azotową**.\nZasady azotowe: **adenina (A)**, **guanina (G)**, **cytozyna (C)**, **tymina (T)** – tylko w DNA, **uracyl (U)** – tylko w RNA. A i G to **puryny** (większe), C, T i U to **pirymidyny** (mniejsze).\n**DNA** (kwas deoksyrybonukleinowy) ma cukier **deoksyrybozę** i składa się z **dwóch nici** skręconych w **podwójną helisę**. Nici łączą się wiązaniami wodorowymi między zasadami zgodnie z zasadą **komplementarności**: **A–T** (2 wiązania wodorowe) i **G–C** (3 wiązania). Nici biegną w przeciwnych kierunkach (są antyrównoległe). U eukariontów DNA jest w **jądrze**, a także w **mitochondriach i chloroplastach**.\n**Replikacja** to kopiowanie DNA przed podziałem komórki. Helisa się rozplata, a do każdej starej nici dobudowuje się nowa – jest to replikacja **semikonserwatywna** (każda nowa cząsteczka ma jedną nić starą i jedną nową).\n**RNA** ma cukier **rybozę**, zamiast tyminy **uracyl** i zwykle **jedną nić**. Rodzaje: **mRNA** przenosi informację z DNA do rybosomu, **tRNA** dostarcza aminokwasy do rybosomu, **rRNA** buduje rybosomy.\n**ATP** (adenozynotrifosforan) to nukleotyd, który jest **nośnikiem energii** w komórce: energia jest zgromadzona w wiązaniach między resztami fosforanowymi.",
+      "text": "Kwasy nukleinowe – **DNA** i **RNA** – przechowują i przekazują informację genetyczną. Zbudowane są z **C, H, O, N, P**. Są polimerami z **nukleotydów**, które w jednej nici łączy **wiązanie fosfodiestrowe**. Każdy nukleotyd ma trzy części: **cukier pięciowęglowy (pentozę)**, **resztę kwasu fosforowego** i **zasadę azotową**.\nZasady azotowe: **adenina (A)**, **guanina (G)**, **cytozyna (C)**, **tymina (T)** – tylko w DNA, **uracyl (U)** – tylko w RNA. A i G to **puryny** (większe), C, T i U to **pirymidyny** (mniejsze).\n**DNA** (kwas deoksyrybonukleinowy) ma cukier **deoksyrybozę** i składa się z **dwóch nici** skręconych w **podwójną helisę**. Nici łączą się wiązaniami wodorowymi między zasadami zgodnie z zasadą **komplementarności**: **A–T** (2 wiązania wodorowe) i **G–C** (3 wiązania). Nici biegną w przeciwnych kierunkach (są antyrównoległe). U eukariontów DNA jest w **jądrze**, a także w **mitochondriach i chloroplastach**.\n**Replikacja** to kopiowanie DNA przed podziałem komórki. Helisa się rozplata, a do każdej starej nici dobudowuje się nowa – jest to replikacja **semikonserwatywna** (każda nowa cząsteczka ma jedną nić starą i jedną nową).\n**RNA** ma cukier **rybozę**, zamiast tyminy **uracyl** i zwykle **jedną nić**. Rodzaje: **mRNA** przenosi informację z DNA do rybosomu, **tRNA** dostarcza aminokwasy do rybosomu, **rRNA** buduje rybosomy.\n**ATP** (adenozynotrifosforan) to nukleotyd, który jest **nośnikiem energii** w komórce: energia jest zgromadzona w wiązaniach między resztami fosforanowymi.\nFunkcje wg podręcznika: **DNA** stanowi **materiał genetyczny** (organizmów i niektórych wirusów), **RNA** bierze udział w **syntezie białek**.\nCharakterystyczne wiązania: cukry – **O-glikozydowe**, lipidy – **estrowe**, białka – **peptydowe**, kwasy nukleinowe – **fosfodiestrowe**.",
       "points": [
         "Nukleotyd: pentoza + reszta fosforanowa + zasada azotowa",
         "DNA: deoksyryboza, A T G C, dwie nici",
         "RNA: ryboza, A U G C, jedna nić",
         "Pary: A–T (2 wiązania), G–C (3 wiązania)",
-        "Replikacja semikonserwatywna"
+        "Replikacja semikonserwatywna",
+        "Wiązania: O-glikozydowe, estrowe, peptydowe, fosfodiestrowe"
       ],
       "example": "Nić DNA ATGC ma nić komplementarną TACG."
     }
@@ -949,7 +951,13 @@
       "difficulty": 1,
       "concept": "2.6 Lipidy",
       "explain": "Lipidy są w większości związkami hydrofobowymi.",
-      "hint": "Lipidy to tłuszcze i substancje do nich podobne. Pomyśl, co dzieje się z olejem wlanym do wody."
+      "hint": "Lipidy to tłuszcze i substancje do nich podobne. Pomyśl, co dzieje się z olejem wlanym do wody.",
+      "accept": [
+        "nie rozpuszczają się w wodzie",
+        "nierozpuszczalne w wodzie",
+        "hydrofobowe",
+        "są hydrofobowe"
+      ]
     },
     {
       "type": "flashcard",
@@ -1256,6 +1264,791 @@
       "concept": "2.7 Kwasy nukleinowe",
       "explain": "DNA: A, T, G, C; RNA: A, U, G, C.",
       "hint": "DNA i RNA różnią się cukrem i jedną zasadą azotową. Zastanów się, którą zasadę ma tylko DNA."
+    },
+    {
+      "type": "sort",
+      "q": "Pogrupuj pierwiastki: makroelementy czy mikroelementy?",
+      "groups": [
+        {
+          "name": "Makroelementy",
+          "items": [
+            "S",
+            "K",
+            "Mg",
+            "N",
+            "Ca",
+            "O"
+          ]
+        },
+        {
+          "name": "Mikroelementy",
+          "items": [
+            "Fe",
+            "I",
+            "F",
+            "Cu",
+            "Co"
+          ]
+        }
+      ],
+      "explain": "Makroelementy: C, H, O, N, P, S oraz Ca, Mg, K, Na, Cl. Mikroelementy: m.in. Fe, Cu, I, F, Co.",
+      "hint": "Mikroelementów jest w organizmie mniej niż 0,01% suchej masy. W podręczniku to: żelazo, miedź, jod, fluor i kobalt.",
+      "difficulty": 2,
+      "concept": "2.1 Skład chemiczny organizmów"
+    },
+    {
+      "type": "match",
+      "q": "Połącz mikroelement z jego funkcją.",
+      "pairs": [
+        [
+          "Żelazo",
+          "Składnik hemoglobiny"
+        ],
+        [
+          "Jod",
+          "Składnik hormonów tarczycy"
+        ],
+        [
+          "Fluor",
+          "Składnik szkliwa zębów"
+        ],
+        [
+          "Kobalt",
+          "Składnik witaminy B₁₂"
+        ]
+      ],
+      "explain": "Miedź z kolei jest składnikiem enzymów i uczestniczy w syntezie melaniny.",
+      "hint": "Pomyśl: czerwone krwinki, wole tarczycy, pasta do zębów, witamina potrzebna do powstawania erytrocytów.",
+      "difficulty": 2,
+      "concept": "2.1 Skład chemiczny organizmów"
+    },
+    {
+      "type": "match",
+      "q": "Połącz makroelement z jego funkcją.",
+      "pairs": [
+        [
+          "Wapń",
+          "Buduje kości, krzepnięcie krwi"
+        ],
+        [
+          "Magnez",
+          "Reguluje działanie enzymów"
+        ],
+        [
+          "Potas",
+          "Impulsy nerwowe i ciśnienie krwi"
+        ],
+        [
+          "Chlor",
+          "Składnik soku żołądkowego"
+        ]
+      ],
+      "explain": "Sód, tak jak potas, przewodzi impulsy nerwowe i reguluje ilość wody.",
+      "hint": "Kwas solny w żołądku to HCl. Kości i zęby to głównie sole wapnia.",
+      "difficulty": 2,
+      "concept": "2.1 Skład chemiczny organizmów"
+    },
+    {
+      "type": "choice",
+      "q": "Który pierwiastek jako jony H⁺ decyduje o pH płynów ustrojowych, np. krwi?",
+      "options": [
+        "Wodór",
+        "Tlen",
+        "Azot",
+        "Siarka"
+      ],
+      "answer": 0,
+      "explain": "Wodór w postaci jonów H⁺ decyduje o odczynie (pH) i bierze udział w wytwarzaniu ATP w mitochondriach.",
+      "hint": "pH mówi, ile jest w roztworze jonów jednego pierwiastka. Jaki jon ma symbol H⁺?",
+      "difficulty": 2,
+      "concept": "2.1 Skład chemiczny organizmów"
+    },
+    {
+      "type": "choice",
+      "q": "Który pierwiastek jest substratem oddychania tlenowego?",
+      "options": [
+        "Azot",
+        "Tlen",
+        "Węgiel",
+        "Fosfor"
+      ],
+      "answer": 1,
+      "accept": [
+        "O",
+        "O₂",
+        "O2"
+      ],
+      "explain": "Tlen jest potrzebny w oddychaniu tlenowym, w którym komórka uzyskuje energię.",
+      "hint": "Nazwa oddychania podpowiada odpowiedź.",
+      "difficulty": 2,
+      "concept": "2.1 Skład chemiczny organizmów"
+    },
+    {
+      "type": "match",
+      "q": "Które pierwiastki budują te związki?",
+      "pairs": [
+        [
+          "Węglowodany i lipidy",
+          "C, H, O"
+        ],
+        [
+          "Białka",
+          "C, H, O, N, S"
+        ],
+        [
+          "Kwasy nukleinowe",
+          "C, H, O, N, P"
+        ]
+      ],
+      "explain": "Do C, H, O białka dokładają azot (i siarkę w niektórych aminokwasach), a nukleotydy azot i fosfor.",
+      "hint": "Cukry i tłuszcze mają tylko trzy pierwiastki. Fosfor jest w resztach fosforanowych nukleotydów, siarka w niektórych aminokwasach.",
+      "difficulty": 3,
+      "concept": "2.1 Skład chemiczny organizmów"
+    },
+    {
+      "type": "truefalse",
+      "q": "Miedź jest makroelementem, który buduje kości.",
+      "answer": false,
+      "explain": "Miedź to mikroelement: składnik wielu enzymów, uczestniczy w syntezie melaniny.",
+      "hint": "Sprawdź, czy miedzi w organizmie jest dużo czy mało, i co robi z barwnikiem skóry.",
+      "difficulty": 2,
+      "concept": "2.1 Skład chemiczny organizmów"
+    },
+    {
+      "type": "sort",
+      "q": "Związki nieorganiczne czy organiczne?",
+      "groups": [
+        {
+          "name": "Nieorganiczne",
+          "items": [
+            "Woda",
+            "Sole mineralne"
+          ]
+        },
+        {
+          "name": "Organiczne",
+          "items": [
+            "Węglowodany",
+            "Białka",
+            "Lipidy",
+            "Kwasy nukleinowe"
+          ]
+        }
+      ],
+      "explain": "Podstawowe związki organizmów: nieorganiczne – woda i sole mineralne; organiczne – węglowodany, białka, lipidy, kwasy nukleinowe.",
+      "hint": "Organiczne mają szkielet z atomów węgla i są tworzone przez organizmy.",
+      "difficulty": 1,
+      "concept": "2.1 Skład chemiczny organizmów"
+    },
+    {
+      "type": "cloze",
+      "q": "W termoregulacji człowieka (pocenie się) bierze udział wysokie ciepło ___ wody.",
+      "accept": [
+        "parowania"
+      ],
+      "explain": "Parujący pot zabiera ciepło z powierzchni skóry.",
+      "hint": "Pot chłodzi ciało, gdy znika ze skóry. Jak nazywa się przejście wody w parę?",
+      "difficulty": 1,
+      "concept": "2.2 Znaczenie wody dla organizmów"
+    },
+    {
+      "type": "match",
+      "q": "Która właściwość wody odpowiada za to zjawisko?",
+      "pairs": [
+        [
+          "Sól rozpuszcza się w wodzie",
+          "Dobry rozpuszczalnik"
+        ],
+        [
+          "Ryby przeżywają zimę pod lodem",
+          "Gęstość zależna od temperatury"
+        ],
+        [
+          "Nartnik chodzi po wodzie",
+          "Duże napięcie powierzchniowe"
+        ],
+        [
+          "Woda chroni przed nagłymi zmianami temperatury",
+          "Wysokie ciepło właściwe"
+        ]
+      ],
+      "explain": "To zadanie 3 z „Sprawdź, czy już umiesz!” rozszerzone o ciepło właściwe.",
+      "hint": "Lód jest lżejszy od wody, więc zostaje na górze. Powierzchnia wody zachowuje się jak cienka błonka.",
+      "difficulty": 2,
+      "concept": "2.2 Znaczenie wody dla organizmów"
+    },
+    {
+      "type": "sort",
+      "q": "Podział węglowodanów: do której grupy należy?",
+      "groups": [
+        {
+          "name": "Monosacharydy",
+          "items": [
+            "Glukoza",
+            "Fruktoza",
+            "Galaktoza"
+          ]
+        },
+        {
+          "name": "Disacharydy",
+          "items": [
+            "Maltoza",
+            "Laktoza",
+            "Sacharoza"
+          ]
+        },
+        {
+          "name": "Polisacharydy",
+          "items": [
+            "Skrobia",
+            "Glikogen",
+            "Celuloza",
+            "Chityna"
+          ]
+        }
+      ],
+      "explain": "Po trzy przykłady na każdą grupę – tak jak w zadaniu 4 z podręcznika.",
+      "hint": "Nazwy cukrów prostych i dwucukrów kończą się na „-oza”. Zapasy i ściany komórkowe to długie łańcuchy.",
+      "difficulty": 2,
+      "concept": "2.3 Węglowodany"
+    },
+    {
+      "type": "truefalse",
+      "q": "Glukoza i galaktoza wchodzą w skład maltozy.",
+      "answer": false,
+      "explain": "Maltoza = glukoza + glukoza. Glukoza i galaktoza tworzą laktozę.",
+      "hint": "Maltoza powstaje przy trawieniu skrobi, a skrobia jest zbudowana z jednego rodzaju cukru prostego.",
+      "difficulty": 1,
+      "concept": "2.3 Węglowodany"
+    },
+    {
+      "type": "truefalse",
+      "q": "Cukrem zapasowym w organizmie człowieka jest glikogen.",
+      "answer": true,
+      "explain": "Glikogen gromadzi się w wątrobie i mięśniach.",
+      "hint": "Skrobia jest zapasem roślin. Co jest zapasem zwierząt i grzybów?",
+      "difficulty": 1,
+      "concept": "2.3 Węglowodany"
+    },
+    {
+      "type": "truefalse",
+      "q": "Laktoza występuje w mleku.",
+      "answer": true,
+      "explain": "Laktoza to cukier mleczny, składnik mleka ssaków.",
+      "hint": "Nazwa pochodzi od łacińskiego lac – mleko.",
+      "difficulty": 1,
+      "concept": "2.3 Węglowodany"
+    },
+    {
+      "type": "truefalse",
+      "q": "Chityna należy do polisacharydów.",
+      "answer": true,
+      "explain": "Chityna buduje ściany komórkowe grzybów i szkielet zewnętrzny stawonogów.",
+      "hint": "Chityna to długi łańcuch cząsteczek cukru.",
+      "difficulty": 2,
+      "concept": "2.3 Węglowodany"
+    },
+    {
+      "type": "match",
+      "q": "Połącz cukier z jego rolą.",
+      "pairs": [
+        [
+          "Ryboza",
+          "Buduje RNA"
+        ],
+        [
+          "Deoksyryboza",
+          "Buduje DNA"
+        ],
+        [
+          "Sacharoza",
+          "Forma transportowa cukrów u roślin"
+        ],
+        [
+          "Maltoza",
+          "Produkt rozkładu skrobi przy trawieniu"
+        ],
+        [
+          "Celuloza",
+          "Buduje ścianę komórkową roślin"
+        ]
+      ],
+      "explain": "Ryboza i deoksyryboza to pentozy (5 atomów węgla).",
+      "hint": "Nazwy kwasów nukleinowych pochodzą od ich cukrów: kwas rybonukleinowy i deoksyrybonukleinowy.",
+      "difficulty": 2,
+      "concept": "2.3 Węglowodany"
+    },
+    {
+      "type": "choice",
+      "q": "Co buduje chityna?",
+      "options": [
+        "Ścianę komórkową grzybów i szkielet zewnętrzny stawonogów",
+        "Ścianę komórkową roślin",
+        "Zapas energii u zwierząt",
+        "Błony komórkowe"
+      ],
+      "answer": 0,
+      "explain": "Ścianę komórkową roślin buduje celuloza, zapasem zwierząt jest glikogen.",
+      "hint": "Pancerz chrząszcza i ściana grzyba mają ten sam materiał.",
+      "difficulty": 2,
+      "concept": "2.3 Węglowodany"
+    },
+    {
+      "type": "flashcard",
+      "q": "Jakie cechy mają monosacharydy?",
+      "answer": "Mają 3–10 atomów węgla, postać łańcucha lub pierścienia, są słodkie i dobrze rozpuszczają się w wodzie.",
+      "hint": "Pomyśl o liczbie atomów węgla, kształcie cząsteczki, smaku i rozpuszczalności.",
+      "difficulty": 2,
+      "concept": "2.3 Węglowodany"
+    },
+    {
+      "type": "choice",
+      "q": "Czym wykryjesz glukozę?",
+      "options": [
+        "Odczynnikami Fehlinga I i II (po podgrzaniu)",
+        "Płynem Lugola",
+        "Sudanem III",
+        "Roztworem soli kuchennej"
+      ],
+      "answer": 0,
+      "explain": "Po podgrzaniu na ściankach probówki pojawia się ceglastoczerwony osad.",
+      "hint": "Płyn Lugola wykrywa skrobię, Sudan III – tłuszcze.",
+      "difficulty": 2,
+      "concept": "2.3 Węglowodany"
+    },
+    {
+      "type": "choice",
+      "q": "W którym punkcie wymieniono wyłącznie nazwy białek?",
+      "options": [
+        "Keratyna, albumina, globulina, galaktoza, hemoglobina",
+        "Hemoglobina, keratyna, cholesterol, mioglobina, fibrynogen",
+        "Hemoglobina, fibrynogen, keratyna, albumina, histony",
+        "Mioglobina, histony, adenina, kolagen, albumina"
+      ],
+      "answer": 2,
+      "explain": "Galaktoza to cukier, cholesterol – lipid, adenina – zasada azotowa.",
+      "hint": "W każdej błędnej odpowiedzi ukrył się jeden intruz: cukier, lipid albo zasada azotowa.",
+      "difficulty": 2,
+      "concept": "2.4 Białka – budowa i funkcje"
+    },
+    {
+      "type": "match",
+      "q": "Przyporządkuj białku jego funkcję.",
+      "pairs": [
+        [
+          "Keratyna",
+          "Buduje włosy i paznokcie"
+        ],
+        [
+          "Kolagen",
+          "Buduje skórę, ścięgna i więzadła"
+        ],
+        [
+          "Fibrynogen",
+          "Uczestniczy w krzepnięciu krwi"
+        ],
+        [
+          "Mioglobina",
+          "Gromadzi tlen w mięśniach"
+        ],
+        [
+          "Hemoglobina",
+          "Przenosi tlen we krwi"
+        ],
+        [
+          "Pepsyna",
+          "Trawi białka"
+        ]
+      ],
+      "explain": "Histony tworzą podporę dla nici DNA.",
+      "hint": "Mio- oznacza mięsień, hemo- krew. Pepsyna działa w żołądku.",
+      "difficulty": 2,
+      "concept": "2.4 Białka – budowa i funkcje"
+    },
+    {
+      "type": "sort",
+      "q": "Białko proste czy złożone (wg podręcznika)?",
+      "groups": [
+        {
+          "name": "Białka proste",
+          "items": [
+            "Keratyna",
+            "Pepsyna",
+            "Albuminy",
+            "Globuliny",
+            "Histony"
+          ]
+        },
+        {
+          "name": "Białka złożone",
+          "items": [
+            "Kolagen",
+            "Mioglobina",
+            "Hemoglobina",
+            "Fibrynogen"
+          ]
+        }
+      ],
+      "explain": "Białka złożone mają też część niebiałkową: cukry, tłuszcze, kwasy nukleinowe albo jony metali.",
+      "hint": "Hemoglobina i mioglobina mają żelazo (część niebiałkową). W podręczniku kolagen jest wśród białek złożonych.",
+      "difficulty": 2,
+      "concept": "2.4 Białka – budowa i funkcje"
+    },
+    {
+      "type": "multi",
+      "q": "Z czego składa się pojedynczy aminokwas?",
+      "options": [
+        "Centralnie położony atom węgla",
+        "Grupa karboksylowa (–COOH)",
+        "Grupa aminowa (–NH₂)",
+        "Podstawnik R",
+        "Reszta kwasu fosforowego",
+        "Zasada azotowa"
+      ],
+      "answers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "explain": "Reszta fosforanowa i zasada azotowa to części nukleotydu.",
+      "hint": "Cztery elementy: środek, dwie grupy po bokach i jeden zmienny „ogonek”.",
+      "difficulty": 2,
+      "concept": "2.4 Białka – budowa i funkcje"
+    },
+    {
+      "type": "choice",
+      "q": "Wzór H₂N–CH(R)–COOH przedstawia:",
+      "options": [
+        "Aminokwas",
+        "Cukier prosty",
+        "Nukleotyd",
+        "Tłuszcz właściwy"
+      ],
+      "answer": 0,
+      "explain": "Ma grupę aminową (H₂N–), podstawnik R i grupę karboksylową (–COOH).",
+      "hint": "Szukaj grupy –NH₂ i –COOH. Która cząsteczka ma w nazwie „amino” i „kwas”?",
+      "difficulty": 2,
+      "concept": "2.4 Białka – budowa i funkcje"
+    },
+    {
+      "type": "truefalse",
+      "q": "Albuminy transportują we krwi hormony, leki, witaminy i jony metali.",
+      "answer": true,
+      "explain": "Albuminy to białka proste o funkcji transportowej.",
+      "hint": "Albuminy pełnią funkcję transportową.",
+      "difficulty": 2,
+      "concept": "2.4 Białka – budowa i funkcje"
+    },
+    {
+      "type": "cloze",
+      "q": "W lipidach alkohol jest połączony z kwasami tłuszczowymi wiązaniem ___.",
+      "accept": [
+        "estrowym",
+        "estrowe"
+      ],
+      "explain": "Wiązanie estrowe łączy np. glicerol z trzema kwasami tłuszczowymi.",
+      "hint": "Związek kwasu z alkoholem to ester.",
+      "difficulty": 2,
+      "concept": "2.6 Lipidy"
+    },
+    {
+      "type": "match",
+      "q": "Podaj przykład lipidu, który jest…",
+      "pairs": [
+        [
+          "Lipidem prostym",
+          "Wosk"
+        ],
+        [
+          "Lipidem ciekłym",
+          "Olej roślinny"
+        ],
+        [
+          "Lipidem stałym zwierzęcym",
+          "Smalec"
+        ],
+        [
+          "Lipidem złożonym",
+          "Fosfolipid"
+        ]
+      ],
+      "explain": "To zadanie 8 z podręcznika. Masło też jest stałym tłuszczem zwierzęcym, a glikolipid – lipidem złożonym.",
+      "hint": "Lipidy złożone mają dodatkowy związek, np. resztę kwasu fosforowego. Tłuszcze zwierzęce są zwykle stałe, roślinne – płynne.",
+      "difficulty": 2,
+      "concept": "2.6 Lipidy"
+    },
+    {
+      "type": "sort",
+      "q": "Lipid prosty czy złożony?",
+      "groups": [
+        {
+          "name": "Proste",
+          "items": [
+            "Tłuszcze właściwe",
+            "Woski"
+          ]
+        },
+        {
+          "name": "Złożone",
+          "items": [
+            "Fosfolipidy",
+            "Glikolipidy"
+          ]
+        }
+      ],
+      "explain": "Lipidy złożone mają oprócz alkoholu i kwasów tłuszczowych dodatkowe związki.",
+      "hint": "W nazwach lipidów złożonych jest podpowiedź: fosfo- (fosfor), gliko- (cukier).",
+      "difficulty": 2,
+      "concept": "2.6 Lipidy"
+    },
+    {
+      "type": "choice",
+      "q": "Jaką funkcję pełnią glikolipidy?",
+      "options": [
+        "Receptorową i antygenową, np. grupy krwi AB0",
+        "Zapasową i termoizolacyjną",
+        "Chronią liście przed parowaniem",
+        "Budują ścianę komórkową"
+      ],
+      "answer": 0,
+      "explain": "Tłuszcze właściwe są zapasowe i termoizolacyjne, woski chronią przed parowaniem i przemakaniem.",
+      "hint": "Grupy krwi A, B, AB i 0 rozpoznaje się po cząsteczkach na powierzchni krwinek.",
+      "difficulty": 2,
+      "concept": "2.6 Lipidy"
+    },
+    {
+      "type": "truefalse",
+      "q": "Kwasy tłuszczowe nienasycone mają co najmniej jedno wiązanie podwójne.",
+      "answer": true,
+      "explain": "Nasycone mają tylko wiązania pojedyncze.",
+      "hint": "„Nasycony” = wszystkie wiązania pojedyncze, pełne wodoru.",
+      "difficulty": 2,
+      "concept": "2.6 Lipidy"
+    },
+    {
+      "type": "choice",
+      "q": "Co chroni sierść i pióra zwierząt wodnych przed przemakaniem?",
+      "options": [
+        "Woski",
+        "Fosfolipidy",
+        "Skrobia",
+        "Keratyna rozpuszczona w wodzie"
+      ],
+      "answer": 0,
+      "explain": "Woski tworzą warstwy ochronne przed parowaniem (liście) i przemakaniem (sierść, pióra).",
+      "hint": "To lipidy proste tworzące warstwę ochronną, np. na liściach.",
+      "difficulty": 2,
+      "concept": "2.6 Lipidy"
+    },
+    {
+      "type": "match",
+      "q": "Połącz związek z odczynnikiem, którym go wykryjesz.",
+      "pairs": [
+        [
+          "Glukoza",
+          "Odczynniki Fehlinga I i II"
+        ],
+        [
+          "Skrobia",
+          "Jodyna lub płyn Lugola"
+        ],
+        [
+          "Lipidy",
+          "Sudan III"
+        ],
+        [
+          "Białka",
+          "Cu(OH)₂ z CuSO₄ i NaOH"
+        ]
+      ],
+      "explain": "Wyniki: ceglastoczerwony osad, granatowy kolor, czerwone krople, fioletowy roztwór.",
+      "hint": "Lugol to roztwór jodu. Sudan III to barwnik. Białko wykrywa się związkiem miedzi.",
+      "difficulty": 2,
+      "concept": "2.5 Właściwości i wykrywanie białek"
+    },
+    {
+      "type": "match",
+      "q": "Jaki wynik da próba?",
+      "pairs": [
+        [
+          "Glukoza + Fehling (po podgrzaniu)",
+          "Ceglastoczerwony osad"
+        ],
+        [
+          "Skrobia + płyn Lugola",
+          "Granatowy kolor"
+        ],
+        [
+          "Tłuszcz + Sudan III",
+          "Czerwone krople"
+        ],
+        [
+          "Białko + Cu(OH)₂",
+          "Z niebieskiego na fioletowy"
+        ]
+      ],
+      "explain": "To tabela „Wykrywanie związków organicznych” z podsumowania działu.",
+      "hint": "Ziemniak z jodyną robi się prawie czarny (granatowy).",
+      "difficulty": 2,
+      "concept": "2.5 Właściwości i wykrywanie białek"
+    },
+    {
+      "type": "multi",
+      "q": "Z czego zbudowany jest zarówno nukleotyd DNA, jak i RNA?",
+      "options": [
+        "Reszta kwasu fosforowego(V)",
+        "Cukier pięciowęglowy",
+        "Zasada azotowa",
+        "Aminokwas",
+        "Glicerol"
+      ],
+      "answers": [
+        0,
+        1,
+        2
+      ],
+      "explain": "Różnią się rodzajem cukru (deoksyryboza / ryboza) i jedną zasadą (T / U), ale budowa jest ta sama.",
+      "hint": "Trzy części: kwas, cukier i zasada.",
+      "difficulty": 2,
+      "concept": "2.7 Kwasy nukleinowe"
+    },
+    {
+      "type": "match",
+      "q": "Uzupełnij tabelę DNA i RNA.",
+      "pairs": [
+        [
+          "Liczba nici w DNA",
+          "Dwie (podwójna helisa)"
+        ],
+        [
+          "Liczba nici w RNA",
+          "Najczęściej jedna"
+        ],
+        [
+          "Cukier w DNA",
+          "Deoksyryboza"
+        ],
+        [
+          "Cukier w RNA",
+          "Ryboza"
+        ],
+        [
+          "Funkcja DNA",
+          "Materiał genetyczny"
+        ],
+        [
+          "Funkcja RNA",
+          "Udział w syntezie białek"
+        ]
+      ],
+      "explain": "Jednostka budulcowa obu to nukleotyd. Zasady DNA: A, G, C, T; RNA: A, G, C, U.",
+      "hint": "Nazwy mówią, jaki to cukier: deoksy-rybo-nukleinowy, rybo-nukleinowy.",
+      "difficulty": 2,
+      "concept": "2.7 Kwasy nukleinowe"
+    },
+    {
+      "type": "truefalse",
+      "q": "Cząsteczka DNA organizmów jest zbudowana z jednej nici nukleotydów.",
+      "answer": false,
+      "explain": "DNA ma dwie nici tworzące podwójną helisę. Jedną nić ma najczęściej RNA.",
+      "hint": "Pomyśl o kształcie podwójnej helisy.",
+      "difficulty": 1,
+      "concept": "2.7 Kwasy nukleinowe"
+    },
+    {
+      "type": "truefalse",
+      "q": "DNA jest materiałem genetycznym organizmów i niektórych wirusów.",
+      "answer": true,
+      "explain": "Inne wirusy mają materiał genetyczny w postaci RNA.",
+      "hint": "Gdzie zapisane są geny?",
+      "difficulty": 1,
+      "concept": "2.7 Kwasy nukleinowe"
+    },
+    {
+      "type": "flashcard",
+      "q": "Na czym polega komplementarność zasad azotowych?",
+      "answer": "Zasady w dwóch niciach DNA łączą się zawsze w określone pary: adenina z tyminą (2 wiązania wodorowe), cytozyna z guaniną (3 wiązania wodorowe).",
+      "hint": "Każda zasada ma swoją stałą parę. Policz też wiązania wodorowe.",
+      "difficulty": 2,
+      "concept": "2.7 Kwasy nukleinowe"
+    },
+    {
+      "type": "match",
+      "q": "Połącz związek z jego charakterystycznym wiązaniem.",
+      "pairs": [
+        [
+          "Węglowodany (di- i polisacharydy)",
+          "O-glikozydowe"
+        ],
+        [
+          "Lipidy",
+          "Estrowe"
+        ],
+        [
+          "Białka",
+          "Peptydowe"
+        ],
+        [
+          "Kwasy nukleinowe",
+          "Fosfodiestrowe"
+        ]
+      ],
+      "explain": "To wiersz „Charakterystyczne wiązania” z tabeli porównawczej w podręczniku.",
+      "hint": "Wiązanie białek ma w nazwie „peptyd”, wiązanie łączące alkohol z kwasem to ester.",
+      "difficulty": 2,
+      "concept": "2.7 Kwasy nukleinowe"
+    },
+    {
+      "type": "match",
+      "q": "Do jakiej grupy należy związek o tej budowie?",
+      "pairs": [
+        [
+          "Pierścień z grupami –OH i CH₂OH",
+          "Cukier prosty"
+        ],
+        [
+          "Glicerol + 3 reszty kwasów tłuszczowych",
+          "Tłuszcz właściwy"
+        ],
+        [
+          "Zasada azotowa + pentoza + reszta fosforanowa",
+          "Nukleotyd"
+        ],
+        [
+          "H₂N–CH(R)–COOH",
+          "Aminokwas"
+        ]
+      ],
+      "explain": "To zadanie 13 z podręcznika, opisane słowami zamiast wzorów.",
+      "hint": "Szukaj znaków rozpoznawczych: dużo –OH to cukier, P z tlenami to fosforan, NH₂ i COOH to aminokwas.",
+      "difficulty": 3,
+      "concept": "2.7 Kwasy nukleinowe"
+    },
+    {
+      "type": "multi",
+      "q": "Jakie funkcje pełnią białka (wg tabeli porównawczej)?",
+      "options": [
+        "Enzymatyczna",
+        "Strukturalna",
+        "Magazynująca",
+        "Odpornościowa",
+        "Transportowa",
+        "Regulująca",
+        "Materiał genetyczny"
+      ],
+      "answers": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "explain": "Materiałem genetycznym jest DNA.",
+      "hint": "Wszystko poza jednym – tym, co robi DNA.",
+      "difficulty": 2,
+      "concept": "2.4 Białka – budowa i funkcje"
     }
   ],
   "retired": [

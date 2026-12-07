@@ -244,7 +244,9 @@ export function validateTask(raw) {
           : /^\d+$/.test(letter) ? Number(letter) : options.indexOf(answer.trim());
       }
       if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) throw new Error('zły numer poprawnej odpowiedzi');
-      return { ...base, options, answer };
+      // Other wordings a typed answer may use once the task is asked without options.
+      const accept = strList(raw.accept);
+      return { ...base, options, answer, ...(accept.length ? { accept } : {}) };
     }
     case 'truefalse': {
       let answer = raw.answer ?? raw.prawda;
