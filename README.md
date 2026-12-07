@@ -70,6 +70,7 @@ Testy ataków (`tests/security.test.mjs`) uruchamiają ponad 40 prób włamania 
 - Trafienie w prawda/fałsz albo w zadaniu z wyborem liczy się tylko w tej części, której nie dało się zgadnąć (prawda/fałsz w połowie, wybór z 4 odpowiedzi w ¾), więc takie zadania wracają częściej niż te z wpisywaną odpowiedzią.
 - Nowe zadania przychodzą zagadnienie po zagadnieniu, w kolejności z zestawu, a w obrębie zagadnienia od łatwych do trudnych (definicje na początek).
 - Dwa różne błędy w jednym zagadnieniu podczas lekcji przywracają jego krótką lekcję przed kolejnym zadaniem.
+- **Przeskocz testem:** zagadnienie, które uczeń już zna, zalicza krótkim testem (do 5 zadań bez fiszek, najpierw te, których nie da się zgadnąć, bez podpowiedzi i powtórek). Od 80% dobrych zadania z zagadnienia nie są już uczone od zera, tylko wracają szybko jako powtórki, a plan bierze kolejne tematy. Niezaliczony albo przerwany test niczego nie zmienia.
 - Aplikacja uczy się tempa pamięci ucznia: po każdej powtórce (z przerwą co najmniej 2 h) porównuje przewidywaną szansę przypomnienia z wynikiem i lekko rozciąga albo skraca wszystkie odstępy (od ×0,5 do ×2). Wynik widać w „Postępach”.
 
 ## Uruchomienie i testy

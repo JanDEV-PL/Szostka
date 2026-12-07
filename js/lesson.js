@@ -36,8 +36,14 @@ function withTheory(entries, theoryFirst) {
   return out;
 }
 
-export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false }) {
-  const queue = withTheory(entries, theoryFirst);
+/**
+ * exam: { done(results) -> { passed, icon, title, text, next?: { href, label } } } turns the
+ * lesson into a placement test: no lessons, no retries, results are handed to exam.done()
+ * instead of being applied to the memory model.
+ */
+export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false, exam = null }) {
+  const queue = exam ? entries.map((e) => ({ ...e, attempt: 0, intro: false })) : withTheory(entries, theoryFirst);
+  const examResults = [];
   const total = entries.length;
   const firstResult = new Map(); // item.id -> correct on first attempt
   let doneCount = 0;
@@ -49,6 +55,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
   const entryOf = new Map(); // item.id -> entry, for the journal
   let spent = 0; // seconds actually spent on tasks
   let recorded = false;
+  let examNext = ''; // where the placement result sends the student next
   const misses = new Map(); // concept key -> items missed on the first try this lesson
   const refreshed = new Set(); // concept keys whose lesson was already brought back
 
@@ -93,6 +100,12 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
     if (act === 'next') return next();
     if (act === 'home') return finishAndLeave();
     if (act === 'again') return onAgain();
+    if (act === 'exam-next') {
+      record();
+      cleanup();
+      location.hash = examNext;
+      return;
+    }
     if (act === 'theory') return theoryDone();
     if (act.startsWith('rate:')) return grade(Number(act.slice(5)), { selfGraded: true });
   };
@@ -114,6 +127,37 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
 
   function confirmExit() {
     if (doneCount === 0 || confirm('Zakończyć lekcję? Postęp z odpowiedzi, które już dałeś, zostanie zapisany.')) finishAndLeave();
+  }
+
+  function finishExam() {
+    const answered = firstResult.size;
+    const bonus = answered ? 10 : 0;
+    xp += bonus;
+    logToday({ xp: bonus, sessions: answered ? 1 : 0 });
+    const outcome = exam.done(examResults);
+    save();
+    record();
+    syncSoon();
+    examNext = outcome.next?.href ?? '';
+    fill.style.width = '100%';
+    root.querySelector('.lesson-top [data-l="exit"]').style.visibility = 'hidden';
+    body.innerHTML = `
+      <div class="done exam-done ${outcome.passed ? 'exam-pass' : 'exam-fail'}">
+        ${outcome.passed ? `<div class="done-burst" aria-hidden="true">${confetti(16)}</div>` : ''}
+        <div class="done-trophy" aria-hidden="true">${outcome.icon}</div>
+        <h2>${esc(outcome.title)}</h2>
+        <p class="exam-text">${esc(outcome.text)}</p>
+        <div class="done-stats">
+          <div class="stat stat-xp"><span>XP</span><b>+<span class="count" data-to="${xp}">0</span></b></div>
+          <div class="stat stat-acc"><span>Wynik</span><b>${examResults.filter((r) => r.rating > 0).length}/${examResults.length}</b></div>
+        </div>
+      </div>`;
+    animateDone(body);
+    foot.className = 'lesson-foot';
+    foot.innerHTML = `
+      ${outcome.next ? `<button class="btn btn-ghost" data-l="exam-next">${esc(outcome.next.label)}</button>` : ''}
+      <button class="btn btn-primary" data-l="home">Gotowe</button>`;
+    foot.querySelector('[data-l="home"]').focus();
   }
 
   function finishAndLeave() {
@@ -140,7 +184,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
     if (entry.theory) return showTheory(entry);
     const ex = EXERCISES[entry.intro ? 'intro' : entry.item.type];
     phase = 'answer';
-    const tag = entry.intro ? 'Nowe' : entry.attempt ? 'Powtórka błędu' : entry.isNew ? 'Nowe' : '';
+    const tag = exam ? '⏩ Test' : entry.intro ? 'Nowe' : entry.attempt ? 'Powtórka błędu' : entry.isNew ? 'Nowe' : '';
     body.innerHTML = `
       <div class="ex-meta">
         <span class="chip" style="--chip:${courseColor(entry.course)}">${esc(entry.course.subject)}</span>
@@ -209,7 +253,8 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
     if (first) {
       firstResult.set(item.id, correct);
       entryOf.set(item.id, entry);
-      applyReview(course, item, r);
+      if (exam) examResults.push({ course, item, rating: r });
+      else applyReview(course, item, r);
       save();
     }
     const gained = correct ? (first ? 10 : 5) : 0;
@@ -217,8 +262,8 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
     xpEl.textContent = `${xp} XP`;
     logToday({ answers: 1, correct: correct ? 1 : 0, seconds, xp: gained });
 
-    if (first && !correct) refreshAfterMisses(entry);
-    if (correct) {
+    if (first && !correct && !exam) refreshAfterMisses(entry);
+    if (correct || exam) {
       doneCount++;
     } else if (entry.attempt < MAX_RETRIES) {
       queue.splice(Math.min(queue.length, pos + 1 + RETRY_GAP), 0, { ...entry, attempt: entry.attempt + 1 });
@@ -271,6 +316,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false 
   }
 
   function finish() {
+    if (exam) return finishExam();
     const answered = firstResult.size;
     const right = [...firstResult.values()].filter(Boolean).length;
     const before = levelInfo(profileStats().xp);
@@ -627,8 +673,6 @@ function animateDone(root) {
     if (k < 1) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
-  const bar = root.querySelector('.level-bar i');
-  setTimeout(() => {
-    bar.style.width = `${bar.dataset.to}%`;
-  }, 250);
+  const bar = root.querySelector('.level-bar i'); // not on the placement test result
+  if (bar) setTimeout(() => { bar.style.width = `${bar.dataset.to}%`; }, 250);
 }

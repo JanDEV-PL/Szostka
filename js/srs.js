@@ -129,6 +129,56 @@ function calibrate(item, rating, now) {
   m.reviews = (m.reviews ?? 0) + 1;
 }
 
+// ---------------------------------------------------------------------------
+// Placement test: skip a concept the student already knows
+
+const PLACEMENT_SIZE = 5;
+export const PLACEMENT_PASS = 0.8;
+
+/** Unseen tasks of a concept that a test could cover (self-graded flashcards prove nothing). */
+const placementPool = (course, concept) => course.items.filter((it) => (it.concept || 'Ogólne') === concept
+  && !it.srs && isRequired(course, it) && it.type !== 'flashcard');
+
+/**
+ * Picks a short test for a concept: the hardest tasks that cannot be guessed, so passing it
+ * means the concept is really known. Returned easy to hard. Empty when there is too little.
+ */
+export function placementTest(course, concept) {
+  const pool = placementPool(course, concept);
+  if (pool.length < 2) return [];
+  const picked = [...pool]
+    .sort((a, b) => guessChance(a) - guessChance(b) || (b.difficulty ?? 2) - (a.difficulty ?? 2))
+    .slice(0, PLACEMENT_SIZE);
+  return picked.sort((a, b) => (a.difficulty ?? 2) - (b.difficulty ?? 2));
+}
+
+export const placementPassMark = (total) => Math.ceil(total * PLACEMENT_PASS - 1e-9);
+
+/**
+ * Applies a finished placement test. Passed: the tested tasks count as answered and the
+ * rest of the concept is marked as met, to be checked soon as ordinary reviews instead of
+ * being taught from scratch. Failed: nothing changes, the concept is learned as usual.
+ * results: [{ item, rating }]
+ */
+export function applyPlacement(course, concept, results, now = Date.now()) {
+  const right = results.filter((r) => r.rating > 0).length;
+  const passed = results.length > 0 && right >= placementPassMark(results.length);
+  if (!passed) return { passed, right, total: results.length, skipped: 0 };
+  const tested = new Set();
+  for (const { item, rating } of results) {
+    tested.add(item.id);
+    if (!item.srs) applyReview(course, item, rating, now);
+  }
+  let skipped = 0;
+  for (const it of course.items) {
+    if ((it.concept || 'Ogólne') !== concept || it.srs || tested.has(it.id)) continue;
+    // Known but not shown yet: a cautious first contact, so it comes back soon as a review.
+    it.srs = { ...nextSrs(course, it, null, 1, now), skipped: true };
+    skipped++;
+  }
+  return { passed, right, total: results.length, skipped };
+}
+
 const TYPE_ORDER = { flashcard: 0, truefalse: 1, choice: 2, match: 3, cloze: 4, order: 5 };
 
 /**

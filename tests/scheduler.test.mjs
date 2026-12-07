@@ -77,3 +77,27 @@ const it0 = typed[0];
 it0.srs = { S: 1, last: Date.now() - 60_000, lapses: 0, reps: 1, first: dayKey() };
 applyReview(course, it0, 2);
 check(state.memory.reviews === before, 'answers within the same sitting are not used for calibration');
+
+// 4. Placement test: skip a concept the student already knows.
+const { placementTest, applyPlacement } = await import('../js/srs.js');
+const fresh = createCourse({ subject: 'Chemia', topic: 'Atom 2', testDate: addDays(dayKey(), 10), targetGrade: 5, priority: 2 });
+addItems(fresh.id, set.tasks);
+const concept = 'Wiązanie kowalencyjne';
+const test = placementTest(fresh, concept);
+check(test.length === 5 && test.every((it) => it.concept === concept && it.type !== 'flashcard' && !it.srs), 'placement test: 5 unseen tasks of the concept, no self-graded flashcards');
+check(test.every((it, i) => i === 0 || test[i - 1].difficulty <= it.difficulty), 'placement test goes from easy to hard');
+const guessable = test.filter((it) => it.type === 'truefalse').length;
+const pool = fresh.items.filter((it) => it.concept === concept && it.type !== 'flashcard');
+check(guessable <= Math.max(0, 5 - pool.filter((it) => it.type !== 'truefalse').length), 'placement test prefers tasks that cannot be guessed');
+
+const failed = applyPlacement(fresh, concept, test.map((item, i) => ({ item, rating: i < 3 ? 2 : 0 })));
+check(!failed.passed && fresh.items.every((it) => !it.srs), `3/5 fails and changes nothing (${failed.right}/${failed.total})`);
+const passed = applyPlacement(fresh, concept, test.map((item, i) => ({ item, rating: i < 4 ? 2 : 0 })));
+const inConcept = fresh.items.filter((it) => it.concept === concept);
+check(passed.passed && inConcept.every((it) => it.srs) && passed.skipped === inConcept.length - 5, `4/5 passes: the whole concept is met (${passed.skipped} untested marked as skipped)`);
+check(fresh.items.filter((it) => it.concept !== concept).every((it) => !it.srs), 'other concepts stay untouched');
+const skippedDue = inConcept.filter((it) => it.srs.skipped).map((it) => (it.srs.due - Date.now()) / DAY_MS);
+check(skippedDue.every((d) => d > 0 && d < 2), 'skipped tasks come back soon as reviews, to confirm');
+const plan2 = simulate(Date.now());
+const newToday = plan2.today[fresh.id].newIds.map((id) => fresh.items.find((it) => it.id === id).concept);
+check(newToday.length && !newToday.includes(concept), `the plan moves on to other concepts (${[...new Set(newToday)].join(', ')})`);

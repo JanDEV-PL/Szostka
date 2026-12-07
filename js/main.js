@@ -6,6 +6,7 @@ import {
 } from './store.js';
 import {
   simulate, courseStatus, forgettingCurve, buildLesson, todaySummary, isActive, memoryFactor,
+  placementTest, applyPlacement, placementPassMark, PLACEMENT_PASS,
   GRADE_THRESHOLD, GRADE_NAMES, PRIORITY_NAMES,
 } from './srs.js';
 import {
@@ -41,6 +42,8 @@ setRoutes([
   [/^#\/c\/([\w-]+)\/add$/, (id) => viewAddTasks(id, 'tasks')],
   [/^#\/c\/([\w-]+)\/add-lessons$/, (id) => viewAddTasks(id, 'lessons')],
   [/^#\/c\/([\w-]+)\/lessons$/, viewLessons],
+  [/^#\/c\/([\w-]+)\/skip$/, viewSkip],
+  [/^#\/test\/([\w-]+)\/k(\d+)$/, viewPlacement],
   [/^#\/learn\/([\w-]+)\/(plan|extra|k\d+)$/, viewLesson],
   [/^#\/stats$/, viewStats],
   [/^#\/settings$/, viewSettings],
@@ -477,6 +480,72 @@ function pathView(course, color) {
   }).join('')}</div>`;
 }
 
+/** Concepts a student can test out of, with a short placement test each. */
+function viewSkip(id) {
+  const c = getCourse(id);
+  if (!c) return go('#/');
+  const rows = conceptPath(c).map((n, i) => {
+    const test = placementTest(c, n.name);
+    const fresh = c.items.filter((it) => (it.concept || 'Ogólne') === n.name && !it.srs).length;
+    const status = test.length
+      ? `<a class="btn btn-primary btn-sm" href="#/test/${c.id}/k${i}">Test · ${test.length} ${plural(test.length, 'pytanie', 'pytania', 'pytań')}</a>`
+      : `<span class="muted small">${fresh ? 'Za mało zadań na test' : '✓ Już poznane'}</span>`;
+    return `<li class="skip-row ${test.length ? '' : 'skip-off'}"><span><b>${esc(n.name)}</b>
+      <small class="muted">${fresh ? `${fresh} ${plural(fresh, 'nowe zadanie', 'nowe zadania', 'nowych zadań')}` : 'wszystko już ćwiczone'}</small></span>${status}</li>`;
+  }).join('');
+  render(`
+    ${topbar('⏩ Przeskocz testem', `#/c/${c.id}`)}
+    <main class="page">
+      <section class="card-box">
+        <p>Jeśli jakieś zagadnienie już umiesz, nie musisz uczyć się go od zera. Zrób krótki test bez podpowiedzi.</p>
+        <ul class="skip-rules">
+          <li>✅ <b>Zdasz</b> (co najmniej ${Math.round(PLACEMENT_PASS * 100)}% dobrze): aplikacja tylko sprawdzi to w szybkich powtórkach, a plan pójdzie dalej.</li>
+          <li>💪 <b>Nie zdasz</b>: nic się nie zmienia, uczysz się tego po kolei, od krótkiej lekcji.</li>
+        </ul>
+      </section>
+      <ul class="skip-list card-box">${rows}</ul>
+    </main>`);
+}
+
+function viewPlacement(id, idx) {
+  const c = getCourse(id);
+  const concept = c && conceptPath(c)[Number(idx)]?.name;
+  if (!concept) return go('#/');
+  const items = placementTest(c, concept);
+  if (!items.length) {
+    toast('To zagadnienie nie ma już nowych zadań do testu.');
+    return go(`#/c/${c.id}/skip`);
+  }
+  render('');
+  runLesson(document.querySelector('#app'), items.map((item) => ({ course: c, item, isNew: true })), {
+    onExit: () => go(`#/c/${c.id}`),
+    onAgain: () => go(`#/c/${c.id}/skip`),
+    exam: {
+      done: (results) => {
+        const out = applyPlacement(c, concept, results);
+        if (out.passed) {
+          for (const l of lessonsFor(c, concept)) l.read ??= dayKey();
+          const more = conceptPath(c).some((n) => placementTest(c, n.name).length);
+          return {
+            passed: true,
+            icon: '⏩',
+            title: 'Zaliczone!',
+            text: `${concept}: ${out.right}/${out.total}. Nie będziesz uczyć się tego od zera. Te zadania wrócą jako szybkie powtórki, a plan idzie dalej.`,
+            next: more ? { href: `#/c/${c.id}/skip`, label: 'Przeskocz kolejne' } : null,
+          };
+        }
+        return {
+          passed: false,
+          icon: '💪',
+          title: 'Jeszcze nie tym razem',
+          text: `${out.right}/${out.total}, a do zaliczenia trzeba ${placementPassMark(out.total)}. Nic straconego: przejdziesz to zagadnienie po kolei, zaczynając od krótkiej lekcji.`,
+          next: { href: `#/learn/${c.id}/k${idx}`, label: 'Ucz się tego' },
+        };
+      },
+    },
+  });
+}
+
 const editLink = (c) => `<a class="icon-btn topbar-end" href="#/c/${c.id}/edit" aria-label="Edytuj sprawdzian: data, ocena, usuwanie" title="Edytuj sprawdzian">✏️</a>`;
 
 /** Invites to add lessons when some concepts have none (e.g. sets made before lessons existed). */
@@ -578,6 +647,7 @@ function viewCourse(id) {
       <section class="card-box">
         <p class="muted small">Stuknij zagadnienie, żeby przeczytać lekcję i przećwiczyć tylko je. 👑 to zagadnienie, które umiesz pewnie.</p>
         ${pathView(c, color)}
+        ${conceptPath(c).some((n) => placementTest(c, n.name).length) ? `<a class="btn btn-ghost btn-wide skip-cta" href="#/c/${c.id}/skip">⏩ Coś już umiesz? Przeskocz testem</a>` : ''}
         ${lessonsCta(c)}
       </section>
 
