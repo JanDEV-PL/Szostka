@@ -73,7 +73,10 @@ const fBase = baseOf(clone(fb0));
 const seenHere = clone(fb0); seenHere.friends.result = { week: '2026-12-07', seen: true };
 const there = clone(fb0); there.friends.result = { week: '2026-12-07', seen: false }; there.friends.base = 3;
 check(mergeData(seenHere, there, fBase).friends.result.seen === true, 'a week result seen on one device is seen on both');
-const left = clone(fb0); left.friends = null;
-check(mergeData(left, there, fBase).friends === null, 'leaving on one device wins over a change on the other');
-check(mergeData(fb0, left, fBase).friends === null, 'and leaving comes to the device that did not change');
+// A league from before sync carried leagues: the other device's copy and base never had it.
+const oldPc = clone(joined); oldPc.friends = null;
+const oldBase = baseOf(clone(joined));
+const phoneNow = clone(joined); phoneNow.friends = phL.friends;
+check(mergeData(oldPc, phoneNow, oldBase).friends?.code === 'AAAA', 'a league the shared copy never had comes to the computer');
+check(mergeData(phoneNow, oldPc, oldBase).friends?.code === 'AAAA', 'and the phone keeps it');
 console.log('errors []');

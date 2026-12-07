@@ -113,7 +113,8 @@ function applyFriends(v) {
     state.friends = { ...old, ...v, auth: { ...old.auth, ...v.auth } };
     return;
   }
-  state.friends = v ? { ...v, auth: { ...v.auth }, synced: null, tier: 0, last: null } : null;
+  if (!v) return; // never lose a league to sync (an older copy may simply not have it)
+  state.friends = { ...v, auth: { ...v.auth }, synced: null, tier: 0, last: null };
   if (old && v) handOver(old).catch((err) => console.warn('friends', err.message));
 }
 

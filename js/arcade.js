@@ -507,25 +507,46 @@ export function runMeteors(app, courses, done) {
 // ---------------------------------------------------------------------------
 // Tunel
 
-const TUN = { lives: 3, far: 30, focal: 3.2, speed: 6, maxSpeed: 15, speedUp: 1.045, coinsEvery: 3, blocksFrom: 5, stars: [1500, 4000, 8000] };
+const TUN = { lives: 3, far: 30, focal: 3.2, speed: 6, maxSpeed: 16, speedUp: 1.045, zoneEvery: 6, hazardsFrom: 4, turboAt: 5, jump: 0.7, stars: [1500, 4000, 8000] };
 export const TUNNEL_STARS = TUN.stars;
 const LANE_COLORS = ['#22d3ee', '#e879f9', '#facc15'];
+// Every few gates the run enters a new zone: its colours, and a road that bends more.
+const ZONES = [
+  { name: 'Neon', sky: ['#0f0524', '#4c1d95'], ground: '#12002b', road: '#1e0b3a', grid: '232 121 249', sun: ['#fde047', '#f472b6'], bend: 0 },
+  { name: 'Lawa', sky: ['#1c0505', '#9a3412'], ground: '#1a0500', road: '#2a0a02', grid: '251 146 60', sun: ['#fef08a', '#ef4444'], bend: 0.5 },
+  { name: 'Lód', sky: ['#020617', '#0e7490'], ground: '#03131f', road: '#0b2533', grid: '125 211 252', sun: ['#f0f9ff', '#38bdf8'], bend: 0.8 },
+  { name: 'Kosmos', sky: ['#000000', '#312e81'], ground: '#05030f', road: '#14103a', grid: '167 139 250', sun: ['#f5d0fe', '#818cf8'], bend: 1.1 },
+];
+const POWERS = {
+  shield: { icon: '🛡️', name: 'Tarcza', time: 0 },
+  magnet: { icon: '🧲', name: 'Magnes', time: 8 },
+  slow: { icon: '⏳', name: 'Zwolnienie', time: 5 },
+};
 
 export function runTunnel(app, courses, done) {
   const next = deck(arcadeQuestions(courses).sort((a, b) => a.hard - b.hard));
   const { screen, body, stats } = frame(app, { title: '🌀 Tunel', stats: '' });
   const st = stage(body, { legend: true });
   st.box.classList.add('tunnel');
+  st.box.insertAdjacentHTML('beforeend', '<button class="arc-jump" aria-label="Skok (strzałka w górę)">⤒</button><div class="arc-powers" aria-live="polite"></div>');
   const { ctx, size } = st;
   const fx = particles();
-  const g = { score: 0, streak: 0, right: 0, n: 0, lives: TUN.lives, over: false, started: false, mistakes: [], speed: TUN.speed, slow: 0, dist: 0, t: 0, coins: 0 };
-  const me = { lane: 1, x: 1, chose: null }; // chose: when a lane was last picked
-  let things = []; // gates, coins and blocks on the road: { kind, d, lane, ... }
+  const g = {
+    score: 0, streak: 0, right: 0, n: 0, lives: TUN.lives, over: false, started: false, mistakes: [],
+    speed: TUN.speed, slow: 0, dist: 0, t: 0, coins: 0, zone: 0, banner: 0, shield: false, magnet: 0, slowmo: 0,
+  };
+  const me = { lane: 1, x: 1, chose: null, jump: 0 }; // chose: when a lane was last picked; jump: time left in the air
+  let things = []; // gates, coins, blocks, barriers and power-ups on the road: { kind, d, lane, ... }
   let q = null;
   let shown = 0;
+  const zone = () => ZONES[g.zone % ZONES.length];
+  const turbo = () => g.streak >= TUN.turboAt;
+  const chance = (p) => Math.random() < p;
 
   const update = () => {
-    stats.innerHTML = `<span class="arc-hp">${hearts(g.lives, TUN.lives)}</span> <b>${g.score}</b> pkt${g.streak >= 3 ? ` <span class="combo-chip">🔥${g.streak}</span>` : ''}`;
+    stats.innerHTML = `<span class="arc-hp">${hearts(g.lives, TUN.lives)}</span> <b>${g.score}</b> pkt${turbo() ? ' <span class="combo-chip turbo">TURBO ×2</span>' : g.streak >= 3 ? ` <span class="combo-chip">🔥${g.streak}</span>` : ''}`;
+    const p = [g.shield && `${POWERS.shield.icon}`, g.magnet > 0 && `${POWERS.magnet.icon} ${Math.ceil(g.magnet)}`, g.slowmo > 0 && `${POWERS.slow.icon} ${Math.ceil(g.slowmo)}`].filter(Boolean);
+    st.box.querySelector('.arc-powers').innerHTML = p.map((x) => `<span>${x}</span>`).join('');
   };
 
   function newGate() {
@@ -533,26 +554,48 @@ export function runTunnel(app, courses, done) {
     g.n++;
     shown = g.t;
     me.chose = null;
+    // A new zone every few gates.
+    const z = Math.floor((g.n - 1) / TUN.zoneEvery);
+    if (z !== g.zone) {
+      g.zone = z;
+      g.banner = 2.2;
+      tone([392, 523, 659, 784], { step: 0.08 });
+    }
     // Answers take lanes in a random order; with two answers the third lane is a wall.
     const lanes = shuffle([0, 1, 2]);
     const gate = { kind: 'gate', d: TUN.far, panels: [null, null, null], q };
     q.options.forEach((_, i) => { gate.panels[lanes[i]] = i; });
     things.push(gate);
-    // Coins on the way; from a few gates on, a block to dodge too.
+    // On the way: a row of coins, from a few gates on things to dodge or jump, now and then a power-up.
     const coinLane = Math.floor(Math.random() * 3);
-    for (let k = 1; k <= 4; k++) things.push({ kind: 'coin', d: TUN.far * (0.35 + k * 0.1), lane: coinLane });
-    if (g.n >= TUN.blocksFrom && Math.random() < 0.7) {
-      things.push({ kind: 'block', d: TUN.far * (0.55 + Math.random() * 0.25), lane: Math.floor(Math.random() * 3) });
+    const zig = g.n > TUN.zoneEvery && chance(0.4);
+    for (let k = 1; k <= 5; k++) things.push({ kind: 'coin', d: TUN.far * (0.25 + k * 0.08), lane: zig ? (coinLane + k) % 3 : coinLane });
+    if (g.n >= TUN.hazardsFrom && chance(0.6)) {
+      const d = TUN.far * (0.5 + Math.random() * 0.25);
+      if (chance(0.45)) things.push({ kind: 'barrier', d, lanes: chance(0.5) ? [0, 1, 2] : shuffle([0, 1, 2]).slice(0, 2) });
+      else things.push({ kind: 'block', d, lane: Math.floor(Math.random() * 3), moving: g.zone >= 1 && chance(0.5), phase: Math.random() * 6 });
+    }
+    if (g.n >= 2 && chance(0.3)) {
+      const kinds = Object.keys(POWERS);
+      things.push({ kind: 'power', power: kinds[Math.floor(Math.random() * kinds.length)], d: TUN.far * (0.35 + Math.random() * 0.15), lane: Math.floor(Math.random() * 3) });
     }
     showQuestion(st, q, gate.panels.map((i, at) => ({ i, at })).filter((p) => p.i !== null), LANE_COLORS);
   }
 
+  /** A hit: a block, a barrier or a wrong gate. The shield takes it instead of a life. */
   function hurt(text) {
-    g.lives--;
     g.streak = 0;
+    shake(screen);
+    if (g.shield) {
+      g.shield = false;
+      fx.text(size.w / 2, size.h * 0.6, '🛡️ Tarcza!', '#93c5fd', true);
+      tone([300, 600], { type: 'triangle', step: 0.05 });
+      update();
+      return;
+    }
+    g.lives--;
     g.slow = 0.8;
     sfx.wrong();
-    shake(screen);
     fx.text(size.w / 2, size.h * 0.6, text, '#fca5a5', true);
     update();
     if (g.lives <= 0) end();
@@ -567,7 +610,7 @@ export function runTunnel(app, courses, done) {
       right: g.right,
       stars: TUN.stars.filter((t) => g.score >= t).length,
       title: g.score >= TUN.stars[0] ? 'Świetny bieg!' : 'Koniec biegu',
-      lines: [`Bramy: ${g.right} z ${g.n} · monety: ${g.coins} · prędkość: ${Math.round(g.speed * 10)} km/h`],
+      lines: [`Bramy: ${g.right} z ${g.n} · monety: ${g.coins} · strefa: ${zone().name} · prędkość: ${Math.round(g.speed * 10)} km/h`],
       mistakes: g.mistakes,
     }), 1000);
   }
@@ -579,17 +622,25 @@ export function runTunnel(app, courses, done) {
     me.lane = lane;
     me.chose = g.t;
   };
-  // Tap the left or right of the road, swipe, or tap an answer below.
+  const jump = () => {
+    if (!g.started || g.over || me.jump > 0) return;
+    me.jump = TUN.jump;
+    tone([330, 660], { type: 'triangle', step: 0.05, gain: 0.05 });
+  };
+  // Tap the left or right of the road, swipe sideways or up, or tap an answer below.
   let swipe = null;
   st.canvas.addEventListener('pointerdown', (e) => { swipe = { x: e.clientX, y: e.clientY }; });
   st.canvas.addEventListener('pointerup', (e) => {
     if (!swipe) return;
     const dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
     swipe = null;
+    if (dy < -30 && -dy > Math.abs(dx)) return jump();
     if (Math.abs(dx) > 30) return goLane(me.lane + Math.sign(dx));
     const r = st.canvas.getBoundingClientRect();
     goLane(me.lane + (e.clientX - r.left < r.width / 2 ? -1 : 1));
   });
+  st.box.querySelector('.arc-jump').addEventListener('click', jump);
   st.legend.addEventListener('click', (e) => {
     const b = e.target.closest('.arc-opt');
     if (b) goLane(Number(b.dataset.at));
@@ -599,69 +650,74 @@ export function runTunnel(app, courses, done) {
     if (/^[1-3]$/.test(e.key)) goLane(Number(e.key) - 1);
     else if (e.key === 'ArrowLeft') goLane(me.lane - 1);
     else if (e.key === 'ArrowRight') goLane(me.lane + 1);
+    else if (e.key === 'ArrowUp' || e.key === ' ' || e.key === 'w') jump();
     else return;
     e.preventDefault();
   };
   addEventListener('keydown', onKey);
 
-  // Perspective: distance d (0 at the runner) to a point on the screen.
+  // Perspective: distance d (0 at the runner) to a point on the screen; far parts bend.
   const view = () => {
     const { w, h } = size;
     return { w, h, horizon: h * 0.28, bottom: h - 60, half: w * 0.48 };
   };
+  const bendNow = () => zone().bend * Math.sin(g.dist * 0.04) * size.w * 0.0025;
   const project = (d, laneX) => {
     const v = view();
     const s = TUN.focal / (TUN.focal + Math.max(-1, d));
-    return { s, y: v.horizon + (v.bottom - v.horizon) * s, x: v.w / 2 + (laneX - 1) * (v.half * 2 / 3) * s };
+    const bend = bendNow() * Math.max(0, d) ** 2 * s;
+    return { s, y: v.horizon + (v.bottom - v.horizon) * s, x: v.w / 2 + (laneX - 1) * (v.half * 2 / 3) * s + bend };
   };
 
   function drawRoad() {
     const v = view();
+    const z = zone();
     const sky = ctx.createLinearGradient(0, 0, 0, v.horizon);
-    sky.addColorStop(0, '#0f0524');
-    sky.addColorStop(1, '#4c1d95');
+    sky.addColorStop(0, z.sky[0]);
+    sky.addColorStop(1, z.sky[1]);
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, v.w, v.horizon);
-    // a striped sun on the horizon
+    // a striped sun on the horizon, drifting with the bend
+    const sunX = v.w / 2 + bendNow() * TUN.far * 3;
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, v.w, v.horizon);
     ctx.clip();
     const sun = ctx.createLinearGradient(0, v.horizon - 70, 0, v.horizon);
-    sun.addColorStop(0, '#fde047');
-    sun.addColorStop(1, '#f472b6');
+    sun.addColorStop(0, z.sun[0]);
+    sun.addColorStop(1, z.sun[1]);
     ctx.fillStyle = sun;
     ctx.beginPath();
-    ctx.arc(v.w / 2, v.horizon, 62, Math.PI, 0);
+    ctx.arc(sunX, v.horizon, 62, Math.PI, 0);
     ctx.fill();
-    ctx.fillStyle = '#2e1065';
-    for (let k = 0; k < 5; k++) ctx.fillRect(v.w / 2 - 70, v.horizon - 10 - k * 11, 140, 2 + k * 0.6);
+    ctx.fillStyle = z.sky[0];
+    for (let k = 0; k < 5; k++) ctx.fillRect(sunX - 70, v.horizon - 10 - k * 11, 140, 2 + k * 0.6);
     ctx.restore();
-    ctx.fillStyle = '#12002b';
+    ctx.fillStyle = z.ground;
     ctx.fillRect(0, v.horizon, v.w, v.h - v.horizon);
-    // the road and its moving grid
-    const far = project(TUN.far, -0.5);
-    const farR = project(TUN.far, 2.5);
-    const near = project(-0.6, -0.5);
-    const nearR = project(-0.6, 2.5);
-    ctx.fillStyle = '#1e0b3a';
+    // the road as strips, so it can bend, and its moving grid
+    const step = 2;
+    ctx.fillStyle = z.road;
     ctx.beginPath();
-    ctx.moveTo(far.x, far.y);
-    ctx.lineTo(farR.x, farR.y);
-    ctx.lineTo(nearR.x, nearR.y);
-    ctx.lineTo(near.x, near.y);
+    const left = [];
+    const right = [];
+    for (let d = TUN.far; d >= -0.6; d -= 1) {
+      left.push(project(d, -0.5));
+      right.push(project(d, 2.5));
+    }
+    [...left, ...right.reverse()].forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.fill();
-    ctx.strokeStyle = 'rgb(232 121 249 / 0.55)';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = `rgb(${z.grid} / 0.55)`;
+    ctx.lineWidth = turbo() ? 2.5 : 1.5;
     for (let k = 0; k <= 3; k++) {
-      const a = project(TUN.far, k - 0.5);
-      const b = project(-0.6, k - 0.5);
       ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
+      for (let d = TUN.far; d >= -0.6; d -= 1) {
+        const p = project(d, k - 0.5);
+        if (d === TUN.far) ctx.moveTo(p.x, p.y);
+        else ctx.lineTo(p.x, p.y);
+      }
       ctx.stroke();
     }
-    const step = 2;
     for (let d = step - (g.dist % step); d < TUN.far; d += step) {
       const a = project(d, -0.5);
       const b = project(d, 2.5);
@@ -672,6 +728,19 @@ export function runTunnel(app, courses, done) {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
+    // turbo: speed lines from the horizon
+    if (turbo()) {
+      ctx.strokeStyle = 'rgb(255 255 255 / 0.35)';
+      ctx.lineWidth = 2;
+      for (let k = 0; k < 14; k++) {
+        const a = (k / 14) * Math.PI * 2 + g.t * 0.7;
+        const r0 = 40 + ((g.t * 600 + k * 97) % 260);
+        ctx.beginPath();
+        ctx.moveTo(v.w / 2 + Math.cos(a) * r0, v.horizon + Math.sin(a) * r0 * 0.6);
+        ctx.lineTo(v.w / 2 + Math.cos(a) * (r0 + 40), v.horizon + Math.sin(a) * (r0 + 40) * 0.6);
+        ctx.stroke();
+      }
+    }
   }
 
   function drawGate(gt) {
@@ -720,8 +789,11 @@ export function runTunnel(app, courses, done) {
     ctx.globalAlpha = 1;
   }
 
+  const blockLane = (t) => (t.moving ? 1 + Math.sin(g.t * 1.6 + t.phase) : t.lane);
+
   function drawThing(t) {
-    const p = project(t.d, t.lane);
+    const lane = t.kind === 'block' ? blockLane(t) : t.lane ?? 1;
+    const p = project(t.d, lane);
     if (p.s < 0.1) return;
     ctx.globalAlpha = Math.min(1, p.s * 2);
     if (t.kind === 'coin') {
@@ -732,11 +804,35 @@ export function runTunnel(app, courses, done) {
       ctx.ellipse(p.x, p.y - 18 * p.s, 11 * p.s * Math.abs(Math.cos(g.t * 4)) + 2, 11 * p.s, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
+    } else if (t.kind === 'power') {
+      const s = 30 * p.s;
+      ctx.fillStyle = 'rgb(255 255 255 / 0.18)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - s - Math.sin(g.t * 5) * 4 * p.s, s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = `${Math.round(s * 1.2)}px system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(POWERS[t.power].icon, p.x, p.y - s - Math.sin(g.t * 5) * 4 * p.s);
+    } else if (t.kind === 'barrier') {
+      // a low fence over two or three lanes: jump it
+      const laneW = (view().half * 2 / 3) * p.s;
+      const hh = 26 * p.s;
+      for (const l of t.lanes) {
+        const c = project(t.d, l);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(c.x - laneW / 2 + 4, c.y - hh, laneW - 8, hh * 0.45);
+        ctx.fillStyle = '#fff';
+        for (let k = 0; k < 3; k++) ctx.fillRect(c.x - laneW / 2 + 4 + (k + 0.3) * (laneW - 8) / 3, c.y - hh, (laneW - 8) / 7, hh * 0.45);
+        ctx.fillStyle = '#7f1d1d';
+        ctx.fillRect(c.x - laneW / 2 + 8, c.y - hh * 0.55, 4 * p.s, hh * 0.55);
+        ctx.fillRect(c.x + laneW / 2 - 12, c.y - hh * 0.55, 4 * p.s, hh * 0.55);
+      }
     } else {
       const s = 44 * p.s;
-      ctx.fillStyle = '#f97316';
+      ctx.fillStyle = t.moving ? '#a855f7' : '#f97316';
       ctx.fillRect(p.x - s / 2, p.y - s, s, s);
-      ctx.strokeStyle = '#fed7aa';
+      ctx.strokeStyle = t.moving ? '#e9d5ff' : '#fed7aa';
       ctx.lineWidth = 2;
       ctx.strokeRect(p.x - s / 2, p.y - s, s, s);
     }
@@ -745,11 +841,21 @@ export function runTunnel(app, courses, done) {
 
   function drawRunner() {
     const p = project(0, me.x);
-    const y = p.y - 6;
+    const air = me.jump > 0 ? Math.sin((1 - me.jump / TUN.jump) * Math.PI) * 46 : 0;
+    const y = p.y - 6 - air;
+    // shadow on the road
+    ctx.fillStyle = 'rgb(0 0 0 / 0.35)';
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + 4, 16 - air / 6, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (turbo()) {
+      ctx.fillStyle = 'rgb(250 204 21 / 0.35)';
+      ctx.fillRect(p.x - 8, y + 10, 16, 40);
+    }
     ctx.save();
     ctx.translate(p.x, y);
     ctx.rotate((me.lane - me.x) * 0.5);
-    ctx.shadowColor = '#22d3ee';
+    ctx.shadowColor = turbo() ? '#facc15' : '#22d3ee';
     ctx.shadowBlur = 20;
     ctx.fillStyle = '#ecfeff';
     ctx.beginPath();
@@ -761,7 +867,30 @@ export function runTunnel(app, courses, done) {
     ctx.fill();
     ctx.fillStyle = `rgb(34 211 238 / ${0.5 + Math.random() * 0.5})`;
     ctx.fillRect(-10, 8, 20, 4 + Math.random() * 6);
+    if (g.shield) {
+      ctx.strokeStyle = 'rgb(147 197 253 / 0.8)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, -6, 30, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     ctx.restore();
+  }
+
+  function drawBanner() {
+    if (g.banner <= 0) return;
+    const a = Math.min(1, g.banner);
+    ctx.globalAlpha = a;
+    ctx.font = '900 26px Nunito, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgb(0 0 0 / 0.6)';
+    const text = `Strefa ${g.zone + 1}: ${zone().name}`;
+    ctx.strokeText(text, size.w / 2, size.h * 0.42);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(text, size.w / 2, size.h * 0.42);
+    ctx.globalAlpha = 1;
   }
 
   update();
@@ -772,31 +901,56 @@ export function runTunnel(app, courses, done) {
 
   run(app, (dt) => {
     g.t += dt;
+    g.banner = Math.max(0, g.banner - dt);
     if (g.started && !g.over) {
       g.slow = Math.max(0, g.slow - dt);
-      const v = g.speed * (g.slow ? 0.45 : 1);
+      me.jump = Math.max(0, me.jump - dt);
+      if (g.magnet > 0 || g.slowmo > 0) {
+        const before = `${Math.ceil(g.magnet)}|${Math.ceil(g.slowmo)}`;
+        g.magnet = Math.max(0, g.magnet - dt);
+        g.slowmo = Math.max(0, g.slowmo - dt);
+        if (before !== `${Math.ceil(g.magnet)}|${Math.ceil(g.slowmo)}`) update();
+      }
+      const v = g.speed * (g.slow ? 0.45 : 1) * (g.slowmo > 0 ? 0.6 : 1) * (turbo() ? 1.15 : 1);
       g.dist += v * dt;
       me.x += (me.lane - me.x) * Math.min(1, dt * 14);
+      const lane = Math.round(me.x);
+      const at = project(0, lane);
       for (const t of things) {
         t.d -= v * dt;
+        // the magnet pulls coins from every lane a little ahead
+        if (t.kind === 'coin' && !t.done && g.magnet > 0 && t.d < 3) t.lane = lane;
         if (t.done || t.d > 0.25) continue;
         t.done = true;
-        const lane = Math.round(me.x);
+        const air = me.jump > 0.12 && me.jump < TUN.jump - 0.08;
         if (t.kind === 'coin' && lane === t.lane) {
           g.coins++;
-          g.score += 20;
-          fx.text(project(0, lane).x, project(0, lane).y - 50, '+20', '#fde047');
+          g.score += turbo() ? 40 : 20;
+          fx.text(at.x, at.y - 50, turbo() ? '+40' : '+20', '#fde047');
           tone([1320], { length: 0.05, gain: 0.05 });
           update();
-        } else if (t.kind === 'block' && lane === t.lane) {
-          fx.burst(project(0, lane).x, project(0, lane).y - 20, ['#f97316', '#fde047'], 20, 220);
+        } else if (t.kind === 'power' && lane === t.lane) {
+          const pw = POWERS[t.power];
+          if (t.power === 'shield') g.shield = true;
+          else g[t.power === 'magnet' ? 'magnet' : 'slowmo'] = pw.time;
+          fx.text(at.x, at.y - 70, `${pw.icon} ${pw.name}!`, '#86efac', true);
+          tone([660, 880, 1320], { step: 0.06 });
+          update();
+        } else if (t.kind === 'block' && lane === Math.round(blockLane(t)) && !air) {
+          fx.burst(at.x, at.y - 20, ['#f97316', '#fde047'], 20, 220);
           hurt('Bum! Blok!');
+        } else if (t.kind === 'barrier' && t.lanes.includes(lane) && !air) {
+          fx.burst(at.x, at.y - 20, ['#ef4444', '#fff'], 20, 220);
+          hurt('Płotek! Skacz!');
+        } else if ((t.kind === 'block' || t.kind === 'barrier') && air) {
+          g.score += 30;
+          fx.text(at.x, at.y - 80, 'Skok! +30', '#a5f3fc');
+          update();
         } else if (t.kind === 'gate') {
           const i = t.panels[lane];
-          const at = project(0, lane);
           if (i === t.q.answer) {
             // Quick is when the lane was picked; staying put without a pick earns no speed bonus.
-            const points = answerPoints(t.q.options.length, ((me.chose ?? g.t) - shown) * 1000, g.streak);
+            const points = answerPoints(t.q.options.length, ((me.chose ?? g.t) - shown) * 1000, g.streak) * (turbo() ? 2 : 1);
             g.streak++;
             g.right++;
             g.score += points;
@@ -804,6 +958,7 @@ export function runTunnel(app, courses, done) {
             sfx.right(g.streak);
             fx.burst(at.x, at.y - 40, LANE_COLORS, 30, 280);
             fx.text(at.x, at.y - 70, `+${points}`, '#fde047', g.streak >= 3);
+            if (g.streak === TUN.turboAt) fx.text(size.w / 2, size.h * 0.5, 'TURBO!', '#facc15', true);
           } else {
             g.mistakes.push({ q: t.q.q, answer: t.q.options[t.q.answer] });
             fx.burst(at.x, at.y - 40, ['#ef4444', '#f87171'], 24, 240);
@@ -819,13 +974,18 @@ export function runTunnel(app, courses, done) {
     for (const t of [...things].sort((a, b) => b.d - a.d)) {
       if (t.d < -0.6) continue;
       if (t.kind === 'gate') drawGate(t);
-      else if (!t.done || t.kind === 'block') drawThing(t);
+      else if (!t.done || t.kind === 'block' || t.kind === 'barrier') drawThing(t);
     }
     if (!g.over) drawRunner();
     if (g.slow) {
       ctx.fillStyle = `rgb(239 68 68 / ${g.slow * 0.3})`;
       ctx.fillRect(0, 0, size.w, size.h);
     }
+    if (g.slowmo > 0) {
+      ctx.fillStyle = 'rgb(56 189 248 / 0.08)';
+      ctx.fillRect(0, 0, size.w, size.h);
+    }
+    drawBanner();
     fx.step(ctx, dt);
   });
 }

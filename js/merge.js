@@ -142,7 +142,7 @@ const GROUP_PICK = {
   // One league: the one joined first (the other device hands its friends over), and the
   // newer week result, seen when seen on either device.
   friends: (l, r) => {
-    if (!l || !r) return null; // left on one device while the other changed: leaving wins
+    if (!l || !r) return l ?? r; // sync never takes a league away
     if (l.code !== r.code) return (r.joined ?? 0) < (l.joined ?? 0) || ((r.joined ?? 0) === (l.joined ?? 0) && r.code < l.code) ? r : l;
     const lw = l.result?.week ?? '';
     const rw = r.result?.week ?? '';
@@ -173,7 +173,7 @@ export function mergeData(local, remote, base) {
     else if (!(k in remote)) out[k] = l;
     else if (!(k in local)) out[k] = r;
     else if (hash(l) === hash(r)) out[k] = l;
-    else if (!base) out[k] = k === 'games' || (['friends', 'fbAuth', 'classroom'].includes(k) && l && r) ? GROUP_PICK[k](l, r) : r ?? l;
+    else if (!base || !(k in (base.groups ?? {}))) out[k] = k === 'games' || (['friends', 'fbAuth', 'classroom'].includes(k) && l && r) ? GROUP_PICK[k](l, r) : r ?? l;
     else if (hash(l) === base.groups?.[k]) out[k] = r;
     else if (hash(r) === base.groups?.[k]) out[k] = l;
     else out[k] = (GROUP_PICK[k] ?? ((a) => a))(l, r);
