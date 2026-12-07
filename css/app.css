@@ -816,4 +816,9 @@ h2 { font-weight: 800; }
 /* Pasting a chatbot answer part by part */
 .parse-ok { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--ok-bg); }
 .parse-ok p { margin: 2px 0; }
-.file-btn { margin-top: 8px; cursor: pointer; }
+.step-card .file-btn { margin-top: 8px; }
+.file-btn { cursor: pointer; }
+/* File pickers: no type filter (Android greys out .json files it cannot classify) and not
+   display:none, which some mobile browsers refuse to open from the label. */
+.file-btn { position: relative; overflow: hidden; }
+.file-input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }

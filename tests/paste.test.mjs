@@ -76,6 +76,23 @@ await page.waitForSelector('.parse-ok');
 c = await courseOf(page, 2);
 check(c.items.length === 72 && c.lessons.length === 8, 'answer loaded from a file');
 
+// Files a chat saves: parts one after another without fences, or a list of parts.
+// The picker has no type filter, since Android greys out .json files it cannot classify.
+check(await page.$eval('input[type=file]', (i) => !i.accept && getComputedStyle(i).display !== 'none'), 'file picker accepts any file and is tappable');
+const raw = (obj) => JSON.stringify(obj, null, 2);
+const files = {
+  'czesci.json': [raw({ lessons: set.lessons }), ...chunk(set.tasks, 12).map((tasks) => raw({ tasks }))].join('\n\n'),
+  'lista.json': JSON.stringify([{ lessons: set.lessons }, ...chunk(set.tasks, 12).map((tasks) => ({ tasks }))]),
+};
+for (const [name, text] of Object.entries(files)) {
+  await newCourse(page, `Plik ${name}`);
+  await page.setInputFiles('input[type=file]', { name, mimeType: 'application/octet-stream', buffer: Buffer.from(text) });
+  await page.waitForSelector('.parse-ok');
+  const n = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.length - 1);
+  c = await courseOf(page, n);
+  check(c.items.length === 72 && c.lessons.length === 8, `${name}: ${c.items.length} tasks, ${c.lessons.length} lessons`);
+}
+
 console.log('errors', JSON.stringify(errors));
 await b.close();
 if (errors.length) process.exit(1);

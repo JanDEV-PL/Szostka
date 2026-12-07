@@ -283,7 +283,9 @@ export function validateLesson(raw) {
  * the results are merged.
  */
 export function parseTasks(text) {
-  const blocks = String(text || '').split(/```(?:json)?/i).filter((_, i) => i % 2 === 1).filter((b) => /[[{]/.test(b));
+  let blocks = String(text || '').split(/```(?:json)?/i).filter((_, i) => i % 2 === 1).filter((b) => /[[{]/.test(b));
+  // Parts without fences (typical in a file the chat saved): one JSON object after another.
+  if (blocks.length <= 1) blocks = topLevelValues(blocks[0] ?? String(text || ''));
   if (blocks.length <= 1) return parseOne(text);
   const out = { tasks: [], lessons: [], errors: [], meta: {}, truncated: false };
   let firstError = null;
@@ -305,8 +307,40 @@ export function parseTasks(text) {
   return out;
 }
 
+/**
+ * Splits text into its top-level JSON values ({…} {…} …), ignoring anything in between.
+ * An unfinished last value is kept, so a cut-off answer can still be salvaged.
+ */
+function topLevelValues(text) {
+  const out = [];
+  let depth = 0;
+  let start = -1;
+  let inStr = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inStr) {
+      if (ch === '\\') i++;
+      else if (ch === '"') inStr = false;
+    } else if (ch === '"') {
+      if (depth > 0) inStr = true;
+    } else if (ch === '{' || ch === '[') {
+      if (depth++ === 0) start = i;
+    } else if ((ch === '}' || ch === ']') && depth > 0 && --depth === 0) {
+      out.push(text.slice(start, i + 1));
+      start = -1;
+    }
+  }
+  if (depth > 0 && start >= 0) out.push(text.slice(start));
+  return out;
+}
+
+/** [{ lessons }, { tasks }, …]: a list of parts rather than a list of tasks. */
+const isPartList = (data) => Array.isArray(data) && data.length > 0
+  && data.every((x) => x && typeof x === 'object' && !Array.isArray(x) && !x.type && (Array.isArray(x.tasks) || Array.isArray(x.lessons)));
+
 function parseOne(text) {
-  const data = extractJson(text);
+  let data = extractJson(text);
+  if (isPartList(data)) data = { lessons: data.flatMap((x) => x.lessons ?? []), tasks: data.flatMap((x) => x.tasks ?? []) };
   const found = Array.isArray(data) ? data : data.tasks ?? data.zadania ?? data.items;
   const list = Array.isArray(found) ? found : [];
   const rawLessons = Array.isArray(data) ? [] : data.lessons ?? data.lekcje ?? [];

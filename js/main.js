@@ -428,7 +428,7 @@ function viewAddTasks(id, kind) {
         <textarea class="paste" rows="7" placeholder='Wklej tutaj blok z odpowiedzi czatu (zaczyna się od { "lessons": … albo { "tasks": …)' aria-label="Odpowiedź czatu"></textarea>
         <div class="parse-result" aria-live="polite"></div>
         <button class="btn btn-primary btn-wide" data-act="parse">${lessonsOnly ? 'Wczytaj lekcje' : 'Wczytaj zadania'}</button>
-        <label class="btn btn-ghost btn-wide file-btn">📄 Wczytaj z pliku<input type="file" accept=".json,.txt,application/json,text/plain" data-change="file" hidden></label>
+        <label class="btn btn-ghost btn-wide file-btn">📄 Wczytaj z pliku<input type="file" class="file-input" data-change="file"></label>
       </section>
     </main>`, {
     copy: async () => toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.'),
@@ -931,7 +931,7 @@ function viewSettings() {
         <p class="muted small">Postępy są zapisane tylko na tym telefonie. Zrób kopię przed zmianą telefonu albo czyszczeniem danych przeglądarki.</p>
         <div class="row-links">
           <button class="btn btn-ghost" data-act="backup">💾 Zapisz kopię</button>
-          <label class="btn btn-ghost">📂 Wczytaj kopię<input type="file" accept=".json,application/json" hidden data-restore></label>
+          <label class="btn btn-ghost file-btn">📂 Wczytaj kopię<input type="file" class="file-input" data-restore></label>
         </div>
         <button class="btn btn-danger btn-wide" data-act="reset">Usuń wszystkie dane</button>
       </section>
