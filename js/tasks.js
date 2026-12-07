@@ -27,7 +27,7 @@ const EXAMPLE = `{
   ],
   "tasks": [
     { "type": "flashcard", "q": "Co to jest fotosynteza?", "answer": "Proces, w którym rośliny wytwarzają glukozę z CO₂ i wody przy udziale światła.", "difficulty": 1, "concept": "Fotosynteza", "explain": "Foto = światło, synteza = tworzenie." },
-    { "type": "choice", "q": "Gdzie zachodzi fotosynteza?", "options": ["W mitochondriach", "W chloroplastach", "W jądrze komórkowym", "W rybosomach"], "answer": 1, "difficulty": 1, "concept": "Fotosynteza", "explain": "Chloroplasty zawierają chlorofil." },
+    { "type": "choice", "q": "Gdzie zachodzi fotosynteza?", "options": ["W mitochondriach", "W chloroplastach", "W jądrze komórkowym", "W rybosomach"], "answer": 1, "difficulty": 1, "concept": "Fotosynteza", "explain": "Chloroplasty zawierają chlorofil.", "hint": "Fotosynteza potrzebuje zielonego barwnika, który pochłania światło. Pomyśl, w którym organellum go znajdziesz." },
     { "type": "truefalse", "q": "Produktem ubocznym fotosyntezy jest tlen.", "answer": true, "difficulty": 1, "concept": "Fotosynteza", "explain": "Tlen pochodzi z rozkładu wody." },
     { "type": "cloze", "q": "Zielony barwnik roślin to ___.", "accept": ["chlorofil"], "difficulty": 2, "concept": "Barwniki", "explain": "Chloros (gr.) = zielony." },
     { "type": "match", "q": "Połącz organellum z funkcją", "pairs": [["Mitochondrium", "Oddychanie komórkowe"], ["Chloroplast", "Fotosynteza"], ["Rybosom", "Synteza białek"]], "difficulty": 2, "concept": "Organella", "explain": "" },
@@ -98,6 +98,7 @@ ${existingList(course)}
 - W "match" każdy element po prawej stronie ma być inny (bez powtórek typu dwa razy „Jonowe”).
 - "order" tylko wtedy, gdy kolejność jest jednoznaczna (etapy procesu, chronologia). Podaj elementy w POPRAWNEJ kolejności — aplikacja sama je wymiesza.
 - "explain": 1–2 zdania wyjaśnienia albo skojarzenie/mnemotechnika ułatwiająca zapamiętanie.
+- "hint": 1–3 zdania, które tłumaczą temat zadania (pojęcie, regułę, wzór, jak do tego dojść), ale NIE podają odpowiedzi. Uczeń widzi je po kliknięciu „?”, zanim odpowie.
 - Wzory pisz zwykłym tekstem (np. a² + b² = c², √2, H₂O), bez LaTeX-a.
 - Trzymaj się materiału i nie wymyślaj faktów. Jeśli materiał jest skąpy, uzupełnij go standardową wiedzą szkolną.
 ${OUTPUT_RULES(n)}
@@ -222,6 +223,8 @@ export function validateTask(raw) {
     concept: str(raw.concept ?? raw.zagadnienie).slice(0, 60),
     explain: str(raw.explain ?? raw.explanation ?? raw.wyjasnienie),
   };
+  const hint = str(raw.hint ?? raw.podpowiedz ?? raw.wskazowka);
+  if (hint) base.hint = hint;
 
   switch (type) {
     case 'flashcard': {

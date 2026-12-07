@@ -75,7 +75,7 @@ await page.click('text=＋ Odpowiedź');
 await opts.nth(2).fill('Fluor');
 await page.check('[data-rows=options] .row >> nth=2 >> input[type=radio]');
 await page.fill('input[name=concept]', 'Elektroujemność');
-await page.check('input[name=difficulty][value="2"]');
+await page.click('.seg-control label:has(input[name=difficulty][value="2"])');
 await page.screenshot({ path: `${OUT}/e02-new-choice.png`, fullPage: true });
 await page.click('text=Zapisz');
 await page.waitForSelector('.toast:has-text("Dodano")');

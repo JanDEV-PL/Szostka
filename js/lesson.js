@@ -112,6 +112,8 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
       return;
     }
     if (act === 'theory') return theoryDone();
+    if (act === 'help') return openHelp();
+    if (act === 'help-close') return root.querySelector('.q-sheet')?.close();
     if (act === 'mine') return acceptMine();
     if (act.startsWith('rate:')) return grade(Number(act.slice(5)), { selfGraded: true });
   };
@@ -197,9 +199,10 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
       <div class="ex-meta">
         <span class="chip" style="--chip:${courseColor(entry.course)}">${esc(entry.course.subject)}</span>
         ${tag ? `<span class="chip chip-soft">${tag}</span>` : ''}
+        ${!exam && !entry.intro && helpFor(entry) ? '<button class="q-help" data-l="help" aria-label="Wytłumacz temat" title="Wytłumacz temat">?</button>' : ''}
       </div>
       <div class="ex" data-type="${shown.type}">${ex.render(shown)}</div>`;
-    current = { entry, ex, started: Date.now(), ctl: null };
+    current = { entry, ex, started: Date.now(), ctl: null, helped: false };
     current.ctl = ex.bind(body.querySelector('.ex'), shown, {
       ready: (ok) => {
         const b = foot.querySelector('[data-l="check"]');
@@ -211,6 +214,33 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     foot.className = 'lesson-foot';
     foot.innerHTML = ex.footer ? ex.footer(shown) : `<button class="btn btn-primary btn-wide" data-l="check" disabled>Sprawdź</button>`;
     body.querySelector('[autofocus]')?.focus();
+  }
+
+  /** What "?" shows for a task: its own hint and the lesson of its concept. */
+  function helpFor(entry) {
+    const lessons = lessonsFor(entry.course, entry.item.concept || 'Ogólne');
+    return entry.item.hint || lessons.length ? { hint: entry.item.hint, lessons } : null;
+  }
+
+  function openHelp() {
+    if (phase !== 'answer' || !current) return;
+    const help = helpFor(current.entry);
+    if (!help) return;
+    current.helped = true;
+    root.querySelector('.q-sheet')?.remove();
+    const many = help.hint && help.lessons.length;
+    root.insertAdjacentHTML('beforeend', `
+      <dialog class="sheet q-sheet" aria-label="Wytłumaczenie tematu">
+        <div class="q-sheet-body">
+          ${help.hint ? `<section class="q-hint"><b>💡 O co chodzi w tym zadaniu</b>${richText(help.hint)}</section>` : ''}
+          ${help.lessons.length ? `<details class="q-lesson" ${many ? '' : 'open'}><summary>📖 Lekcja: ${esc(help.lessons[0].title)}</summary>${help.lessons.map(theoryHtml).join('')}</details>` : ''}
+          <button class="btn btn-primary btn-wide" data-l="help-close">Wracam do zadania</button>
+        </div>
+      </dialog>`);
+    const sheet = root.querySelector('.q-sheet');
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+    sheet.addEventListener('close', () => sheet.remove());
+    sheet.showModal();
   }
 
   function showTheory(entry) {
@@ -255,6 +285,9 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     let r = rating;
     // A correct answer that took ages is a shaky memory, not a solid one.
     if (r === 2 && !verdict.selfGraded && seconds > Math.max(25, taskCost(item) * 3)) r = 1;
+    // Right after reading the explanation: good, but not yet from memory.
+    const helped = current.helped && !verdict.selfGraded;
+    if (r === 2 && helped) r = 1;
     const correct = r > 0;
     const first = !firstResult.has(item.id);
     spent += seconds;
@@ -289,7 +322,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
       doneCount++;
     }
     updateProgress();
-    feedback(correct, verdict, item, r);
+    feedback(correct, { ...verdict, helped }, item, r);
     sound(correct);
   }
 
@@ -363,7 +396,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     foot.className = `lesson-foot fb ${correct ? 'fb-ok' : 'fb-bad'}`;
     foot.innerHTML = `
       <div class="fb-text" role="status">
-        <strong>${!correct ? 'Nie tym razem' : rating < 2 ? (verdict.note ? pickOf(ALMOST) : 'Dobrze, ale powoli 🐢') : verdict.note ? 'Dobrze!' : pickOf(PRAISE)}</strong>
+        <strong>${!correct ? 'Nie tym razem' : rating < 2 ? (verdict.note ? pickOf(ALMOST) : verdict.helped ? 'Dobrze, z podpowiedzią 💡' : 'Dobrze, ale powoli 🐢') : verdict.note ? 'Dobrze!' : pickOf(PRAISE)}</strong>
         ${!correct && verdict.solution ? `<p>Poprawnie: <b>${verdict.solution}</b></p>` : ''}
         ${note}${explain}
       </div>

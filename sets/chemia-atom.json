@@ -110,7 +110,8 @@
       "answer": "Z protonów i neutronów (w jądrze) oraz elektronów (wokół jądra).",
       "difficulty": 1,
       "concept": "Budowa atomu",
-      "explain": "Jądro w środku, elektrony dookoła."
+      "explain": "Jądro w środku, elektrony dookoła.",
+      "hint": "Atom ma dwie części: malutkie, ciężkie jądro w środku i chmurę lekkich cząstek wokół niego. W jądrze są dwa rodzaje cząstek, a wokół jądra krąży trzeci."
     },
     {
       "type": "match",
@@ -131,7 +132,8 @@
       ],
       "difficulty": 1,
       "concept": "Budowa atomu",
-      "explain": "Proton – Plus, Neutron – Neutralny."
+      "explain": "Proton – Plus, Neutron – Neutralny.",
+      "hint": "Proton ma ładunek dodatni, elektron ujemny, a nazwa neutronu pochodzi od słowa „neutralny”."
     },
     {
       "type": "choice",
@@ -145,7 +147,8 @@
       "answer": 0,
       "difficulty": 1,
       "concept": "Budowa atomu",
-      "explain": "Elektrony są poza jądrem, w chmurze elektronowej."
+      "explain": "Elektrony są poza jądrem, w chmurze elektronowej.",
+      "hint": "Atom przypomina Układ Słoneczny: ciężkie jądro jest w środku, a lekkie cząstki krążą wokół niego. Pomyśl, które cząstki tworzą to centrum."
     },
     {
       "type": "choice",
@@ -159,7 +162,8 @@
       "answer": 0,
       "difficulty": 1,
       "concept": "Budowa atomu",
-      "explain": "Neutron jest neutralny."
+      "explain": "Neutron jest neutralny.",
+      "hint": "Nazwa jednej z cząstek pochodzi od słowa „neutralny”, czyli bez ładunku."
     },
     {
       "type": "cloze",
@@ -170,7 +174,8 @@
       ],
       "difficulty": 2,
       "concept": "Budowa atomu",
-      "explain": "Nucleus (łac.) = jądro, a nukleony to cząstki jądra."
+      "explain": "Nucleus (łac.) = jądro, a nukleony to cząstki jądra.",
+      "hint": "Cząstki jądra mają wspólną nazwę od łacińskiego „nucleus”, czyli jądro."
     },
     {
       "type": "truefalse",
@@ -178,7 +183,8 @@
       "answer": true,
       "difficulty": 1,
       "concept": "Budowa atomu",
-      "explain": "Ładunki +1 i −1 się równoważą."
+      "explain": "Ładunki +1 i −1 się równoważą.",
+      "hint": "Ładunki dodatnie i ujemne się znoszą. Obojętny atom ma tyle samo cząstek dodatnich i ujemnych."
     },
     {
       "type": "truefalse",
@@ -186,7 +192,8 @@
       "answer": false,
       "difficulty": 2,
       "concept": "Budowa atomu",
-      "explain": "Elektron jest ok. 1836 razy lżejszy od protonu."
+      "explain": "Elektron jest ok. 1836 razy lżejszy od protonu.",
+      "hint": "Proton i neutron mają masę około 1 u, a elektron jest prawie 2000 razy lżejszy."
     },
     {
       "type": "choice",
@@ -200,7 +207,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Budowa atomu",
-      "explain": "Protony i neutrony są dużo cięższe od elektronów."
+      "explain": "Protony i neutrony są dużo cięższe od elektronów.",
+      "hint": "Protony i neutrony są prawie 2000 razy cięższe od elektronów. Pomyśl, gdzie te ciężkie cząstki się znajdują."
     },
     {
       "type": "flashcard",
@@ -208,7 +216,8 @@
       "answer": "Liczbę protonów w jądrze (w atomie także liczbę elektronów).",
       "difficulty": 1,
       "concept": "Liczba atomowa i masowa",
-      "explain": "Z to numer pierwiastka w układzie okresowym."
+      "explain": "Z to numer pierwiastka w układzie okresowym.",
+      "hint": "Liczba atomowa Z jest zapisana w układzie okresowym przy każdym pierwiastku. To ona mówi, jaki to pierwiastek, bo liczy jeden rodzaj cząstek w jądrze."
     },
     {
       "type": "flashcard",
@@ -216,7 +225,8 @@
       "answer": "Liczbę nukleonów, czyli protonów i neutronów razem.",
       "difficulty": 1,
       "concept": "Liczba atomowa i masowa",
-      "explain": "A jest zawsze większa lub równa Z."
+      "explain": "A jest zawsze większa lub równa Z.",
+      "hint": "Liczba masowa A mówi, ile cząstek jest w jądrze, bo prawie cała masa atomu jest właśnie w jądrze."
     },
     {
       "type": "cloze",
@@ -230,7 +240,8 @@
       ],
       "difficulty": 2,
       "concept": "Liczba atomowa i masowa",
-      "explain": "Wszystkie nukleony minus protony = neutrony."
+      "explain": "Wszystkie nukleony minus protony = neutrony.",
+      "hint": "A to liczba wszystkich cząstek w jądrze, a Z to liczba protonów. Pomyśl, co zostaje, gdy od wszystkich odejmiesz protony."
     },
     {
       "type": "cloze",
@@ -241,7 +252,8 @@
       ],
       "difficulty": 1,
       "concept": "Liczba atomowa i masowa",
-      "explain": "W atomie liczba elektronów = Z."
+      "explain": "W atomie liczba elektronów = Z.",
+      "hint": "W obojętnym atomie liczba elektronów jest równa liczbie protonów, czyli liczbie atomowej Z."
     },
     {
       "type": "choice",
@@ -255,7 +267,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Liczba atomowa i masowa",
-      "explain": "23 − 11 = 12."
+      "explain": "23 − 11 = 12.",
+      "hint": "Liczba neutronów to N = A − Z. Liczba masowa A to górna liczba przy symbolu."
     },
     {
       "type": "choice",
@@ -269,7 +282,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Liczba atomowa i masowa",
-      "explain": "A = 17 + 18 = 35 (to izotop chloru ³⁵Cl)."
+      "explain": "A = 17 + 18 = 35 (to izotop chloru ³⁵Cl).",
+      "hint": "Liczba masowa A to suma protonów i neutronów, czyli wszystkich cząstek w jądrze."
     },
     {
       "type": "choice",
@@ -283,7 +297,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Liczba atomowa i masowa",
-      "explain": "Z = 20 to wapń (Ca)."
+      "explain": "Z = 20 to wapń (Ca).",
+      "hint": "Liczba protonów to liczba atomowa Z. Odszukaj w układzie okresowym pierwiastek o tym numerze."
     },
     {
       "type": "truefalse",
@@ -291,7 +306,8 @@
       "answer": false,
       "difficulty": 2,
       "concept": "Liczba atomowa i masowa",
-      "explain": "Decyduje liczba protonów, czyli Z."
+      "explain": "Decyduje liczba protonów, czyli Z.",
+      "hint": "Pierwiastek to atomy o takiej samej liczbie protonów. Atomy jednego pierwiastka mogą mieć różną liczbę neutronów (izotopy)."
     },
     {
       "type": "match",
@@ -316,7 +332,8 @@
       ],
       "difficulty": 3,
       "concept": "Liczba atomowa i masowa",
-      "explain": "Za każdym razem N = A − Z."
+      "explain": "Za każdym razem N = A − Z.",
+      "hint": "Dla każdego atomu policz N = A − Z: od górnej liczby przy symbolu odejmij liczbę atomową."
     },
     {
       "type": "order",
@@ -329,7 +346,8 @@
       ],
       "difficulty": 3,
       "concept": "Liczba atomowa i masowa",
-      "explain": "¹H: 0, ²H: 1, ⁴He: 2, ¹²C: 6 neutronów."
+      "explain": "¹H: 0, ²H: 1, ⁴He: 2, ¹²C: 6 neutronów.",
+      "hint": "Policz neutrony w każdym atomie: N = A − Z. Wodór ma Z = 1, hel Z = 2, węgiel Z = 6."
     },
     {
       "type": "flashcard",
@@ -337,7 +355,8 @@
       "answer": "Atomy tego samego pierwiastka o tej samej liczbie protonów, ale różnej liczbie neutronów.",
       "difficulty": 1,
       "concept": "Izotopy",
-      "explain": "Iso (gr.) = ten sam, topos = miejsce – to samo miejsce w układzie okresowym."
+      "explain": "Iso (gr.) = ten sam, topos = miejsce – to samo miejsce w układzie okresowym.",
+      "hint": "„Izo-” znaczy „taki sam”, a „topos” to miejsce. Izotopy zajmują to samo miejsce w układzie okresowym, ale coś w ich jądrach się różni."
     },
     {
       "type": "choice",
@@ -351,7 +370,8 @@
       "answer": 0,
       "difficulty": 1,
       "concept": "Izotopy",
-      "explain": "Protony i elektrony mają te same."
+      "explain": "Protony i elektrony mają te same.",
+      "hint": "Izotopy to ten sam pierwiastek, więc liczba protonów musi być taka sama. Zastanów się, która cząstka jądra może się różnić."
     },
     {
       "type": "match",
@@ -372,7 +392,8 @@
       ],
       "difficulty": 2,
       "concept": "Izotopy",
-      "explain": "Węgiel ma Z = 6, więc N = A − 6."
+      "explain": "Węgiel ma Z = 6, więc N = A − 6.",
+      "hint": "Węgiel ma Z = 6. Policz neutrony: N = A − Z, gdzie A to górna liczba przy symbolu."
     },
     {
       "type": "match",
@@ -393,7 +414,8 @@
       ],
       "difficulty": 2,
       "concept": "Izotopy",
-      "explain": "Wodór ma 1 proton, reszta to neutrony."
+      "explain": "Wodór ma 1 proton, reszta to neutrony.",
+      "hint": "Wodór ma Z = 1, czyli 1 proton. Policz neutrony ze wzoru N = A − Z."
     },
     {
       "type": "truefalse",
@@ -401,7 +423,8 @@
       "answer": true,
       "difficulty": 2,
       "concept": "Izotopy",
-      "explain": "Oba to węgiel, Z = 6."
+      "explain": "Oba to węgiel, Z = 6.",
+      "hint": "Oba atomy to węgiel. Pomyśl, co znaczy, że to ten sam pierwiastek, i co oznacza liczba atomowa."
     },
     {
       "type": "truefalse",
@@ -409,7 +432,8 @@
       "answer": true,
       "difficulty": 1,
       "concept": "Izotopy",
-      "explain": "Różne neutrony, więc różne A."
+      "explain": "Różne neutrony, więc różne A.",
+      "hint": "Izotopy mają tyle samo protonów, ale różną liczbę neutronów. Liczba masowa to suma protonów i neutronów."
     },
     {
       "type": "choice",
@@ -423,7 +447,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Izotopy",
-      "explain": "Izotop musi być tym samym pierwiastkiem, czyli chlorem."
+      "explain": "Izotop musi być tym samym pierwiastkiem, czyli chlorem.",
+      "hint": "Izotop tego samego pierwiastka ma ten sam symbol chemiczny, ale inną liczbę masową."
     },
     {
       "type": "choice",
@@ -437,7 +462,8 @@
       "answer": 0,
       "difficulty": 3,
       "concept": "Izotopy",
-      "explain": "W przyrodzie występuje mieszanina ³⁵Cl i ³⁷Cl."
+      "explain": "W przyrodzie występuje mieszanina ³⁵Cl i ³⁷Cl.",
+      "hint": "Chlor w przyrodzie to mieszanina izotopów ³⁵Cl i ³⁷Cl. Pomyśl, co wychodzi, gdy uwzględnisz, ile jest każdego z nich."
     },
     {
       "type": "order",
@@ -450,7 +476,8 @@
       ],
       "difficulty": 1,
       "concept": "Powłoki elektronowe",
-      "explain": "Kolejne litery alfabetu od K."
+      "explain": "Kolejne litery alfabetu od K.",
+      "hint": "Powłoki oznacza się kolejnymi literami alfabetu, zaczynając od K, który jest najbliżej jądra."
     },
     {
       "type": "match",
@@ -471,7 +498,8 @@
       ],
       "difficulty": 2,
       "concept": "Powłoki elektronowe",
-      "explain": "2n²: 2·1² = 2, 2·2² = 8, 2·3² = 18."
+      "explain": "2n²: 2·1² = 2, 2·2² = 8, 2·3² = 18.",
+      "hint": "Pojemność powłoki liczysz ze wzoru 2n², gdzie n to numer powłoki: K = 1, L = 2, M = 3."
     },
     {
       "type": "cloze",
@@ -485,7 +513,8 @@
       ],
       "difficulty": 2,
       "concept": "Powłoki elektronowe",
-      "explain": "Dla K (n = 1) wychodzi 2, dla L (n = 2) – 8."
+      "explain": "Dla K (n = 1) wychodzi 2, dla L (n = 2) – 8.",
+      "hint": "Pojemności powłok to 2, 8, 18, 32… Spróbuj podzielić każdą przez 2 i porównaj z numerem powłoki."
     },
     {
       "type": "choice",
@@ -499,7 +528,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Powłoki elektronowe",
-      "explain": "K mieści 2, L mieści 8, zostaje 1 na M."
+      "explain": "K mieści 2, L mieści 8, zostaje 1 na M.",
+      "hint": "Elektronów jest tyle co protonów. Zapełniaj powłoki od najbliższej jądra: na K mieszczą się 2, na L 8, a resztę wpisz na M."
     },
     {
       "type": "cloze",
@@ -510,7 +540,8 @@
       ],
       "difficulty": 1,
       "concept": "Powłoki elektronowe",
-      "explain": "To one tworzą wiązania."
+      "explain": "To one tworzą wiązania.",
+      "hint": "Elektrony z ostatniej powłoki biorą udział w tworzeniu wiązań. Ich nazwa pochodzi od łacińskiego „valentia”, czyli siła, wartość."
     },
     {
       "type": "choice",
@@ -524,7 +555,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Powłoki elektronowe",
-      "explain": "2, 8, 7 – na ostatniej powłoce jest 7."
+      "explain": "2, 8, 7 – na ostatniej powłoce jest 7.",
+      "hint": "Rozpisz elektrony na powłoki K, L, M i policz, ile jest na ostatniej. Dla pierwiastków grup 13–18 to też numer grupy minus 10."
     },
     {
       "type": "truefalse",
@@ -532,7 +564,8 @@
       "answer": true,
       "difficulty": 1,
       "concept": "Powłoki elektronowe",
-      "explain": "Np. sód jest w 3. okresie i ma 3 powłoki."
+      "explain": "Np. sód jest w 3. okresie i ma 3 powłoki.",
+      "hint": "Układ okresowy ma 7 okresów (rzędów). Każdy kolejny okres to nowa powłoka elektronowa."
     },
     {
       "type": "choice",
@@ -546,7 +579,8 @@
       "answer": 0,
       "difficulty": 3,
       "concept": "Powłoki elektronowe",
-      "explain": "2, 8, 8, 1 – cztery powłoki, bo potas jest w 4. okresie."
+      "explain": "2, 8, 8, 1 – cztery powłoki, bo potas jest w 4. okresie.",
+      "hint": "Znajdź potas w układzie okresowym: numer okresu mówi, ile ma powłok. Możesz też rozpisać 19 elektronów: K 2, L 8, M 8, a resztę na następną."
     },
     {
       "type": "flashcard",
@@ -554,7 +588,8 @@
       "answer": "K 2, L 8, M 8, N 2, czyli 2 elektrony walencyjne.",
       "difficulty": 3,
       "concept": "Powłoki elektronowe",
-      "explain": "Wapń jest w 2. grupie i 4. okresie."
+      "explain": "Wapń jest w 2. grupie i 4. okresie.",
+      "hint": "Rozpisz 20 elektronów na powłoki. W 4. okresie elektrony trafiają na powłokę N, zanim M zapełni się do 18."
     },
     {
       "type": "flashcard",
@@ -562,7 +597,8 @@
       "answer": "Kation to jon dodatni (atom oddał elektrony). Anion to jon ujemny (atom przyjął elektrony).",
       "difficulty": 1,
       "concept": "Jony i oktet",
-      "explain": "Kation – „+” jak krzyżyk w literze t."
+      "explain": "Kation – „+” jak krzyżyk w literze t.",
+      "hint": "Jon to atom, który oddał albo przyjął elektrony. Elektron jest ujemny, więc oddanie elektronu zmienia ładunek na dodatni, a przyjęcie na ujemny."
     },
     {
       "type": "cloze",
@@ -573,7 +609,8 @@
       ],
       "difficulty": 1,
       "concept": "Jony i oktet",
-      "explain": "Ubyło ładunków ujemnych, więc przeważa plus."
+      "explain": "Ubyło ładunków ujemnych, więc przeważa plus.",
+      "hint": "Gdy atom oddaje elektrony, ma więcej protonów (+) niż elektronów (−). Jony dodatnie mają nazwę zaczynającą się na „ka-”."
     },
     {
       "type": "cloze",
@@ -584,7 +621,8 @@
       ],
       "difficulty": 1,
       "concept": "Jony i oktet",
-      "explain": "Przybyło ładunków ujemnych."
+      "explain": "Przybyło ładunków ujemnych.",
+      "hint": "Gdy atom przyjmuje elektrony, ma więcej elektronów (−) niż protonów (+). Jony ujemne mają nazwę zaczynającą się na „an-”."
     },
     {
       "type": "truefalse",
@@ -592,7 +630,8 @@
       "answer": true,
       "difficulty": 1,
       "concept": "Jony i oktet",
-      "explain": "Okto (gr.) = osiem. Taką konfigurację mają gazy szlachetne (oprócz helu)."
+      "explain": "Okto (gr.) = osiem. Taką konfigurację mają gazy szlachetne (oprócz helu).",
+      "hint": "Atomy dążą do trwałej konfiguracji jak gazy szlachetne. „Okto-” znaczy osiem."
     },
     {
       "type": "truefalse",
@@ -600,7 +639,8 @@
       "answer": false,
       "difficulty": 2,
       "concept": "Jony i oktet",
-      "explain": "Zmienia się tylko liczba elektronów."
+      "explain": "Zmienia się tylko liczba elektronów.",
+      "hint": "Atom tworzy jon, oddając albo przyjmując elektrony z ostatniej powłoki. Jądro się przy tym nie zmienia."
     },
     {
       "type": "choice",
@@ -614,7 +654,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Jony i oktet",
-      "explain": "Sód ma 1 elektron walencyjny i łatwo go oddaje."
+      "explain": "Sód ma 1 elektron walencyjny i łatwo go oddaje.",
+      "hint": "Sód ma 1 elektron na ostatniej powłoce. Łatwiej mu go oddać niż przyjąć 7 nowych."
     },
     {
       "type": "choice",
@@ -628,7 +669,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Jony i oktet",
-      "explain": "12 − 2 = 10."
+      "explain": "12 − 2 = 10.",
+      "hint": "Magnez ma 12 elektronów. Ładunek 2+ oznacza, że atom oddał 2 elektrony."
     },
     {
       "type": "choice",
@@ -642,7 +684,8 @@
       "answer": 0,
       "difficulty": 3,
       "concept": "Jony i oktet",
-      "explain": "Cl⁻ ma 17 + 1 = 18 elektronów, tak jak argon."
+      "explain": "Cl⁻ ma 17 + 1 = 18 elektronów, tak jak argon.",
+      "hint": "Chlor ma 17 elektronów, a jon Cl⁻ przyjął jeszcze jeden. Znajdź gaz szlachetny o takiej liczbie atomowej."
     },
     {
       "type": "match",
@@ -663,7 +706,8 @@
       ],
       "difficulty": 3,
       "concept": "Jony i oktet",
-      "explain": "Kation: Z minus ładunek, anion: Z plus ładunek."
+      "explain": "Kation: Z minus ładunek, anion: Z plus ładunek.",
+      "hint": "Jon dodatni oddał tyle elektronów, ile wynosi jego ładunek, a ujemny tyle przyjął. Zacznij od liczby atomowej Z."
     },
     {
       "type": "order",
@@ -676,7 +720,8 @@
       ],
       "difficulty": 3,
       "concept": "Jony i oktet",
-      "explain": "Na⁺: 10, Mg: 12, Cl⁻: 18, K: 19."
+      "explain": "Na⁺: 10, Mg: 12, Cl⁻: 18, K: 19.",
+      "hint": "Policz elektrony: obojętny atom ma ich Z, jon dodatni o ładunek mniej, a jon ujemny o ładunek więcej."
     },
     {
       "type": "flashcard",
@@ -684,7 +729,8 @@
       "answer": "Na uwspólnieniu par elektronowych przez atomy niemetali.",
       "difficulty": 1,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "Atomy dzielą się elektronami, żeby każdy miał oktet (wodór dublet)."
+      "explain": "Atomy dzielą się elektronami, żeby każdy miał oktet (wodór dublet).",
+      "hint": "„Ko-” znaczy „wspólnie”. Atomy niemetali osiągają oktet bez oddawania elektronów, tylko w inny sposób."
     },
     {
       "type": "match",
@@ -705,7 +751,8 @@
       ],
       "difficulty": 2,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "H–H, O=O, N≡N."
+      "explain": "H–H, O=O, N≡N.",
+      "hint": "Wodór potrzebuje 1 elektronu do dubletu, tlen 2, a azot 3 elektronów do oktetu. Tyle wspólnych par musi powstać."
     },
     {
       "type": "choice",
@@ -719,7 +766,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "Dwa takie same atomy przyciągają elektrony jednakowo."
+      "explain": "Dwa takie same atomy przyciągają elektrony jednakowo.",
+      "hint": "Wiązanie niespolaryzowane powstaje, gdy oba atomy jednakowo przyciągają elektrony, czyli gdy są takie same."
     },
     {
       "type": "choice",
@@ -733,7 +781,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "Tlen i wodór to różne niemetale."
+      "explain": "Tlen i wodór to różne niemetale.",
+      "hint": "Wiązanie spolaryzowane powstaje między RÓŻNYMI niemetalami: jeden atom silniej przyciąga wspólną parę elektronów."
     },
     {
       "type": "truefalse",
@@ -741,7 +790,8 @@
       "answer": true,
       "difficulty": 1,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "Np. H₂, O₂, N₂, Cl₂."
+      "explain": "Np. H₂, O₂, N₂, Cl₂.",
+      "hint": "Gdy dwa takie same atomy się łączą, oba przyciągają elektrony z taką samą siłą."
     },
     {
       "type": "truefalse",
@@ -749,7 +799,8 @@
       "answer": false,
       "difficulty": 2,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "W stronę chloru, bo jest bardziej elektroujemny."
+      "explain": "W stronę chloru, bo jest bardziej elektroujemny.",
+      "hint": "Wspólna para przesuwa się w stronę atomu bardziej elektroujemnego. Porównaj elektroujemność wodoru i chloru."
     },
     {
       "type": "cloze",
@@ -761,7 +812,8 @@
       ],
       "difficulty": 2,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "H–H: jedna kreska, jedna para."
+      "explain": "H–H: jedna kreska, jedna para.",
+      "hint": "Wzór kreskowy pokazuje wiązania kreskami. Każde wiązanie to dwa elektrony, po jednym od każdego atomu."
     },
     {
       "type": "choice",
@@ -775,7 +827,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "Tlen ma 6 elektronów walencyjnych i brakuje mu 2 do oktetu."
+      "explain": "Tlen ma 6 elektronów walencyjnych i brakuje mu 2 do oktetu.",
+      "hint": "Tlen ma 6 elektronów walencyjnych i potrzebuje jeszcze 2 do oktetu. Każde wiązanie z wodorem daje mu 1 elektron."
     },
     {
       "type": "choice",
@@ -788,7 +841,8 @@
       "answer": 0,
       "difficulty": 3,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "Azot ma 5 elektronów walencyjnych, brakuje mu 3, więc tworzy 3 wspólne pary."
+      "explain": "Azot ma 5 elektronów walencyjnych, brakuje mu 3, więc tworzy 3 wspólne pary.",
+      "hint": "Azot ma 5 elektronów walencyjnych i brakuje mu 3 do oktetu. Liczba kresek to liczba wspólnych par."
     },
     {
       "type": "flashcard",
@@ -796,7 +850,8 @@
       "answer": "Zdolność atomu do przyciągania elektronów w wiązaniu chemicznym.",
       "difficulty": 1,
       "concept": "Elektroujemność",
-      "explain": "Im większa, tym mocniej atom „ciągnie” wspólną parę."
+      "explain": "Im większa, tym mocniej atom „ciągnie” wspólną parę.",
+      "hint": "Słowo składa się z „elektro-” (elektrony) i „ujemność” (ładunek ujemny). Chodzi o to, jak mocno atom ciągnie do siebie elektrony w wiązaniu."
     },
     {
       "type": "choice",
@@ -810,7 +865,8 @@
       "answer": 0,
       "difficulty": 1,
       "concept": "Elektroujemność",
-      "explain": "Fluor ma elektroujemność 4,0 – najwyższą ze wszystkich."
+      "explain": "Fluor ma elektroujemność 4,0 – najwyższą ze wszystkich.",
+      "hint": "Elektroujemność rośnie w okresie w prawo i w grupie w górę (bez gazów szlachetnych). Spójrz na prawy górny róg układu okresowego."
     },
     {
       "type": "truefalse",
@@ -818,7 +874,8 @@
       "answer": true,
       "difficulty": 2,
       "concept": "Elektroujemność",
-      "explain": "Od litowców do fluorowców rośnie."
+      "explain": "Od litowców do fluorowców rośnie.",
+      "hint": "W okresie rośnie liczba protonów, a liczba powłok się nie zmienia. Pomyśl, jak to wpływa na przyciąganie elektronów."
     },
     {
       "type": "truefalse",
@@ -826,7 +883,8 @@
       "answer": false,
       "difficulty": 2,
       "concept": "Elektroujemność",
-      "explain": "Maleje z góry na dół, np. F > Cl > Br > I."
+      "explain": "Maleje z góry na dół, np. F > Cl > Br > I.",
+      "hint": "W grupie w dół atomy mają coraz więcej powłok, więc elektrony są coraz dalej od jądra. Pomyśl, czy jądro przyciąga je wtedy mocniej, czy słabiej."
     },
     {
       "type": "order",
@@ -840,7 +898,8 @@
       ],
       "difficulty": 3,
       "concept": "Elektroujemność",
-      "explain": "Na 0,9 · H 2,1 · C 2,5 · O 3,5 · F 4,0."
+      "explain": "Na 0,9 · H 2,1 · C 2,5 · O 3,5 · F 4,0.",
+      "hint": "Metale (na lewo) mają małą elektroujemność, a niemetale z prawego górnego rogu dużą. Wodór jest gdzieś pośrodku."
     },
     {
       "type": "choice",
@@ -854,7 +913,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Elektroujemność",
-      "explain": "Poniżej 0,4 niespolaryzowane, 0,4–1,7 spolaryzowane, powyżej 1,7 jonowe."
+      "explain": "Poniżej 0,4 niespolaryzowane, 0,4–1,7 spolaryzowane, powyżej 1,7 jonowe.",
+      "hint": "Liczy się różnica elektroujemności ΔE: im większa, tym bardziej elektrony są przesunięte do jednego atomu. Od pewnej umownej wartości mówimy już o przekazaniu elektronów, a nie o ich uwspólnieniu."
     },
     {
       "type": "match",
@@ -875,7 +935,8 @@
       ],
       "difficulty": 3,
       "concept": "Elektroujemność",
-      "explain": "Granice: 0,4 i 1,7."
+      "explain": "Granice: 0,4 i 1,7.",
+      "hint": "Im większa różnica elektroujemności, tym bardziej elektrony są przesunięte do jednego atomu: od wiązania niespolaryzowanego, przez spolaryzowane, aż do jonowego."
     },
     {
       "type": "choice",
@@ -889,7 +950,8 @@
       "answer": 0,
       "difficulty": 3,
       "concept": "Elektroujemność",
-      "explain": "3,0 − 2,1 = 0,9, czyli między 0,4 a 1,7."
+      "explain": "3,0 − 2,1 = 0,9, czyli między 0,4 a 1,7.",
+      "hint": "Policz różnicę ΔE = 3,0 − 2,1 i porównaj z granicami: 0 to niespolaryzowane, a powyżej 1,7 jonowe."
     },
     {
       "type": "cloze",
@@ -900,7 +962,8 @@
       ],
       "difficulty": 3,
       "concept": "Elektroujemność",
-      "explain": "3,0 − 0,9 = 2,1, więcej niż 1,7, czyli wiązanie jonowe."
+      "explain": "3,0 − 0,9 = 2,1, więcej niż 1,7, czyli wiązanie jonowe.",
+      "hint": "Odejmij mniejszą elektroujemność od większej."
     },
     {
       "type": "flashcard",
@@ -908,7 +971,8 @@
       "answer": "Metal oddaje elektrony niemetalowi, a powstałe kationy i aniony przyciągają się.",
       "difficulty": 1,
       "concept": "Wiązanie jonowe",
-      "explain": "Przeciwne ładunki się przyciągają."
+      "explain": "Przeciwne ładunki się przyciągają.",
+      "hint": "Metal łatwo oddaje elektrony, a niemetal chętnie je przyjmuje. Powstają jony o przeciwnych ładunkach."
     },
     {
       "type": "choice",
@@ -922,7 +986,8 @@
       "answer": 0,
       "difficulty": 1,
       "concept": "Wiązanie jonowe",
-      "explain": "Metal chętnie oddaje elektrony, niemetal chętnie je przyjmuje."
+      "explain": "Metal chętnie oddaje elektrony, niemetal chętnie je przyjmuje.",
+      "hint": "Wiązanie jonowe powstaje, gdy jeden atom łatwo oddaje elektrony, a drugi chętnie je przyjmuje. Pomyśl, które pierwiastki tak robią."
     },
     {
       "type": "choice",
@@ -936,7 +1001,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Wiązanie jonowe",
-      "explain": "Potas to metal, chlor to niemetal."
+      "explain": "Potas to metal, chlor to niemetal.",
+      "hint": "Wiązanie jonowe tworzy metal z niemetalem. Sprawdź, w którym związku jest metal."
     },
     {
       "type": "match",
@@ -957,7 +1023,8 @@
       ],
       "difficulty": 2,
       "concept": "Wiązanie jonowe",
-      "explain": "Metal + niemetal, ten sam niemetal, różne niemetale."
+      "explain": "Metal + niemetal, ten sam niemetal, różne niemetale.",
+      "hint": "Metal z niemetalem tworzy wiązanie jonowe, dwa takie same niemetale niespolaryzowane, a dwa różne niemetale spolaryzowane."
     },
     {
       "type": "cloze",
@@ -970,7 +1037,8 @@
       ],
       "difficulty": 2,
       "concept": "Wiązanie jonowe",
-      "explain": "Uwspólnianie to wiązanie kowalencyjne."
+      "explain": "Uwspólnianie to wiązanie kowalencyjne.",
+      "hint": "W wiązaniu kowalencyjnym elektrony są wspólne. W jonowym atom metalu traci je na rzecz niemetalu."
     },
     {
       "type": "truefalse",
@@ -978,7 +1046,8 @@
       "answer": true,
       "difficulty": 2,
       "concept": "Wiązanie jonowe",
-      "explain": "NaCl topi się w ok. 800 °C."
+      "explain": "NaCl topi się w ok. 800 °C.",
+      "hint": "Jony w kryształach są mocno przyciągane przez sąsiadów z przeciwnym ładunkiem. Pomyśl, ile energii trzeba, żeby je od siebie oderwać."
     },
     {
       "type": "truefalse",
@@ -986,7 +1055,8 @@
       "answer": false,
       "difficulty": 3,
       "concept": "Wiązanie jonowe",
-      "explain": "W krysztale jony nie mogą się ruszać. Prąd przewodzi stopiony lub rozpuszczony w wodzie."
+      "explain": "W krysztale jony nie mogą się ruszać. Prąd przewodzi stopiony lub rozpuszczony w wodzie.",
+      "hint": "Prąd płynie, gdy ładunki mogą się przemieszczać. W stałym krysztale jony są uwięzione w swoich miejscach."
     },
     {
       "type": "choice",
@@ -1000,7 +1070,8 @@
       "answer": 0,
       "difficulty": 3,
       "concept": "Wiązanie jonowe",
-      "explain": "Powstają Mg²⁺ i O²⁻."
+      "explain": "Powstają Mg²⁺ i O²⁻.",
+      "hint": "Magnez jest w 2. grupie, a tlen w 16. Tlenowi brakuje 2 elektronów do oktetu."
     },
     {
       "type": "choice",
@@ -1014,7 +1085,8 @@
       "answer": 0,
       "difficulty": 3,
       "concept": "Wiązanie jonowe",
-      "explain": "Wapń oddaje 2 elektrony, a każdy z dwóch chlorów bierze po 1."
+      "explain": "Wapń oddaje 2 elektrony, a każdy z dwóch chlorów bierze po 1.",
+      "hint": "Wapń jest w 2. grupie i oddaje 2 elektrony, a chlor w 17. grupie i przyjmuje 1 elektron. Wzór CaCl₂ pokazuje, ile jest każdego jonu."
     },
     {
       "type": "multi",
@@ -1030,7 +1102,8 @@
       ],
       "difficulty": 1,
       "concept": "Budowa atomu",
-      "explain": "Proton ma ładunek +1, elektron −1, a neutron jest obojętny."
+      "explain": "Proton ma ładunek +1, elektron −1, a neutron jest obojętny.",
+      "hint": "Proton ma ładunek dodatni, elektron ujemny, a neutron jest neutralny, czyli bez ładunku."
     },
     {
       "type": "sort",
@@ -1054,7 +1127,8 @@
       ],
       "difficulty": 1,
       "concept": "Budowa atomu",
-      "explain": "Nukleony to protony i neutrony razem: siedzą w jądrze."
+      "explain": "Nukleony to protony i neutrony razem: siedzą w jądrze.",
+      "hint": "W jądrze są ciężkie cząstki, a wokół jądra krążą lekkie. Nukleony to wspólna nazwa cząstek jądra."
     },
     {
       "type": "error",
@@ -1063,7 +1137,8 @@
       "fix": "neutronów",
       "difficulty": 2,
       "concept": "Liczba atomowa i masowa",
-      "explain": "Liczba masowa to suma protonów i neutronów, czyli nukleonów w jądrze. Elektrony prawie nic nie ważą."
+      "explain": "Liczba masowa to suma protonów i neutronów, czyli nukleonów w jądrze. Elektrony prawie nic nie ważą.",
+      "hint": "Liczba masowa A mówi, ile cząstek jest w jądrze. Sprawdź, które cząstki są w jądrze, a które wokół niego."
     },
     {
       "type": "multi",
@@ -1082,7 +1157,8 @@
       ],
       "difficulty": 2,
       "concept": "Izotopy",
-      "explain": "Izotopy różnią się tylko liczbą neutronów, więc i liczbą masową."
+      "explain": "Izotopy różnią się tylko liczbą neutronów, więc i liczbą masową.",
+      "hint": "Izotopy to ten sam pierwiastek z różną liczbą neutronów. Wszystko, co zależy od liczby protonów i elektronów, jest takie samo."
     },
     {
       "type": "error",
@@ -1091,7 +1167,8 @@
       "fix": "neutronów",
       "difficulty": 1,
       "concept": "Izotopy",
-      "explain": "Inna liczba protonów oznaczałaby inny pierwiastek."
+      "explain": "Inna liczba protonów oznaczałaby inny pierwiastek.",
+      "hint": "Izotopy to ten sam pierwiastek, więc mają tę samą liczbę atomową. Sprawdź, czy zdanie mówi o właściwej cząstce."
     },
     {
       "type": "sort",
@@ -1116,7 +1193,8 @@
       ],
       "difficulty": 1,
       "concept": "Jony i oktet",
-      "explain": "Kation ma ładunek dodatni (oddał elektrony), anion ujemny (przyjął elektrony)."
+      "explain": "Kation ma ładunek dodatni (oddał elektrony), anion ujemny (przyjął elektrony).",
+      "hint": "Kation ma ładunek dodatni (+), a anion ujemny (−). Spójrz na znak przy symbolu."
     },
     {
       "type": "error",
@@ -1125,7 +1203,8 @@
       "fix": "8",
       "difficulty": 2,
       "concept": "Powłoki elektronowe",
-      "explain": "Wzór 2n²: dla L (n = 2) to 8, a 18 mieści powłoka M."
+      "explain": "Wzór 2n²: dla L (n = 2) to 8, a 18 mieści powłoka M.",
+      "hint": "Pojemność powłoki to 2n², gdzie n to numer powłoki. L to 2. powłoka."
     },
     {
       "type": "multi",
@@ -1144,7 +1223,8 @@
       ],
       "difficulty": 2,
       "concept": "Wiązanie kowalencyjne",
-      "explain": "Niespolaryzowane łączy dwa jednakowe atomy, bo przyciągają elektrony tak samo."
+      "explain": "Niespolaryzowane łączy dwa jednakowe atomy, bo przyciągają elektrony tak samo.",
+      "hint": "Wiązanie niespolaryzowane powstaje między dwoma takimi samymi atomami niemetalu."
     },
     {
       "type": "sort",
@@ -1169,7 +1249,8 @@
       ],
       "difficulty": 2,
       "concept": "Wiązanie jonowe",
-      "explain": "Metal z niemetalem zwykle tworzy wiązanie jonowe, niemetale między sobą kowalencyjne."
+      "explain": "Metal z niemetalem zwykle tworzy wiązanie jonowe, niemetale między sobą kowalencyjne.",
+      "hint": "Metal z niemetalem tworzy wiązanie jonowe, a dwa niemetale wiązanie kowalencyjne. Sprawdź, czy w związku jest metal."
     },
     {
       "type": "error",
@@ -1178,7 +1259,8 @@
       "fix": "fluor",
       "difficulty": 1,
       "concept": "Elektroujemność",
-      "explain": "Fluor ma elektroujemność 4,0, tlen 3,5."
+      "explain": "Fluor ma elektroujemność 4,0, tlen 3,5.",
+      "hint": "Elektroujemność rośnie w okresie w prawo i w grupie w górę. Sprawdź, który pierwiastek jest na samym końcu tego kierunku (bez gazów szlachetnych)."
     }
   ],
   "retired": [

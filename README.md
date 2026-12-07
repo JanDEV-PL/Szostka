@@ -13,6 +13,7 @@ Nowa osoba po wpisaniu imienia przechodzi interaktywny samouczek (2 min, można 
 ## Funkcje
 
 - 9 typów zadań: fiszki, wybór ABCD, prawda/fałsz, luki, pary, kolejność, kilka poprawnych, grupy (przydziel do kategorii) i znajdź błąd. Błędy wracają w tej samej lekcji.
+- Przycisk „?” przy zadaniu tłumaczy temat bez podawania odpowiedzi: pokazuje podpowiedź do zadania (pole `hint`) i lekcję z jego zagadnienia. Dobra odpowiedź po podpowiedzi liczy się jako „trudne”, więc zadanie wróci wcześniej. Wszystkie gotowe zestawy mają podpowiedzi przy każdym zadaniu.
 - Do fiszki można wpisać, co się pamięta: po odsłonięciu trafione ważne słowa są zaznaczone w odpowiedzi. Nowa luka najpierw jest do wybrania z kilku słów, potem do wpisania. Co druga powtórka fiszki to wybór jej odpowiedzi, dopóki jej nie umiesz. Łatwiejsze formy liczą się słabiej, według szansy zgadnięcia.
 - Wybrać to nie to samo co wiedzieć: gdy aplikacja uzna, że zadanie z wyborem umiesz (kilka trafień, pamięć trzyma ponad dzień), zamiast opcji trzeba wpisać odpowiedź. Dotyczy krótkich odpowiedzi, które da się wpisać na telefonie (bez indeksów jak H₂O czy m³); wpisana odpowiedź liczy się w pełni.
 - Wpisana odpowiedź, której klucz nie przewidział (np. „CHNOPS” zamiast „CHONPS”), da się uznać przyciskiem „Mam dobrze”: liczy się jako dobra i jest odtąd zaliczana.

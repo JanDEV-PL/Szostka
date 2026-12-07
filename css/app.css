@@ -1481,3 +1481,14 @@ a.play-game { text-decoration: none; }
 .pr-fold .pr-card.long > div { font-size: 0.9em; }
 .pr-fold .pr-card.long ul { columns: 2; column-gap: 1.6em; }
 .fc-text.long { font-size: 1.05rem; }
+
+/* ---- "?" on a task: explains the topic ---- */
+.ex-meta { align-items: center; }
+.q-help { margin-left: auto; width: 34px; height: 34px; flex: none; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); color: var(--accent-dark); font: inherit; font-weight: 900; font-size: 1.05rem; cursor: pointer; box-shadow: 0 3px 0 var(--border); }
+.q-help:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+.q-sheet { max-height: 85vh; }
+.q-sheet-body { display: flex; flex-direction: column; gap: 14px; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); }
+.q-hint { padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 2px solid color-mix(in srgb, var(--accent) 35%, var(--border)); }
+.q-hint p { margin: 6px 0 0; line-height: 1.45; }
+.q-lesson summary { cursor: pointer; font-weight: 800; padding: 6px 0; }
+.q-lesson .theory { padding-top: 6px; }

@@ -200,6 +200,7 @@ function readForm(form, type) {
     concept: fd.get('concept'),
     difficulty: Number(fd.get('difficulty')),
     explain: fd.get('explain'),
+    hint: fd.get('hint'),
   };
   if (type === 'flashcard') raw.answer = fd.get('answer');
   if (type === 'truefalse') raw.answer = fd.get('answer') === 'true';
@@ -256,6 +257,7 @@ function viewTaskForm(courseId, itemId) {
         <label><span class="q-label">${Q_LABEL[type]}</span><textarea name="q" rows="3" maxlength="1000" ${['match', 'order', 'sort'].includes(type) ? '' : 'required'}>${esc(draft.q)}</textarea></label>
         <div class="answer-fields">${answerFields(draft)}</div>
         <label>Wyjaśnienie (pokazuje się po odpowiedzi)<textarea name="explain" rows="2" maxlength="1000">${esc(draft.explain)}</textarea></label>
+        <label>Podpowiedź pod „?” (tłumaczy temat, bez odpowiedzi)<textarea name="hint" rows="2" maxlength="1000">${esc(draft.hint ?? '')}</textarea></label>
         <label>Zagadnienie<input name="concept" maxlength="60" list="concepts" value="${esc(draft.concept)}" placeholder="np. Izotopy"></label>
         <datalist id="concepts">${concepts.map((k) => `<option value="${esc(k)}">`).join('')}</datalist>
         <fieldset><legend>Trudność</legend>

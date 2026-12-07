@@ -112,7 +112,8 @@
       "answer": 1,
       "difficulty": 1,
       "concept": "Skład chemiczny organizmów",
-      "explain": "Węgiel może tworzyć cztery wiązania kowalencyjne."
+      "explain": "Węgiel może tworzyć cztery wiązania kowalencyjne.",
+      "hint": "Związki organiczne mają długie łańcuchy i pierścienie. Pomyśl, który pierwiastek może tworzyć cztery wiązania i łączyć się sam ze sobą w długie łańcuchy."
     },
     {
       "type": "cloze",
@@ -123,7 +124,8 @@
       ],
       "difficulty": 1,
       "concept": "Skład chemiczny organizmów",
-      "explain": "Skrót pochodzi od symboli chemicznych tych pierwiastków."
+      "explain": "Skrót pochodzi od symboli chemicznych tych pierwiastków.",
+      "hint": "Pierwiastki biogenne to te, z których zbudowane są związki organiczne. Skrót tworzą ich symbole chemiczne."
     },
     {
       "type": "match",
@@ -148,7 +150,8 @@
       ],
       "difficulty": 3,
       "concept": "Skład chemiczny organizmów",
-      "explain": "Pierwiastki biogenne uczestniczą w budowie podstawowych związków organizmu."
+      "explain": "Pierwiastki biogenne uczestniczą w budowie podstawowych związków organizmu.",
+      "hint": "Każdy pierwiastek ma swoją specjalność: jeden tworzy szkielet związków organicznych, inny jest w każdym aminokwasie, inny w kwasach nukleinowych i ATP, inny w mostkach w białkach."
     },
     {
       "type": "cloze",
@@ -160,7 +163,8 @@
       ],
       "difficulty": 2,
       "concept": "Skład chemiczny organizmów",
-      "explain": "Makro = duży. Mikroelementów jest poniżej 0,01%."
+      "explain": "Makro = duży. Mikroelementów jest poniżej 0,01%.",
+      "hint": "Pierwiastki dzielimy według tego, ile ich jest w organizmie. Przedrostek „makro-” znaczy duży, „mikro-” mały."
     },
     {
       "type": "sort",
@@ -187,7 +191,8 @@
       ],
       "difficulty": 2,
       "concept": "Skład chemiczny organizmów",
-      "explain": "Makroelementy: CHONPS oraz Ca, K, Na, Mg, Cl. Mikroelementy: m.in. Fe, I, Zn, Cu, F, Mn."
+      "explain": "Makroelementy: CHONPS oraz Ca, K, Na, Mg, Cl. Mikroelementy: m.in. Fe, I, Zn, Cu, F, Mn.",
+      "hint": "Makroelementów jest w organizmie dużo (ponad 0,01% suchej masy), mikroelementów bardzo mało, choć też są niezbędne. Przykłady mikroelementów to metale potrzebne w śladowych ilościach."
     },
     {
       "type": "sort",
@@ -213,7 +218,8 @@
       ],
       "difficulty": 1,
       "concept": "Skład chemiczny organizmów",
-      "explain": "Związki organiczne mają szkielet z atomów węgla. Woda i sole mineralne to związki nieorganiczne."
+      "explain": "Związki organiczne mają szkielet z atomów węgla. Woda i sole mineralne to związki nieorganiczne.",
+      "hint": "Związki organiczne zawierają węgiel połączony z wodorem i zwykle tworzą je organizmy. Woda, sole mineralne i CO₂ to związki nieorganiczne."
     },
     {
       "type": "match",
@@ -238,7 +244,8 @@
       ],
       "difficulty": 3,
       "concept": "Skład chemiczny organizmów",
-      "explain": "Jony rozpuszczone w płynach ustrojowych pełnią funkcje regulacyjne."
+      "explain": "Jony rozpuszczone w płynach ustrojowych pełnią funkcje regulacyjne.",
+      "hint": "Jony mają różne zadania: przewodzenie impulsów w nerwach, krzepnięcie krwi i skurcz mięśni, budowa kości, wchodzenie w skład barwników."
     },
     {
       "type": "truefalse",
@@ -246,7 +253,8 @@
       "answer": false,
       "difficulty": 2,
       "concept": "Skład chemiczny organizmów",
-      "explain": "Mogą występować zarówno w postaci jonów, jak i związków nierozpuszczalnych."
+      "explain": "Mogą występować zarówno w postaci jonów, jak i związków nierozpuszczalnych.",
+      "hint": "Sole mineralne mogą być rozpuszczone w płynach ustrojowych (jako jony) albo tworzyć twarde struktury, np. w kościach. Słowo „wyłącznie” to sygnał ostrzegawczy."
     },
     {
       "type": "match",
@@ -271,7 +279,8 @@
       ],
       "difficulty": 2,
       "concept": "Skład chemiczny organizmów",
-      "explain": "Mikroelementów potrzeba mało, ale bez nich organizm choruje."
+      "explain": "Mikroelementów potrzeba mało, ale bez nich organizm choruje.",
+      "hint": "Każdy pierwiastek bierze udział w czymś ważnym: jod w hormonach tarczycy, żelazo w hemoglobinie, fluor w szkliwie zębów, wapń w kościach. Pomyśl, co się zepsuje, gdy go zabraknie."
     },
     {
       "type": "choice",
@@ -285,7 +294,8 @@
       "answer": 1,
       "difficulty": 1,
       "concept": "Znaczenie wody",
-      "explain": "Polarna budowa cząsteczki wody umożliwia oddziaływanie z jonami i cząsteczkami polarnymi."
+      "explain": "Polarna budowa cząsteczki wody umożliwia oddziaływanie z jonami i cząsteczkami polarnymi.",
+      "hint": "Cząsteczka wody ma na jednym końcu ładunek częściowo ujemny, a na drugim dodatni. Dzięki temu otacza jony i inne naładowane cząsteczki."
     },
     {
       "type": "flashcard",
@@ -293,7 +303,8 @@
       "answer": "Do zmiany jej temperatury potrzeba stosunkowo dużo energii.",
       "difficulty": 2,
       "concept": "Znaczenie wody",
-      "explain": "Dzięki temu woda stabilizuje temperaturę organizmów."
+      "explain": "Dzięki temu woda stabilizuje temperaturę organizmów.",
+      "hint": "Ciepło właściwe mówi, ile energii trzeba dostarczyć, żeby ogrzać substancję o 1 °C. Pomyśl, dlaczego morze nagrzewa się i stygnie wolno."
     },
     {
       "type": "cloze",
@@ -304,7 +315,8 @@
       ],
       "difficulty": 1,
       "concept": "Znaczenie wody",
-      "explain": "Wodór jednej cząsteczki przyciąga tlen drugiej, bo woda jest dipolem."
+      "explain": "Wodór jednej cząsteczki przyciąga tlen drugiej, bo woda jest dipolem.",
+      "hint": "Cząsteczki wody przyciągają się nawzajem: dodatni wodór jednej cząsteczki do ujemnego tlenu drugiej. Te wiązania biorą nazwę od pierwiastka, który w nich uczestniczy."
     },
     {
       "type": "truefalse",
@@ -312,7 +324,8 @@
       "answer": false,
       "difficulty": 1,
       "concept": "Znaczenie wody",
-      "explain": "Woda to zwykle 60–70% masy ciała człowieka."
+      "explain": "Woda to zwykle 60–70% masy ciała człowieka.",
+      "hint": "Woda to najważniejszy związek w organizmie. Noworodek ma jej jeszcze więcej niż dorosły."
     },
     {
       "type": "sort",
@@ -337,7 +350,8 @@
       ],
       "difficulty": 2,
       "concept": "Znaczenie wody",
-      "explain": "Hydrofilowe (lubiące wodę) są polarne albo jonowe, hydrofobowe są niepolarne."
+      "explain": "Hydrofilowe (lubiące wodę) są polarne albo jonowe, hydrofobowe są niepolarne.",
+      "hint": "Hydrofilowe („lubiące wodę”) substancje rozpuszczają się w wodzie, hydrofobowe („unikające wody”) nie. Pomyśl, co robi cukier, sól i olej wrzucone do wody."
     },
     {
       "type": "match",
@@ -358,7 +372,8 @@
       ],
       "difficulty": 2,
       "concept": "Znaczenie wody",
-      "explain": "Wszystkie te właściwości biorą się z wiązań wodorowych."
+      "explain": "Wszystkie te właściwości biorą się z wiązań wodorowych.",
+      "hint": "Każda właściwość wody ma swój skutek w przyrodzie: błonka na powierzchni, chłodzenie przez parowanie, lód na wierzchu jeziora, wolne zmiany temperatury."
     },
     {
       "type": "multi",
@@ -378,7 +393,8 @@
       ],
       "difficulty": 2,
       "concept": "Znaczenie wody",
-      "explain": "Energii nie magazynuje: to robią tłuszcze i cukry."
+      "explain": "Energii nie magazynuje: to robią tłuszcze i cukry.",
+      "hint": "Woda jest rozpuszczalnikiem, środowiskiem reakcji, środkiem transportu i substratem w niektórych reakcjach. Odrzuć role, które pełnią inne związki."
     },
     {
       "type": "error",
@@ -387,7 +403,8 @@
       "fix": "polarna",
       "difficulty": 2,
       "concept": "Znaczenie wody",
-      "explain": "Tlen mocniej przyciąga elektrony, więc przy nim jest ładunek częściowo ujemny, a przy wodorach dodatni."
+      "explain": "Tlen mocniej przyciąga elektrony, więc przy nim jest ładunek częściowo ujemny, a przy wodorach dodatni.",
+      "hint": "Sole to jony, czyli naładowane cząstki. Pomyśl, jaka cząsteczka potrafi przyciągać ładunki, i sprawdź, czy zdanie poprawnie opisuje wodę."
     },
     {
       "type": "choice",
@@ -401,7 +418,8 @@
       "answer": 2,
       "difficulty": 1,
       "concept": "Węglowodany",
-      "explain": "Glukoza jest cukrem prostym."
+      "explain": "Glukoza jest cukrem prostym.",
+      "hint": "Monosacharydy to cukry proste, których nie da się rozłożyć na mniejsze cukry. Dwucukry i wielocukry powstają z połączenia kilku lub wielu cukrów prostych."
     },
     {
       "type": "match",
@@ -426,7 +444,8 @@
       ],
       "difficulty": 2,
       "concept": "Węglowodany",
-      "explain": "Węglowodany mogą pełnić funkcje energetyczne, zapasowe i budulcowe."
+      "explain": "Węglowodany mogą pełnić funkcje energetyczne, zapasowe i budulcowe.",
+      "hint": "Rośliny i zwierzęta magazynują glukozę w różnych wielocukrach. Inne wielocukry budują ściany komórkowe roślin albo grzybów i pancerze owadów."
     },
     {
       "type": "cloze",
@@ -436,7 +455,8 @@
       ],
       "difficulty": 2,
       "concept": "Węglowodany",
-      "explain": "Sacharoza jest dwucukrem."
+      "explain": "Sacharoza jest dwucukrem.",
+      "hint": "To cukier, który kupujesz w sklepie i słodzisz nim herbatę. Powstaje z połączenia dwóch cukrów prostych."
     },
     {
       "type": "sort",
@@ -469,7 +489,8 @@
       ],
       "difficulty": 2,
       "concept": "Węglowodany",
-      "explain": "Mono- to jedna cząsteczka cukru, di- dwie, poli- bardzo wiele."
+      "explain": "Mono- to jedna cząsteczka cukru, di- dwie, poli- bardzo wiele.",
+      "hint": "Mono- to jeden, di- to dwa, poli- to wiele. Liczy się, z ilu cukrów prostych zbudowana jest cząsteczka."
     },
     {
       "type": "cloze",
@@ -480,7 +501,8 @@
       ],
       "difficulty": 2,
       "concept": "Węglowodany",
-      "explain": "Gdy powstaje wiązanie glikozydowe, wydziela się cząsteczka wody."
+      "explain": "Gdy powstaje wiązanie glikozydowe, wydziela się cząsteczka wody.",
+      "hint": "Wiązania w cukrach mają nazwę od greckiego „glykys”, czyli słodki. Powstają z wydzieleniem cząsteczki wody."
     },
     {
       "type": "match",
@@ -497,7 +519,8 @@
       ],
       "difficulty": 2,
       "concept": "Węglowodany",
-      "explain": "Laktoza to cukier mleka, a maltoza – cukier słodowy."
+      "explain": "Laktoza to cukier mleka, a maltoza – cukier słodowy.",
+      "hint": "Każdy dwucukier rozkłada się na dwa cukry proste. Laktoza to cukier mleczny, maltoza słodowy, a sacharoza buraczany."
     },
     {
       "type": "choice",
@@ -511,7 +534,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Węglowodany",
-      "explain": "Glikogen z wątroby utrzymuje poziom glukozy we krwi, a ten z mięśni daje im energię do pracy."
+      "explain": "Glikogen z wątroby utrzymuje poziom glukozy we krwi, a ten z mięśni daje im energię do pracy.",
+      "hint": "Glikogen to zapas glukozy u zwierząt. Pomyśl, który narząd pilnuje poziomu cukru we krwi i które tkanki zużywają najwięcej energii podczas ruchu."
     },
     {
       "type": "truefalse",
@@ -519,7 +543,8 @@
       "answer": true,
       "difficulty": 1,
       "concept": "Węglowodany",
-      "explain": "Z chityny są też pancerze owadów i skorupiaków."
+      "explain": "Z chityny są też pancerze owadów i skorupiaków.",
+      "hint": "Ściany komórkowe roślin są z celulozy, a grzybów i pancerze stawonogów z innego wielocukru."
     },
     {
       "type": "choice",
@@ -533,7 +558,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Węglowodany",
-      "explain": "Ryboza ma 5 atomów węgla, czyli jest pentozą, tak jak deoksyryboza."
+      "explain": "Ryboza ma 5 atomów węgla, czyli jest pentozą, tak jak deoksyryboza.",
+      "hint": "Cukry nazywamy według liczby atomów węgla: trioza (3), pentoza (5), heksoza (6). Ryboza ma 5 atomów węgla."
     },
     {
       "type": "truefalse",
@@ -541,7 +567,8 @@
       "answer": false,
       "difficulty": 2,
       "concept": "Węglowodany",
-      "explain": "Słodkie i rozpuszczalne są cukry proste i dwucukry. Skrobia czy celuloza nie są."
+      "explain": "Słodkie i rozpuszczalne są cukry proste i dwucukry. Skrobia czy celuloza nie są.",
+      "hint": "Wielocukry to bardzo duże cząsteczki. Pomyśl, czy skrobia lub celuloza są słodkie i czy rozpuszczają się w wodzie jak cukier."
     },
     {
       "type": "error",
@@ -550,7 +577,8 @@
       "fix": "heksozą",
       "difficulty": 2,
       "concept": "Węglowodany",
-      "explain": "Cukier z 6 atomami węgla to heksoza (heksa = sześć), a pentoza ma 5."
+      "explain": "Cukier z 6 atomami węgla to heksoza (heksa = sześć), a pentoza ma 5.",
+      "hint": "Nazwa cukru mówi, ile ma atomów węgla: „penta-” to pięć, „heksa-” to sześć."
     },
     {
       "type": "choice",
@@ -564,7 +592,8 @@
       "answer": 0,
       "difficulty": 1,
       "concept": "Węglowodany",
-      "explain": "Płyn Lugola (roztwór jodu) ze skrobią daje granatowe zabarwienie."
+      "explain": "Płyn Lugola (roztwór jodu) ze skrobią daje granatowe zabarwienie.",
+      "hint": "Na skrobię używa się roztworu jodu, który z nią daje granatowe zabarwienie. Odczynnik nosi nazwisko francuskiego lekarza."
     },
     {
       "type": "truefalse",
@@ -572,7 +601,8 @@
       "answer": true,
       "difficulty": 3,
       "concept": "Węglowodany",
-      "explain": "Glukoza redukuje wodorotlenek miedzi(II) do ceglastoczerwonego tlenku miedzi(I)."
+      "explain": "Glukoza redukuje wodorotlenek miedzi(II) do ceglastoczerwonego tlenku miedzi(I).",
+      "hint": "Próba Trommera wykrywa cukry redukujące, np. glukozę. Po ogrzaniu z wodorotlenkiem miedzi(II) powstaje osad."
     },
     {
       "type": "choice",
@@ -586,7 +616,8 @@
       "answer": 2,
       "difficulty": 1,
       "concept": "Lipidy",
-      "explain": "Lipidy są w większości związkami hydrofobowymi."
+      "explain": "Lipidy są w większości związkami hydrofobowymi.",
+      "hint": "Lipidy to tłuszcze i substancje do nich podobne. Pomyśl, co dzieje się z olejem wlanym do wody."
     },
     {
       "type": "flashcard",
@@ -594,7 +625,8 @@
       "answer": "Z jednej cząsteczki glicerolu i trzech cząsteczek kwasów tłuszczowych.",
       "difficulty": 2,
       "concept": "Lipidy",
-      "explain": "Taki tłuszcz nazywany jest triacyloglicerolem."
+      "explain": "Taki tłuszcz nazywany jest triacyloglicerolem.",
+      "hint": "Tłuszcz właściwy powstaje z połączenia jednego alkoholu z kilkoma kwasami. Stąd jego nazwa chemiczna: triacyloglicerol."
     },
     {
       "type": "match",
@@ -619,7 +651,8 @@
       ],
       "difficulty": 2,
       "concept": "Lipidy",
-      "explain": "Różne grupy lipidów mają odmienne funkcje biologiczne."
+      "explain": "Różne grupy lipidów mają odmienne funkcje biologiczne.",
+      "hint": "Fosfolipidy budują błony, tłuszcze właściwe magazynują energię i izolują, steroidy działają m.in. jako hormony, a woski chronią powierzchnię."
     },
     {
       "type": "sort",
@@ -644,7 +677,8 @@
       ],
       "difficulty": 2,
       "concept": "Lipidy",
-      "explain": "Wiązania podwójne zaginają łańcuchy, więc tłuszcz trudniej krzepnie i zostaje płynny."
+      "explain": "Wiązania podwójne zaginają łańcuchy, więc tłuszcz trudniej krzepnie i zostaje płynny.",
+      "hint": "Nasycone kwasy tłuszczowe mają tylko wiązania pojedyncze i są zwykle stałe (tłuszcze zwierzęce). Nienasycone mają wiązania podwójne i są zwykle płynne (oleje roślinne)."
     },
     {
       "type": "choice",
@@ -658,7 +692,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Lipidy",
-      "explain": "Około 9 kcal z 1 g tłuszczu wobec około 4 kcal z 1 g cukru."
+      "explain": "Około 9 kcal z 1 g tłuszczu wobec około 4 kcal z 1 g cukru.",
+      "hint": "Porównaj, ile energii daje 1 g tłuszczu (około 38 kJ) i 1 g cukru (około 17 kJ)."
     },
     {
       "type": "multi",
@@ -677,7 +712,8 @@
       ],
       "difficulty": 2,
       "concept": "Lipidy",
-      "explain": "Glikogen to cukier, a kolagen to białko."
+      "explain": "Glikogen to cukier, a kolagen to białko.",
+      "hint": "Steroidy mają charakterystyczny szkielet z czterech pierścieni. Należą do nich cholesterol, hormony płciowe i hormony kory nadnerczy, a także jedna witamina."
     },
     {
       "type": "truefalse",
@@ -685,7 +721,8 @@
       "answer": true,
       "difficulty": 1,
       "concept": "Lipidy",
-      "explain": "Dlatego tłustą plamę usuwa się benzyną ekstrakcyjną, a nie samą wodą."
+      "explain": "Dlatego tłustą plamę usuwa się benzyną ekstrakcyjną, a nie samą wodą.",
+      "hint": "Lipidy nie rozpuszczają się w wodzie, ale rozpuszczają się w innych cieczach. Pomyśl, czym usuwa się plamę z tłuszczu."
     },
     {
       "type": "choice",
@@ -699,7 +736,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Lipidy",
-      "explain": "Sudan III rozpuszcza się w tłuszczach i barwi je na czerwono."
+      "explain": "Sudan III rozpuszcza się w tłuszczach i barwi je na czerwono.",
+      "hint": "Do wykrywania tłuszczów używa się barwnika, który dobrze rozpuszcza się w tłuszczu. Jego nazwa to nazwa kraju z cyfrą rzymską."
     },
     {
       "type": "truefalse",
@@ -707,7 +745,8 @@
       "answer": true,
       "difficulty": 1,
       "concept": "Lipidy",
-      "explain": "Woda wysycha bez śladu, a plama z tłuszczu zostaje."
+      "explain": "Woda wysycha bez śladu, a plama z tłuszczu zostaje.",
+      "hint": "Tłuszcz nie odparowuje jak woda. Pomyśl, co zostaje na papierze po frytkach."
     },
     {
       "type": "choice",
@@ -721,7 +760,8 @@
       "answer": 2,
       "difficulty": 1,
       "concept": "Białka",
-      "explain": "Aminokwasy łączą się wiązaniami peptydowymi."
+      "explain": "Aminokwasy łączą się wiązaniami peptydowymi.",
+      "hint": "Białka to długie łańcuchy zbudowane z małych cząsteczek połączonych jedna za drugą. Ich nazwa ma w sobie „grupę aminową” i „kwas”."
     },
     {
       "type": "cloze",
@@ -731,7 +771,8 @@
       ],
       "difficulty": 1,
       "concept": "Białka",
-      "explain": "Powstaje między grupą aminową jednego aminokwasu a grupą karboksylową drugiego."
+      "explain": "Powstaje między grupą aminową jednego aminokwasu a grupą karboksylową drugiego.",
+      "hint": "Aminokwasy łączą się w łańcuch, który nazywa się polipeptydem. Nazwa wiązania pochodzi od tego słowa."
     },
     {
       "type": "choice",
@@ -745,7 +786,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Białka",
-      "explain": "Struktura pierwszorzędowa to sekwencja aminokwasów."
+      "explain": "Struktura pierwszorzędowa to sekwencja aminokwasów.",
+      "hint": "Białko opisujemy na czterech poziomach struktury, od najprostszego do najbardziej złożonego. Zastanów się, co jest najbardziej podstawową informacją o łańcuchu."
     },
     {
       "type": "match",
@@ -770,7 +812,8 @@
       ],
       "difficulty": 2,
       "concept": "Białka",
-      "explain": "Białka pełnią wiele funkcji, zależnie od swojej budowy."
+      "explain": "Białka pełnią wiele funkcji, zależnie od swojej budowy.",
+      "hint": "Białka pełnią wiele funkcji: transportują tlen, bronią przed bakteriami, przyspieszają reakcje, budują, regulują. Dopasuj przykład do tego, co robi."
     },
     {
       "type": "choice",
@@ -784,7 +827,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Białka",
-      "explain": "Aminokwas: grupa aminowa (–NH₂) i karboksylowa (–COOH). Różnią się resztą R."
+      "explain": "Aminokwas: grupa aminowa (–NH₂) i karboksylowa (–COOH). Różnią się resztą R.",
+      "hint": "Nazwa „aminokwas” podpowiada, jakie grupy ma każda cząsteczka: jedną zasadową i jedną kwasową."
     },
     {
       "type": "flashcard",
@@ -792,7 +836,8 @@
       "answer": "Aminokwasy, których organizm nie wytwarza sam i musi je dostać z pożywieniem.",
       "difficulty": 2,
       "concept": "Białka",
-      "explain": "Egzo = z zewnątrz. Dlatego jedzenie musi zawierać pełnowartościowe białko."
+      "explain": "Egzo = z zewnątrz. Dlatego jedzenie musi zawierać pełnowartościowe białko.",
+      "hint": "„Egzo-” znaczy z zewnątrz, „endo-” od wewnątrz. Chodzi o to, skąd organizm bierze dany aminokwas."
     },
     {
       "type": "match",
@@ -813,7 +858,8 @@
       ],
       "difficulty": 3,
       "concept": "Białka",
-      "explain": "Strukturę I-rzędową tworzy kolejność aminokwasów, a od niej zależą wszystkie pozostałe."
+      "explain": "Strukturę I-rzędową tworzy kolejność aminokwasów, a od niej zależą wszystkie pozostałe.",
+      "hint": "Struktura II-rzędowa to lokalne zwinięcia łańcucha, III-rzędowa to przestrzenny kształt całego łańcucha, a IV-rzędowa to połączenie kilku łańcuchów."
     },
     {
       "type": "truefalse",
@@ -821,7 +867,8 @@
       "answer": true,
       "difficulty": 1,
       "concept": "Białka",
-      "explain": "Białka złożone mają też część niebiałkową, np. hemoglobina ma hem z żelazem."
+      "explain": "Białka złożone mają też część niebiałkową, np. hemoglobina ma hem z żelazem.",
+      "hint": "Białka proste składają się tylko z aminokwasów. Białka złożone mają dodatkowo składnik niebiałkowy, np. cukier albo metal."
     },
     {
       "type": "error",
@@ -830,7 +877,8 @@
       "fix": "20",
       "difficulty": 1,
       "concept": "Białka",
-      "explain": "Cztery rodzaje mają nukleotydy w DNA. Aminokwasów białkowych jest 20."
+      "explain": "Cztery rodzaje mają nukleotydy w DNA. Aminokwasów białkowych jest 20.",
+      "hint": "Aminokwasy są jak litery alfabetu: z niewielu rodzajów powstają miliony różnych białek. Cztery rodzaje cegiełek mają kwasy nukleinowe, nie białka."
     },
     {
       "type": "multi",
@@ -847,7 +895,8 @@
       ],
       "difficulty": 2,
       "concept": "Białka",
-      "explain": "Hemoglobina transportuje tlen, a amylaza jest enzymem."
+      "explain": "Hemoglobina transportuje tlen, a amylaza jest enzymem.",
+      "hint": "Białka budulcowe tworzą struktury ciała: włosy, paznokcie, ścięgna, skórę. Odrzuć białka, które transportują albo przyspieszają reakcje."
     },
     {
       "type": "multi",
@@ -867,7 +916,8 @@
       ],
       "difficulty": 2,
       "concept": "Właściwości i wykrywanie białek",
-      "explain": "Chłód tylko spowalnia procesy w białku i go nie niszczy."
+      "explain": "Chłód tylko spowalnia procesy w białku i go nie niszczy.",
+      "hint": "Denaturacja to nieodwracalna zmiana kształtu białka. Wywołuje ją to, co niszczy słabe wiązania w białku: ciepło, mocne kwasy i zasady, alkohol, sole metali ciężkich."
     },
     {
       "type": "truefalse",
@@ -875,7 +925,8 @@
       "answer": false,
       "difficulty": 3,
       "concept": "Właściwości i wykrywanie białek",
-      "explain": "Denaturacja zaburza strukturę przestrzenną białka, ale zwykle nie niszczy struktury pierwszorzędowej."
+      "explain": "Denaturacja zaburza strukturę przestrzenną białka, ale zwykle nie niszczy struktury pierwszorzędowej.",
+      "hint": "Denaturacja niszczy przestrzenny kształt białka. Zastanów się, czy przy tym rozrywa się sam łańcuch aminokwasów, czy tylko jego zwinięcie."
     },
     {
       "type": "flashcard",
@@ -883,7 +934,8 @@
       "answer": "Wysalanie jest odwracalne: po dodaniu wody białko znów się rozpuszcza. Denaturacja jest nieodwracalna: białko traci strukturę i funkcję.",
       "difficulty": 2,
       "concept": "Właściwości i wykrywanie białek",
-      "explain": "Wysalanie – sól kuchenna, odwracalne. Denaturacja – np. temperatura, nieodwracalna."
+      "explain": "Wysalanie – sól kuchenna, odwracalne. Denaturacja – np. temperatura, nieodwracalna.",
+      "hint": "Obie przemiany wytrącają białko z roztworu. Różnią się tym, czy białko da się potem przywrócić do poprzedniego stanu."
     },
     {
       "type": "cloze",
@@ -894,7 +946,8 @@
       ],
       "difficulty": 2,
       "concept": "Właściwości i wykrywanie białek",
-      "explain": "Koagulacja może być odwracalna (wysalanie) albo nieodwracalna (denaturacja)."
+      "explain": "Koagulacja może być odwracalna (wysalanie) albo nieodwracalna (denaturacja).",
+      "hint": "Wytrącanie białka z roztworu ma nazwę od łacińskiego „coagulare”, czyli ścinać się. Tak samo ścina się białko jajka na patelni."
     },
     {
       "type": "choice",
@@ -908,7 +961,8 @@
       "answer": 0,
       "difficulty": 3,
       "concept": "Właściwości i wykrywanie białek",
-      "explain": "To wysalanie: sól metalu lekkiego wytrąca białko odwracalnie."
+      "explain": "To wysalanie: sól metalu lekkiego wytrąca białko odwracalnie.",
+      "hint": "Sól kuchenna to sól metalu lekkiego. Wywołuje ona wysalanie, które da się odwrócić."
     },
     {
       "type": "match",
@@ -925,7 +979,8 @@
       ],
       "difficulty": 2,
       "concept": "Właściwości i wykrywanie białek",
-      "explain": "Biuretowa – fiolet, ksantoproteinowa – żółć (xanthos po grecku znaczy żółty)."
+      "explain": "Biuretowa – fiolet, ksantoproteinowa – żółć (xanthos po grecku znaczy żółty).",
+      "hint": "Reakcja biuretowa wykrywa wiązania peptydowe, a ksantoproteinowa pierścienie w aminokwasach (z kwasem azotowym). Pomyśl o kolorze każdej z nich."
     },
     {
       "type": "truefalse",
@@ -933,7 +988,8 @@
       "answer": false,
       "difficulty": 2,
       "concept": "Właściwości i wykrywanie białek",
-      "explain": "Po denaturacji białko traci kształt, a z nim swoją funkcję."
+      "explain": "Po denaturacji białko traci kształt, a z nim swoją funkcję.",
+      "hint": "Enzym działa dzięki swojemu kształtowi, który pasuje do substratu. Pomyśl, co denaturacja robi z tym kształtem."
     },
     {
       "type": "error",
@@ -942,7 +998,8 @@
       "fix": "odwracalne",
       "difficulty": 2,
       "concept": "Właściwości i wykrywanie białek",
-      "explain": "Po dodaniu wody wysolone białko znowu się rozpuszcza."
+      "explain": "Po dodaniu wody wysolone białko znowu się rozpuszcza.",
+      "hint": "Wysalanie to wytrącenie białka solą metalu lekkiego. Sprawdź, czy po dodaniu wody białko wraca do roztworu."
     },
     {
       "type": "choice",
@@ -956,7 +1013,8 @@
       "answer": 1,
       "difficulty": 1,
       "concept": "Kwasy nukleinowe",
-      "explain": "Nukleotyd jest podstawową jednostką budulcową kwasów nukleinowych."
+      "explain": "Nukleotyd jest podstawową jednostką budulcową kwasów nukleinowych.",
+      "hint": "Nukleotyd to cegiełka DNA i RNA. Pomyśl o nazwach: deoksyrybonukleinowy (jaki cukier?), kwas (z czego?), a litery A, T, G, C to nazwy czego?"
     },
     {
       "type": "cloze",
@@ -966,7 +1024,8 @@
       ],
       "difficulty": 1,
       "concept": "Kwasy nukleinowe",
-      "explain": "W RNA adenina łączy się z uracylem."
+      "explain": "W RNA adenina łączy się z uracylem.",
+      "hint": "W DNA zawsze łączy się duża zasada (puryna: A albo G) z małą (pirymidyną: C albo T). Guanina łączy się z cytozyną."
     },
     {
       "type": "sort",
@@ -991,7 +1050,8 @@
       ],
       "difficulty": 2,
       "concept": "Kwasy nukleinowe",
-      "explain": "W RNA zamiast tyminy jest uracyl, a cukrem jest ryboza."
+      "explain": "W RNA zamiast tyminy jest uracyl, a cukrem jest ryboza.",
+      "hint": "DNA ma deoksyrybozę, tyminę i dwie nici. RNA ma rybozę, uracyl zamiast tyminy i zwykle jedną nić."
     },
     {
       "type": "choice",
@@ -1005,7 +1065,8 @@
       "answer": 0,
       "difficulty": 2,
       "concept": "Kwasy nukleinowe",
-      "explain": "A łączy się z T, a G z C. Uracyl jest tylko w RNA."
+      "explain": "A łączy się z T, a G z C. Uracyl jest tylko w RNA.",
+      "hint": "Pary w DNA są stałe: A z T, G z C. Dopisz do każdej litery jej parę."
     },
     {
       "type": "match",
@@ -1026,7 +1087,8 @@
       ],
       "difficulty": 2,
       "concept": "Kwasy nukleinowe",
-      "explain": "m – messenger (posłaniec), t – transfer (przenoszenie), r – rybosomalny."
+      "explain": "m – messenger (posłaniec), t – transfer (przenoszenie), r – rybosomalny.",
+      "hint": "mRNA niesie przepis (m jak „messenger”, posłaniec), tRNA dowozi aminokwasy (t jak „transfer”), a rRNA buduje rybosom."
     },
     {
       "type": "truefalse",
@@ -1034,7 +1096,8 @@
       "answer": true,
       "difficulty": 3,
       "concept": "Kwasy nukleinowe",
-      "explain": "To replikacja semikonserwatywna (półzachowawcza)."
+      "explain": "To replikacja semikonserwatywna (półzachowawcza).",
+      "hint": "Podczas replikacji podwójna helisa się rozplata, a do każdej starej nici dobudowuje się nowa. Taka replikacja nazywa się semikonserwatywną."
     },
     {
       "type": "cloze",
@@ -1045,7 +1108,8 @@
       ],
       "difficulty": 1,
       "concept": "Kwasy nukleinowe",
-      "explain": "ATP – adenozynotrifosforan. Energia jest w wiązaniach między resztami fosforanowymi."
+      "explain": "ATP – adenozynotrifosforan. Energia jest w wiązaniach między resztami fosforanowymi.",
+      "hint": "To nukleotyd adeninowy z trzema resztami fosforanowymi. Wiązania między nimi przechowują energię. Skrót pochodzi od angielskiej nazwy."
     },
     {
       "type": "choice",
@@ -1059,7 +1123,8 @@
       "answer": 0,
       "difficulty": 3,
       "concept": "Kwasy nukleinowe",
-      "explain": "G–C: 3 wiązania, A–T: 2. Dlatego fragmenty bogate w G i C są trwalsze."
+      "explain": "G–C: 3 wiązania, A–T: 2. Dlatego fragmenty bogate w G i C są trwalsze.",
+      "hint": "Pary zasad różnią się liczbą wiązań wodorowych. Para G–C jest trwalsza niż A–T, która ma 2 wiązania."
     }
   ],
   "retired": [
