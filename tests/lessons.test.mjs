@@ -112,6 +112,8 @@ await p2.fill('textarea.paste', '```json\n{"tasks":['
   + '{"type":"flashcard","q":"Co to nukleony?","answer":"Protony i neutrony.","concept":"Jądro"},'
   + '{"type":"flashcard","q":"Co to elektron?","answer":"Cząstka o ład');
 await p2.click('text=Wczytaj zadania');
+check(/ucięta/.test(await p2.textContent('.parse-ok')), 'a truncated part says so');
+await p2.click('[data-act=done]');
 await p2.waitForSelector('.course-hero');
 const chem = await course(p2, 1);
 check(chem.items.length === 2, 'truncated answer: complete tasks still loaded');
@@ -126,7 +128,9 @@ await p2.fill('textarea.paste', JSON.stringify({ lessons: [
   { concept: 'Jądro', title: 'Jądro atomu', text: 'Protony i neutrony to nukleony.' },
 ] }));
 await p2.click('text=Wczytaj lekcje');
-await p2.waitForSelector('.toast:has-text("2 lekcje")');
+await p2.waitForSelector('.parse-ok:has-text("2 lekcje")');
+await p2.click('[data-act=done]');
+await p2.waitForSelector('.course-hero');
 const chem2 = await course(p2, 1);
 check(chem2.lessons.map((l) => l.concept).sort().join('|') === 'Izotopy|Jądro' && chem2.items.length === 2, 'lessons added and matched to the tasks\' spelling');
 check(!(await p2.$('a:has-text("Dodaj krótkie lekcje")')), 'offer disappears once every concept has a lesson');

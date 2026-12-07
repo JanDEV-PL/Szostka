@@ -23,6 +23,7 @@ Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”)
 - **Edycja zadań:** poprawianie każdego zadania (pytanie, odpowiedzi, wyjaśnienie, zagadnienie, trudność), pisanie własnych i łączenie zagadnień.
   Gdy zmienia się poprawna odpowiedź, postęp tego zadania zaczyna się od nowa.
 - Udostępnianie zestawu linkiem: zadania są zakodowane w adresie.
+- Długą odpowiedź czatu trudno skopiować na telefonie, więc polecenie prosi o krótkie bloki (lekcje po 4, zadania po 12). Każdy wklejony blok wczytuje się od razu, a powtórzony nie dubluje zadań. Można też wczytać odpowiedź z pliku.
 - Gotowe zestawy z folderu `sets/` (wpisane do `sets/index.json`) są do wybrania w aplikacji: Dodaj sprawdzian → „Albo weź gotowy zestaw”. Otwiera je też krótki link `…/Szostka/#z=<nazwa-pliku-bez-.json>`, np. `#z=chemia-atom`.
 - **Klasa:** ranking (tydzień / od początku) z podium i wysyłanie zestawów do całej klasy.
 

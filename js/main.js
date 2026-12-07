@@ -424,29 +424,61 @@ function viewAddTasks(id, kind) {
       </section>
       <section class="card-box step-card">
         <h2><span class="step">3</span> Wklej odpowiedź czatu</h2>
-        <textarea class="paste" rows="7" placeholder='Wklej tutaj całą odpowiedź czatu (zaczyna się od { "lessons": …)' aria-label="Odpowiedź czatu"></textarea>
+        <p class="muted small">Czat odpowie kilkoma blokami. Pod każdym jest przycisk <b>Kopiuj</b>: kopiuj i wklejaj je tu po kolei, każdy wczyta się od razu.</p>
+        <textarea class="paste" rows="7" placeholder='Wklej tutaj blok z odpowiedzi czatu (zaczyna się od { "lessons": … albo { "tasks": …)' aria-label="Odpowiedź czatu"></textarea>
         <div class="parse-result" aria-live="polite"></div>
         <button class="btn btn-primary btn-wide" data-act="parse">${lessonsOnly ? 'Wczytaj lekcje' : 'Wczytaj zadania'}</button>
+        <label class="btn btn-ghost btn-wide file-btn">📄 Wczytaj z pliku<input type="file" accept=".json,.txt,application/json,text/plain" data-change="file" hidden></label>
       </section>
     </main>`, {
     copy: async () => toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.'),
-    parse: () => {
-      try {
-        const { tasks, lessons, errors, truncated } = parseTasks($('.paste').value);
-        if (!tasks.length && !lessons.length) throw new Error(`Nic tu nie jest poprawne. ${errors.slice(0, 3).join('; ')}`);
-        const added = addItems(c.id, tasks);
-        const learned = lessons.length ? addLessons(c.id, lessons) : 0;
-        const parts = [];
-        if (tasks.length) parts.push(`${added} ${plural(added, 'zadanie', 'zadania', 'zadań')}`);
-        if (learned) parts.push(`${learned} ${plural(learned, 'lekcję', 'lekcje', 'lekcji')}`);
-        toast(`Dodano ${parts.join(' i ') || 'nic nowego'}${errors.length ? `, pominięto ${errors.length}` : ''}.${truncated ? ' Odpowiedź czatu była ucięta, więc poproś go o więcej zadań jeszcze raz.' : ''}`);
-        if (errors.length) console.warn('Pominięte:', errors);
-        go(`#/c/${c.id}`);
-      } catch (err) {
-        $('.parse-result').innerHTML = `<p class="error">${esc(err.message)}</p>`;
-      }
+    parse: () => load($('.paste').value),
+    file: async (_, input) => {
+      const file = input.files?.[0];
+      input.value = '';
+      if (!file) return;
+      if (file.size > 2_000_000) return showError('Ten plik jest za duży jak na odpowiedź czatu.');
+      load(await file.text());
     },
+    done: () => go(`#/c/${c.id}`),
   });
+  // Pasting a part is enough: it loads at once, ready for the next one.
+  $('.paste').addEventListener('paste', () => setTimeout(() => load($('.paste').value), 0));
+
+  let partsLoaded = 0;
+  function showError(message) {
+    $('.parse-result').innerHTML = `<p class="error">${esc(message)}</p>${partsLoaded ? doneButton() : ''}`;
+  }
+  const doneButton = () => `<button class="btn btn-primary btn-wide" data-act="done">Gotowe, przejdź do sprawdzianu →</button>`;
+
+  function load(text) {
+    if (!text.trim()) return;
+    try {
+      const { tasks, lessons, errors, truncated } = parseTasks(text);
+      if (!tasks.length && !lessons.length) throw new Error(`Nic tu nie jest poprawne. ${errors.slice(0, 3).join('; ')}`);
+      const added = addItems(c.id, tasks);
+      const learned = lessons.length ? addLessons(c.id, lessons) : 0;
+      partsLoaded++;
+      if (errors.length) console.warn('Pominięte:', errors);
+      const got = [];
+      if (added) got.push(`${added} ${plural(added, 'zadanie', 'zadania', 'zadań')}`);
+      if (learned) got.push(`${learned} ${plural(learned, 'lekcję', 'lekcje', 'lekcji')}`);
+      const course = getCourse(c.id);
+      const total = `${course.items.length} ${plural(course.items.length, 'zadanie', 'zadania', 'zadań')}, ${(course.lessons || []).length} ${plural((course.lessons || []).length, 'lekcja', 'lekcje', 'lekcji')}`;
+      $('.paste').value = '';
+      // From now on "done" is the main way forward.
+      $('[data-act=parse]').classList.replace('btn-primary', 'btn-ghost');
+      $('.parse-result').innerHTML = `
+        <div class="parse-ok">
+          <p><b>✅ Dodano ${got.join(' i ') || 'nic nowego (to już było)'}</b>${errors.length ? `, pominięto ${errors.length} ${plural(errors.length, 'błędne', 'błędne', 'błędnych')}` : ''}.</p>
+          <p class="muted small">Razem w sprawdzianie: ${total}.${truncated ? ' Ta część była ucięta: poproś czat, żeby ją dokończył.' : ''}</p>
+          <p class="muted small">Jest kolejny blok? Skopiuj go i wklej wyżej.</p>
+        </div>
+        ${doneButton()}`;
+    } catch (err) {
+      showError(err.message);
+    }
+  }
 }
 
 // ---------------------------------------------------------------------------

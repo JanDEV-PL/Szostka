@@ -21,6 +21,7 @@ await page.fill('input[name=topic]', 'Wiązania');
 await page.click('text=Dalej');
 await page.fill('textarea.paste', readFileSync(new URL('./fixtures/chemia.json', import.meta.url), 'utf8'));
 await page.click('text=Wczytaj zadania');
+await page.click('[data-act=done]');
 await page.waitForSelector('.course-hero');
 let c = await course(page);
 const water = c.items.find((it) => /wody/.test(it.q));

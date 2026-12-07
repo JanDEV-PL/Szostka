@@ -812,3 +812,8 @@ h2 { font-weight: 800; }
 .skip-off b { color: var(--text-2); }
 .exam-text { max-width: 30ch; margin: 0 auto 8px; text-align: center; color: var(--text-2); }
 .exam-fail h2 { color: var(--text); }
+
+/* Pasting a chatbot answer part by part */
+.parse-ok { margin: 10px 0; padding: 10px 12px; border-radius: 12px; background: var(--ok-bg); }
+.parse-ok p { margin: 2px 0; }
+.file-btn { margin-top: 8px; cursor: pointer; }

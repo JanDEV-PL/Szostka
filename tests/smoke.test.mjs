@@ -20,6 +20,7 @@ await page.waitForSelector('textarea.paste');
 await page.screenshot({ path: `${out}/02-add.png`, fullPage: true });
 await page.fill('textarea.paste', readFileSync(new URL('./fixtures/llm-output.txt', import.meta.url), 'utf8'));
 await page.click('text=Wczytaj zadania');
+await page.click('[data-act=done]');
 await page.waitForSelector('.course-hero');
 await page.screenshot({ path: `${out}/03-course.png`, fullPage: true });
 // second course for multi-course chart
@@ -32,6 +33,7 @@ await page.click('.seg-control label:has-text("Wysoki")');
 await page.click('text=Dalej');
 await page.fill('textarea.paste', readFileSync(new URL('./fixtures/llm-output.txt', import.meta.url), 'utf8').replaceAll('serca', 'frontu'));
 await page.click('text=Wczytaj zadania');
+await page.click('[data-act=done]');
 await page.waitForSelector('.course-hero');
 await page.goto(base + '#/');
 await page.waitForSelector('.hero-card');

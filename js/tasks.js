@@ -31,6 +31,10 @@ const EXAMPLE = `{
   ]
 }`;
 
+/** Size of one copyable part of a chatbot answer: short enough for a phone's clipboard. */
+const PART_TASKS = 12;
+const PART_LESSONS = 4;
+
 const conceptKey = (s) => String(s || '').trim().toLowerCase();
 const conceptsOf = (course) => [...new Set(course.items.map((it) => it.concept || 'Ogólne'))];
 const lessonConcepts = (course) => new Set((course.lessons || []).map((l) => conceptKey(l.concept)));
@@ -76,8 +80,9 @@ ${existingList(course)}
 - "explain": 1–2 zdania wyjaśnienia albo skojarzenie/mnemotechnika ułatwiająca zapamiętanie.
 - Wzory pisz zwykłym tekstem (np. a² + b² = c², √2, H₂O), bez LaTeX-a.
 - Trzymaj się materiału i nie wymyślaj faktów. Jeśli materiał jest skąpy, uzupełnij go standardową wiedzą szkolną.
-- Najpierw "lessons", potem "tasks". Odpowiedz WYŁĄCZNIE poprawnym JSON-em w bloku \`\`\`json, bez żadnego tekstu przed ani po.
-- Jeśli odpowiedź byłaby za długa, napisz mniej zadań, ale zawsze dokończ JSON.
+- Uczeń kopiuje odpowiedź na telefonie, a długiego tekstu nie da się tam skopiować naraz. Dlatego PODZIEL odpowiedź na kilka bloków \`\`\`json: pierwszy blok to { "lessons": [...] } (najwyżej ${PART_LESSONS} lekcji w bloku, więcej lekcji = kolejny taki blok), potem bloki { "tasks": [...] } po najwyżej ${PART_TASKS} zadań. Każdy blok to osobny, kompletny i poprawny JSON.
+- Odpowiedz WYŁĄCZNIE tymi blokami \`\`\`json, bez żadnego tekstu przed, pomiędzy ani po.
+- Jeśli odpowiedź byłaby za długa, napisz mniej zadań, ale zawsze dokończ każdy blok.
 
 Dokładny format (przykład):
 ${EXAMPLE}`;
@@ -103,7 +108,8 @@ Napisz do każdego z tych zagadnień jedną krótką lekcję, którą uczeń prz
 - "points": 2–5 krótkich rzeczy do zapamiętania.
 - "example": przykład, wzór albo skojarzenie ułatwiające zapamiętanie (może być pusty).
 - Wzory zwykłym tekstem (np. H₂O, a² + b²), bez LaTeX-a. Nie wymyślaj faktów.
-- Odpowiedz WYŁĄCZNIE poprawnym JSON-em w bloku \`\`\`json, bez tekstu przed ani po.
+- Uczeń kopiuje odpowiedź na telefonie, więc przy więcej niż ${PART_LESSONS} lekcjach podziel je na kilka bloków \`\`\`json po najwyżej ${PART_LESSONS} lekcje, każdy jako osobny, kompletny JSON w tym samym formacie.
+- Odpowiedz WYŁĄCZNIE blokami \`\`\`json, bez tekstu przed ani po.
 
 Format:
 { "lessons": [ { "concept": "...", "title": "...", "text": "...", "points": ["...", "..."], "example": "..." } ] }`;
@@ -271,10 +277,35 @@ export function validateLesson(raw) {
 }
 
 /**
- * Parses pasted text. Returns { tasks, errors, meta } where meta carries
- * subject/topic/testDate when the text is a shared set.
+ * Parses pasted text into { tasks, lessons, errors, meta, truncated }; meta carries
+ * subject/topic/testDate when the text is a shared set. A chatbot answer may come in
+ * several ```json parts (pasted at once or one by one): each is read on its own and
+ * the results are merged.
  */
 export function parseTasks(text) {
+  const blocks = String(text || '').split(/```(?:json)?/i).filter((_, i) => i % 2 === 1).filter((b) => /[[{]/.test(b));
+  if (blocks.length <= 1) return parseOne(text);
+  const out = { tasks: [], lessons: [], errors: [], meta: {}, truncated: false };
+  let firstError = null;
+  blocks.forEach((block, n) => {
+    try {
+      const r = parseOne(block);
+      out.tasks.push(...r.tasks);
+      out.lessons.push(...r.lessons);
+      out.errors.push(...r.errors.map((e) => `część ${n + 1}, ${e}`));
+      for (const [k, v] of Object.entries(r.meta)) if (v && !out.meta[k]) out.meta[k] = v;
+      out.truncated ||= r.truncated;
+    } catch (err) {
+      firstError ??= err;
+      out.errors.push(`część ${n + 1}: ${err.message}`);
+    }
+  });
+  if (!out.tasks.length && !out.lessons.length && firstError) throw firstError;
+  if (out.tasks.length > 500) throw new Error('Za dużo zadań naraz (maksymalnie 500).');
+  return out;
+}
+
+function parseOne(text) {
   const data = extractJson(text);
   const found = Array.isArray(data) ? data : data.tasks ?? data.zadania ?? data.items;
   const list = Array.isArray(found) ? found : [];

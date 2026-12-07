@@ -18,6 +18,7 @@ await page.fill('input[name=topic]', 'Budowa atomu i wiązania');
 await page.click('text=Dalej');
 await page.fill('textarea.paste', readFileSync(new URL('./fixtures/chemia.json', import.meta.url), 'utf8'));
 await page.click('text=Wczytaj zadania');
+await page.click('[data-act=done]');
 await page.waitForSelector('.course-hero');
 await page.waitForTimeout(300);
 const cid = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses[0].id);
