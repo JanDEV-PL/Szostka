@@ -5,8 +5,9 @@
 // It syncs when the app opens, comes back to the screen or returns from a lesson, and never
 // in the middle of one, so nothing changes under an open lesson or game.
 
+import { handOver } from './friends.js';
 import { state, flush } from './store.js';
-import { fb, b64, unb64, normalizeDbUrl, normalizeApiKey, readFirebaseConfig, ClassError } from './classroom.js';
+import { fb, b64, unb64, normalizeDbUrl, normalizeApiKey, readFirebaseConfig, ClassError, loadRules } from './classroom.js';
 import { mergeData, baseOf, syncable, hash } from './merge.js';
 import { render, go, topbar, toast, spinner, route } from './ui.js';
 import { esc, $, copyText } from './util.js';
@@ -94,9 +95,26 @@ function apply(merged) {
   const notify = state.settings?.reminder?.notify ?? false;
   for (const [k, v] of Object.entries(merged)) {
     if (k === 'profile') state.profile = { ...state.profile, ...v };
+    else if (k === 'friends') applyFriends(v);
+    else if (k === 'fbAuth') {
+      // Keep this device's fresh token for a sign-in that stays the same.
+      const old = state.fbAuth ?? {};
+      state.fbAuth = Object.fromEntries(Object.entries(v ?? {}).map(([key, a]) => [key, old[key]?.uid === a?.uid ? { ...old[key], ...a } : { ...a }]));
+    }
     else state[k] = v;
   }
   if (state.settings?.reminder) state.settings.reminder.notify = notify;
+}
+
+/** The shared part of the league; what this device wrote last (tokens, counters) stays. */
+function applyFriends(v) {
+  const old = state.friends;
+  if (v && old?.code === v.code) {
+    state.friends = { ...old, ...v, auth: { ...old.auth, ...v.auth } };
+    return;
+  }
+  state.friends = v ? { ...v, auth: { ...v.auth }, synced: null, tier: 0, last: null } : null;
+  if (old && v) handOver(old).catch((err) => console.warn('friends', err.message));
 }
 
 /** Syncs in the background and redraws the screen when something came from another device. */
@@ -153,8 +171,20 @@ function viewSync() {
           ${navigator.share ? '<button class="btn btn-ghost" data-act="share">Wyślij…</button>' : ''}
         </div>
       </section>
+      <section class="card-box">
+        <h2>Reguły bazy</h2>
+        <p class="muted small">Po aktualizacji Szóstki skopiuj reguły i wklej je w Firebase → Realtime Database → karta „Reguły” (zastąp wszystko), potem kliknij „Opublikuj”.</p>
+        <button class="btn btn-ghost btn-wide" data-act="rules">📋 Kopiuj reguły bazy</button>
+      </section>
       <p class="center"><button class="btn btn-ghost btn-small" data-act="off">Wyłącz na tym urządzeniu</button></p>
     </main>`, {
+    rules: async () => {
+      try {
+        toast((await copyText(await loadRules())) ? 'Reguły skopiowane. Wklej je w Firebase → Realtime Database → Reguły.' : 'Nie udało się skopiować.');
+      } catch {
+        toast('Nie udało się wczytać reguł. Sprawdź internet.');
+      }
+    },
     now: async (_, btn) => {
       btn.disabled = true;
       $('.form-result').innerHTML = spinner('Synchronizuję…');

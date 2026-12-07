@@ -28,6 +28,14 @@ export function leagueTabs(active) {
     </nav>`;
 }
 
+async function copyRules() {
+  try {
+    toast((await copyText(await loadRules())) ? 'Reguły skopiowane. Wklej je w Firebase → Realtime Database → Reguły.' : 'Nie udało się skopiować.');
+  } catch {
+    toast('Nie udało się wczytać reguł. Sprawdź internet.');
+  }
+}
+
 const tierHtml = (t, cls = '') => `<span class="tier ${cls} tier-${t}" title="Liga ${TIERS[t].name}">${TIERS[t].icon}</span>`;
 
 // ---------------------------------------------------------------------------
@@ -48,6 +56,8 @@ async function viewFriends() {
       <details class="class-more">
         <summary>Więcej</summary>
         <p class="muted small">Twój kod: <b>${formatCode(f.code)}</b>. Kto go zna, może dodać cię do znajomych; zobaczy wtedy twoje imię, XP z tygodnia, poziom i serię.</p>
+        <button class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły bazy</button>
+        <p class="muted small">Dla osoby, która założyła bazę: wklej je w Firebase → Realtime Database → Reguły i kliknij „Opublikuj”.</p>
         <button class="btn btn-danger btn-wide" data-act="leave">Wyjdź z ligi znajomych</button>
       </details>
     </main>
@@ -89,6 +99,7 @@ async function viewFriends() {
         toast(err.message);
       }
     },
+    copyRules,
     leave: async () => {
       if (!confirm('Wyjść z ligi znajomych? Znikniesz z ich list, a twój kod przestanie działać.')) return;
       await leaveFriends();
@@ -265,13 +276,7 @@ function viewSetup() {
       if (apiKey) form.key.value = apiKey;
       if (databaseURL) form.db.value = databaseURL;
     },
-    copyRules: async () => {
-      try {
-        toast((await copyText(await loadRules())) ? 'Reguły skopiowane.' : 'Nie udało się skopiować.');
-      } catch {
-        toast('Nie udało się wczytać reguł. Sprawdź internet.');
-      }
-    },
+    copyRules,
     'submit-setup': async (fd, form) => {
       let dbCfg;
       try {

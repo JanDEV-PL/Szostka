@@ -20,7 +20,7 @@ const openLeague = async (page, tag) => {
 };
 const lesson = async (page) => {
   await page.goto(`${BASE}?l${Math.random()}#/`);
-  await page.click('text=Zacznij lekcję');
+  await page.click('a:has-text("Zacznij lekcję"), a:has-text("Dodatkowa powtórka")');
   await playLesson(page, 1, 3);
   await page.click('[data-l="home"]');
 };
@@ -112,12 +112,63 @@ check(!(await rows(A)).some((x) => x.name === 'Kuba'), 'Janek removed Kuba');
 await openLeague(C, 'c1');
 check(/jesteś tu sam/.test(await C.textContent('.league')), 'and Kuba no longer sees Janek');
 
+// Ola's computer joined the league on its own and added Kuba. Then the phone turns on sync
+// and the computer opens its link: one Ola everywhere, Kuba carried over.
+const PC = await phone(b, errors, 'PC');
+await PC.goto(BASE);
+await welcome(PC, 'Ola', 5);
+await PC.goto(`${BASE}#/friends/setup`);
+await PC.fill('input[name=db]', DB);
+await PC.fill('input[name=key]', KEY);
+await PC.click('button:has-text("Dołącz do ligi")');
+await PC.waitForSelector('.code-form', { timeout: 15000 });
+await PC.fill('.code-form input', codeC);
+await PC.click('.code-form button');
+await PC.waitForSelector('.code-form .ok-text', { timeout: 15000 });
+await PC.waitForSelector('.league-list');
+check((await rows(PC)).some((x) => x.name === 'Kuba'), 'the computer, on its own, befriended Kuba');
+await B.goto(`${BASE}?s#/settings`);
+await B.click('.sync-row');
+await B.waitForSelector('form[data-form=enable]');
+await B.fill('input[name=db]', DB);
+await B.fill('input[name=key]', KEY);
+await B.click('button:has-text("Włącz synchronizację")');
+await B.waitForSelector('.sync-url', { timeout: 15000 });
+const syncLink = await B.$eval('.sync-url', (i) => i.value);
+const leagueCode = (page) => page.evaluate(() => import('./js/store.js').then(({ state }) => state.friends?.code));
+const codeB = await leagueCode(B);
+await PC.goto(syncLink);
+await PC.waitForSelector('[data-act=join]');
+await PC.click('[data-act=join]');
+await PC.waitForSelector('.hero-card', { timeout: 15000 });
+check(await leagueCode(PC) === codeB, 'after sync the computer is the phone\'s player');
+let kubaSees = [];
+for (let i = 0; i < 10; i++) {
+  await openLeague(C, `c${i + 2}`);
+  kubaSees = (await C.$('.league-list')) ? (await rows(C)).filter((x) => x.name === 'Ola') : [];
+  if (kubaSees.length === 1 && (await rows(C)).length === 2) break;
+  await C.waitForTimeout(500);
+}
+check(kubaSees.length === 1, 'Kuba sees one Ola: the computer\'s own player handed him over and left');
+await openLeague(PC, 'pc1');
+r = await rows(PC);
+check(r.some((x) => x.name === 'Janek') && r.some((x) => x.name === 'Kuba') && r.filter((x) => x.me).length === 1, 'on the computer: Janek and Kuba, one league');
+await openLeague(A, 'a4');
+const olaBefore = (await rows(A)).find((x) => x.name === 'Ola').xp;
+await lesson(PC);
+await openLeague(PC, 'pc2');
+await openLeague(A, 'a5');
+r = await rows(A);
+check(r.filter((x) => x.name === 'Ola').length === 1 && r.find((x) => x.name === 'Ola').xp > olaBefore, `a lesson on the computer counts for the same Ola (${olaBefore} → ${r.find((x) => x.name === 'Ola').xp} XP)`);
+await openLeague(B, 'b-pc');
+check((await rows(B)).find((x) => x.me).xp === r.find((x) => x.name === 'Ola').xp, 'and the phone shows the same score');
+
 // A week later on Ola's phone: the week is settled, Ola moves up to silver.
 await B.clock.install({ time: Date.now() + 7 * 86_400_000 });
 await openLeague(B, 'b2');
 await B.waitForSelector('.week-result');
 const result = await B.textContent('.week-result');
-check(/Awans! Liga Srebrna/.test(result) && /1\. miejsce na 2/.test(result), 'end of week: 1st of 2, up to the silver league');
+check(/Awans! Liga Srebrna/.test(result) && /1\. miejsce na 3/.test(result), 'end of week: 1st of 3, up to the silver league');
 check(/Liga Srebrna/.test(await B.textContent('.league-head')) && (await rows(B)).every((x) => x.xp === 0), 'a new week starts from zero');
 await B.screenshot({ path: `${OUT}/f05-promoted.png`, fullPage: true });
 await B.click('.week-result [data-act=seen]');

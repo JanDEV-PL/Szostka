@@ -7,7 +7,9 @@
 // Pure functions: no storage, no network.
 
 /** State fields that stay on their device. */
-export const LOCAL_FIELDS = ['schema', 'classroom', 'fbAuth', 'sync', 'friends', 'leagueTab'];
+export const LOCAL_FIELDS = ['schema', 'sync', 'leagueTab'];
+/** Of the friends league, what is the same player on every device (see friends.js). */
+export const FRIENDS_SHARED = ['db', 'apiKey', 'code', 'joined', 'base', 'result'];
 const HISTORY_MAX = 500;
 const LOG_FIELDS = ['xp', 'answers', 'correct', 'seconds', 'sessions'];
 
@@ -28,6 +30,13 @@ export function syncable(state) {
   for (const [k, v] of Object.entries(state)) if (!LOCAL_FIELDS.includes(k)) out[k] = v;
   if (out.profile) out.profile = { name: out.profile.name, avatar: out.profile.avatar };
   if (out.settings?.reminder) out.settings = { ...out.settings, reminder: { ...out.settings.reminder, notify: undefined } };
+  // Sign-ins travel (so both devices are one person in the class), their short-lived tokens do not.
+  if (out.fbAuth) out.fbAuth = Object.fromEntries(Object.entries(out.fbAuth).map(([k, a]) => [k, { uid: a?.uid, refreshToken: a?.refreshToken }]));
+  if (out.friends) {
+    const f = out.friends;
+    out.friends = Object.fromEntries(FRIENDS_SHARED.filter((k) => k in f).map((k) => [k, f[k]]));
+    out.friends.auth = { uid: f.auth?.uid, refreshToken: f.auth?.refreshToken };
+  }
   return JSON.parse(JSON.stringify(out));
 }
 
@@ -116,6 +125,27 @@ function mergeHistory(local = [], remote = []) {
 
 /** Both devices changed a whole group (settings, the pet…): how to settle it. */
 const GROUP_PICK = {
+  // Both devices joined on their own: the same pick on both (smaller uid, smaller class code).
+  fbAuth: (l, r) => {
+    const out = { ...(l ?? {}) };
+    for (const [k, a] of Object.entries(r ?? {})) if (!out[k] || String(a?.uid) < String(out[k]?.uid)) out[k] = a;
+    return out;
+  },
+  classroom: (l, r) => {
+    if (!l || !r) return l ?? r;
+    if (l.code !== r.code) return r.code < l.code ? r : l;
+    return (r.synced?.at ?? 0) > (l.synced?.at ?? 0) ? r : l;
+  },
+  // One league: the one joined first (the other device hands its friends over), and the
+  // newer week result, seen when seen on either device.
+  friends: (l, r) => {
+    if (!l || !r) return null; // left on one device while the other changed: leaving wins
+    if (l.code !== r.code) return (r.joined ?? 0) < (l.joined ?? 0) || ((r.joined ?? 0) === (l.joined ?? 0) && r.code < l.code) ? r : l;
+    const lw = l.result?.week ?? '';
+    const rw = r.result?.week ?? '';
+    const result = lw === rw ? (l.result ? { ...l.result, seen: !!(l.result.seen || r.result?.seen) } : null) : lw > rw ? l.result : r.result;
+    return { ...l, base: Math.min(l.base ?? 0, r.base ?? 0), result };
+  },
   pet: (l, r) => (!l ? r : !r ? l : (r.updated ?? 0) > (l.updated ?? 0) ? r : l),
   memory: (l, r) => ((r?.reviews ?? 0) > (l?.reviews ?? 0) ? r : l),
   games: (l, r) => {
@@ -140,7 +170,7 @@ export function mergeData(local, remote, base) {
     else if (!(k in remote)) out[k] = l;
     else if (!(k in local)) out[k] = r;
     else if (hash(l) === hash(r)) out[k] = l;
-    else if (!base) out[k] = k === 'games' ? GROUP_PICK.games(l, r) : r ?? l;
+    else if (!base) out[k] = k === 'games' || (['friends', 'fbAuth', 'classroom'].includes(k) && l && r) ? GROUP_PICK[k](l, r) : r ?? l;
     else if (hash(l) === base.groups?.[k]) out[k] = r;
     else if (hash(r) === base.groups?.[k]) out[k] = l;
     else out[k] = (GROUP_PICK[k] ?? ((a) => a))(l, r);

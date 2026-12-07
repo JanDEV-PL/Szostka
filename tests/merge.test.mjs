@@ -15,7 +15,11 @@ const pc = syncable({
   pet: { name: 'Pimpek', coins: 5, updated: 100 },
   games: { best: { 'sprint|all': { score: 50 } }, played: 1 },
 });
-check(!('classroom' in pc) && !('sync' in pc) && !pc.profile.id && pc.settings.reminder.notify === undefined, 'device-only fields stay home');
+check(!('sync' in pc) && !pc.profile.id && pc.settings.reminder.notify === undefined, 'device-only fields stay home');
+check(pc.classroom.code === 'X', 'the class travels to the other device');
+const auth = syncable({ fbAuth: { k: { uid: 'u1', refreshToken: 'r', idToken: 'secret', expiresAt: 1 } } }).fbAuth.k;
+check(auth.uid === 'u1' && auth.refreshToken === 'r' && !auth.idToken, 'and its sign-in, without the short-lived token');
+check(mergeData(syncable({ classroom: null, fbAuth: {} }), syncable({ classroom: { code: 'X' }, fbAuth: { k: { uid: 'u1', refreshToken: 'r' } } }), null).classroom.code === 'X', 'a computer without a class gets the phone\'s');
 
 // The phone joins with its own pet and a test of its own: nothing is lost, the account's pet wins.
 const phone0 = syncable({ profile: { id: 'ph', name: '', avatar: '🐼' }, courses: [course('c', [item('c1')])], log: {}, history: [], pet: { name: 'Inny', updated: 999 }, games: { best: { 'sprint|all': { score: 80 } } } });
@@ -55,4 +59,21 @@ p2.courses[1].items[0].srs = { last: 700, reps: 2 };
 c2.courses[1].items[0].srs = { last: 650, reps: 2 };
 check(mergeData(c2, p2, base).courses[1].items[0].srs.last === 700, 'a clash: the later practice wins');
 check(JSON.stringify(mergeData(joined, joined, base)) === JSON.stringify(joined), 'nothing changed: nothing moves');
+
+// The friends league travels as one player: sign-in and code, not what changes on each write.
+const league = (code, joined, extra = {}) => ({ db: 'd', apiKey: 'k', code, joined, base: 0, result: null, auth: { uid: `u${code}`, refreshToken: `r${code}`, idToken: 'secret', expiresAt: 1 }, synced: { xp: 5, at: 9 }, tier: 2, last: null, ...extra });
+const shared1 = syncable({ friends: league('AAAA', 10) }).friends;
+check(shared1.code === 'AAAA' && shared1.auth.refreshToken === 'rAAAA' && !shared1.auth.idToken && !('synced' in shared1) && !('tier' in shared1), 'the league shares its sign-in and code, not tokens or counters');
+const pcL = syncable({ friends: league('BBBB', 20) });
+const phL = syncable({ friends: league('AAAA', 10) });
+check(mergeData(pcL, phL, null).friends.code === 'AAAA' && mergeData(phL, pcL, null).friends.code === 'AAAA', 'both joined on their own: the league joined first wins, on both devices');
+check(mergeData(syncable({ friends: null }), phL, null).friends.code === 'AAAA', 'a device without a league gets it');
+const fb0 = mergeData(phL, phL, null);
+const fBase = baseOf(clone(fb0));
+const seenHere = clone(fb0); seenHere.friends.result = { week: '2026-12-07', seen: true };
+const there = clone(fb0); there.friends.result = { week: '2026-12-07', seen: false }; there.friends.base = 3;
+check(mergeData(seenHere, there, fBase).friends.result.seen === true, 'a week result seen on one device is seen on both');
+const left = clone(fb0); left.friends = null;
+check(mergeData(left, there, fBase).friends === null, 'leaving on one device wins over a change on the other');
+check(mergeData(fb0, left, fBase).friends === null, 'and leaving comes to the device that did not change');
 console.log('errors []');

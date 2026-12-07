@@ -105,21 +105,26 @@ async function authRequest(db, path, apiKey, body, form = false) {
   return json;
 }
 
-async function token(db, apiKey) {
+/**
+ * A signed-in token for a project. `own`: a sign-in kept by the caller (the friends league
+ * keeps one that travels with sync); without it, this device's sign-in for the project.
+ */
+async function token(db, apiKey, own) {
   const store = authStore();
-  let a = store[apiKey];
+  let a = own ? (own.refreshToken ? own : null) : store[apiKey];
   if (!a) {
     const j = await authRequest(db, 'identitytoolkit.googleapis.com/v1/accounts:signUp', apiKey, { returnSecureToken: true });
     a = { uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, expiresAt: Date.now() + Number(j.expiresIn || 3600) * 1000 };
-  } else if (Date.now() > a.expiresAt - 120_000) {
+  } else if (!a.idToken || !(Date.now() < a.expiresAt - 120_000)) { // also one that came by sync, without a token
     const j = await authRequest(db, 'securetoken.googleapis.com/v1/token', apiKey, { grant_type: 'refresh_token', refresh_token: a.refreshToken }, true);
     a = { uid: j.user_id, idToken: j.id_token, refreshToken: j.refresh_token, expiresAt: Date.now() + Number(j.expires_in || 3600) * 1000 };
   } else {
     return a;
   }
-  store[apiKey] = a;
+  if (own) Object.assign(own, a);
+  else store[apiKey] = a;
   save();
-  return a;
+  return own ?? a;
 }
 
 /** This device's id in the current class (its Firebase uid). */
@@ -129,7 +134,7 @@ export const myUid = () => authStore()[state.classroom?.apiKey]?.uid ?? null;
 // REST
 
 export async function fb(cfg, path, { method = 'GET', body } = {}) {
-  const a = await token(cfg.db, cfg.apiKey);
+  const a = await token(cfg.db, cfg.apiKey, cfg.auth);
   const url = new URL(cfg.db);
   url.pathname = `/${path}.json`;
   url.searchParams.set('auth', a.idToken);
@@ -273,7 +278,8 @@ export async function syncMe(retry = true) {
   const stats = profileStats();
   const earned = Math.max(0, stats.xp - c.base);
   const prev = c.synced;
-  const xp = Math.min(earned, (prev?.xp ?? 0) + allowedXp(prev));
+  // Never below the last sync: the other device may have XP that has not come here yet.
+  const xp = Math.max(prev?.xp ?? 0, Math.min(earned, (prev?.xp ?? 0) + allowedXp(prev)));
   const gained = xp - (prev?.xp ?? 0);
   const weekXp = Math.min(WEEK_XP_MAX, prev && prev.week === stats.week ? prev.weekXp + gained : Math.min(gained, stats.weekXp));
   const record = {

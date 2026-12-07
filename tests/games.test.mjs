@@ -10,7 +10,7 @@ const check = (ok, msg) => {
 };
 const { key } = gameKey('chemia-atom');
 const saved = async (page) => (await page.waitForTimeout(300), page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1'))));
-const xpToday = async (page) => Object.values((await saved(page)).log).reduce((s, d) => s + (d.xp || 0), 0);
+const xpToday = (page) => page.evaluate(() => import('./js/store.js').then(({ state }) => Object.values(state.log).reduce((s, d) => s + (d.xp || 0), 0)));
 const freeze = async (page) => page.clock.pauseAt(await page.evaluate(() => Date.now() + 20));
 const stats = async (page) => (await page.textContent('.game-stats')).trim();
 const score = async (page) => Number((await stats(page)).replace(/^\D+/, '').replace(/\D.*$/, ''));

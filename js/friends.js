@@ -3,6 +3,10 @@
 // both ways, and only friends can read each other's scores (see firebase/database.rules.json).
 // The league is you and your friends, ranked by this week's XP. When a week ends, the top
 // third moves up a tier and the bottom third (and anyone with no XP) moves down.
+//
+// The league has its own Firebase sign-in, kept in state.friends.auth, which travels with the
+// computer ↔ phone sync: both devices are one player. Each write starts from what the server
+// holds, so the devices never undo each other's XP.
 
 import { state, save, profileStats, weekId } from './store.js';
 import { fb, b64, unb64, uidFor, allowedXp, normalizeDbUrl, normalizeApiKey, ClassError, XP_LIMITS, onScores } from './classroom.js';
@@ -21,7 +25,14 @@ const CODE_LENGTH = 8;
 const TS = { '.sv': 'timestamp' };
 
 const cfg = () => state.friends;
-const me = (c = cfg()) => uidFor(c.apiKey);
+const me = (c = cfg()) => c.auth?.uid ?? uidFor(c.apiKey);
+
+// Leagues joined before the sign-in was their own: keep using this device's sign-in.
+if (state.friends && !state.friends.auth) {
+  state.friends.auth = { ...(state.fbAuth?.[state.friends.apiKey] ?? {}) };
+  state.friends.joined ??= 0;
+  save();
+}
 
 /** "abcd-efgh 12" → "ABCDEFGH" (null when it cannot be a code). */
 export function normalizeCode(input) {
@@ -73,7 +84,7 @@ export function parseFriendInvite(token) {
 
 /** Joins the friends league on a database: a fresh friend code and a record with 0 XP. */
 export async function connectFriends(dbCfg) {
-  const c = { db: dbCfg.db, apiKey: dbCfg.apiKey };
+  const c = { db: dbCfg.db, apiKey: dbCfg.apiKey, auth: {} }; // a fresh sign-in, see above
   const noRules = () => new ClassError('Ta baza nie ma jeszcze reguł dla znajomych. W Firebase wklej nowe reguły z instrukcji i kliknij „Opublikuj”.', 'setup');
   let code = null;
   for (let i = 0; i < 5 && !code; i++) {
@@ -93,15 +104,16 @@ export async function connectFriends(dbCfg) {
     }
   }
   if (!code) throw noRules();
-  state.friends = { ...c, code, base: profileStats().xp, synced: null, tier: 0, last: null, result: null };
+  state.friends = { ...c, code, joined: Date.now(), base: profileStats().xp, synced: null, tier: 0, last: null, result: null };
   save();
   await pushMe();
 }
 
-export async function leaveFriends() {
-  const c = cfg();
-  state.friends = null;
-  save();
+export async function leaveFriends(c = cfg()) {
+  if (c === cfg()) {
+    state.friends = null;
+    save();
+  }
   try {
     const list = (await fb(c, `friends/${me(c)}`)) ?? {};
     await Promise.all(Object.keys(list).map((id) => fb(c, `friends/${id}/${me(c)}`, { method: 'DELETE' }).catch(() => {})));
@@ -128,10 +140,16 @@ async function push(retry = true) {
   const c = cfg();
   if (!c || !state.profile.name) return;
   const stats = profileStats();
+  // The other device (same player, via sync) may have written since.
+  const server = await fb(c, `players/${me(c)}`);
+  if (server && String(server.week) > stats.week) return; // the other device is in a newer week already: wait for this clock
+  if (server) adopt(c, server);
+  else if (c.synced) startOver(c);
   const prev = c.synced;
   if (prev && prev.week !== stats.week && c.result?.week !== prev.week) await settleWeek(prev);
   const earned = Math.max(0, stats.xp - c.base);
-  const xp = Math.min(earned, (prev?.xp ?? 0) + allowedXp(prev));
+  // Never below the server: the other device may have XP that has not come here by sync yet.
+  const xp = Math.max(prev?.xp ?? 0, Math.min(earned, (prev?.xp ?? 0) + allowedXp(prev)));
   const gained = xp - (prev?.xp ?? 0);
   const weekXp = Math.min(XP_LIMITS.week, prev && prev.week === stats.week ? prev.weekXp + gained : Math.min(gained, stats.weekXp));
   const last = prev && prev.week !== stats.week ? { week: prev.week, xp: prev.weekXp } : c.last;
@@ -154,9 +172,8 @@ async function push(retry = true) {
     c.last = last;
     save();
   } catch (err) {
-    if (err.kind !== 'denied') throw err;
-    await recover(c);
-    if (retry) await push(false);
+    if (err.kind !== 'denied' || !retry) throw err;
+    await push(false); // refused: a write from the other device came in between
   }
 }
 
@@ -172,22 +189,40 @@ async function settleWeek(prev) {
   save();
 }
 
-/** A write was refused: continue from what the server holds, or start over. */
-async function recover(c) {
-  const server = await fb(c, `players/${me(c)}`).catch(() => null);
-  if (server) {
-    c.synced = { xp: Number(server.xp) || 0, weekXp: Number(server.weekXp) || 0, week: server.week, at: Date.now() };
-    // A move just settled for the week the server still holds goes out with the next write.
-    if (c.result?.week !== server.week) c.tier = Number(server.tier) || 0;
-    c.last = server.lastWeek ? { week: server.lastWeek, xp: Number(server.lastWeekXp) || 0 } : null;
-    c.code = server.code || c.code;
-  } else {
-    c.base = profileStats().xp;
-    c.synced = null;
-    c.tier = 0;
-    c.last = null;
-  }
+/** Continues from the server's record when it differs from what this device last wrote. */
+function adopt(c, server) {
+  const s = c.synced;
+  if (s && s.xp === server.xp && s.weekXp === server.weekXp && s.week === server.week && c.tier === server.tier) return;
+  c.synced = { xp: Number(server.xp) || 0, weekXp: Number(server.weekXp) || 0, week: server.week, at: Date.now() };
+  // A move just settled for the week the server still holds goes out with the next write.
+  if (c.result?.week !== server.week) c.tier = Number(server.tier) || 0;
+  c.last = server.lastWeek ? { week: server.lastWeek, xp: Number(server.lastWeekXp) || 0 } : null;
   save();
+}
+
+/** The record is gone (removed from the database): a new one from 0 XP. */
+function startOver(c) {
+  c.base = profileStats().xp;
+  c.synced = null;
+  c.tier = 0;
+  c.last = null;
+  save();
+}
+
+/**
+ * Sync brought the league of the other device in place of this one's (each had joined on
+ * its own): this one's friends are added to the kept player, then this one's player goes.
+ */
+export async function handOver(old) {
+  try {
+    const mine = (await fb(old, `friends/${me(old)}`)) ?? {};
+    for (const code of Object.values(mine)) {
+      if (typeof code === 'string' && code !== cfg()?.code) await addFriend(code).catch((err) => console.warn('friends', err.message));
+    }
+  } catch (err) {
+    console.warn('friends', err.message);
+  }
+  await leaveFriends(old);
 }
 
 let pushTimer = null;

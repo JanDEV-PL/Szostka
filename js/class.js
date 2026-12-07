@@ -44,6 +44,7 @@ async function viewClass() {
       <details class="class-more">
         <summary>Więcej</summary>
         <p class="muted small">Kod klasy: <b>${esc(c.code)}</b></p>
+        ${c.owner ? '<button class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły bazy</button><p class="muted small">Po aktualizacji Szóstki wklej je w Firebase → Realtime Database → Reguły i kliknij „Opublikuj”.</p>' : ''}
         <button class="btn btn-danger btn-wide" data-act="leave">Opuść klasę</button>
       </details>
     </main>
@@ -59,6 +60,13 @@ async function viewClass() {
       go('#/class');
     },
     importSet: (id) => importClassSet(id),
+    copyRules: async () => {
+      try {
+        toast((await copyText(await loadRules())) ? 'Reguły skopiowane. Wklej je w Firebase → Realtime Database → Reguły.' : 'Nie udało się skopiować.');
+      } catch {
+        toast('Nie udało się wczytać reguł. Sprawdź internet.');
+      }
+    },
     ban: async (uid) => {
       const m = board?.find((x) => x.id === uid);
       if (!m || !confirm(`Usunąć ${m.name} z klasy i zablokować? Ta osoba zniknie z rankingu i nie będzie mogła wrócić.`)) return;
