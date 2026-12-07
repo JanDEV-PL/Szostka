@@ -6,6 +6,7 @@
 // in the middle of one, so nothing changes under an open lesson or game.
 
 import { handOver } from './friends.js';
+import { builtInDb } from './cloud.js';
 import { state, flush } from './store.js';
 import { fb, b64, unb64, normalizeDbUrl, normalizeApiKey, readFirebaseConfig, ClassError, loadRules } from './classroom.js';
 import { mergeData, baseOf, syncable, hash } from './merge.js';
@@ -210,6 +211,7 @@ function viewSync() {
 
 function viewSetup() {
   const cls = state.classroom;
+  const builtIn = builtInDb();
   render(`
     ${topbar('🔄 Synchronizacja', '#/settings')}
     <main class="page">
@@ -218,7 +220,8 @@ function viewSetup() {
         <p class="muted small">Włącz synchronizację na jednym urządzeniu, a potem otwórz jej link na drugim. Jeśli masz już link z innego urządzenia, po prostu go tutaj otwórz.</p>
       </section>
       <form class="form card-box" data-form="enable">
-        ${cls ? `
+        ${!cls && builtIn ? `
+          <input type="hidden" name="db" value="${esc(builtIn.db)}"><input type="hidden" name="key" value="${esc(builtIn.apiKey)}">` : cls ? `
           <p>Synchronizacja użyje bazy twojej klasy „${esc(cls.name ?? cls.code)}”. Nikt z klasy nie zobaczy twoich danych.</p>
           <input type="hidden" name="db" value="${esc(cls.db)}"><input type="hidden" name="key" value="${esc(cls.apiKey)}">` : `
           <p class="muted small">Potrzebna jest baza Firebase, ta sama co do klasy (instrukcja w zakładce Klasa → Załóż klasę). Wklej jej kod:</p>

@@ -11,6 +11,7 @@ import { profileFields, saveProfile } from './profile.js';
 import { leagueTabs, leagueHeadHtml, leagueListHtml, resultHtml } from './league.js';
 import { showPerson } from './person.js';
 import { friendsArt } from './art.js';
+import { builtInDb } from './cloud.js';
 import { clampTier } from './tiers.js';
 import { esc, $, copyText, formatDay, plural } from './util.js';
 
@@ -228,11 +229,23 @@ function viewNoClass() {
 }
 
 function viewSetup() {
+  const builtIn = builtInDb();
+  const req = builtIn ? '' : 'required';
   render(`
     ${topbar('Załóż klasę', '#/class')}
     <main class="page">
+      ${builtIn ? `
+      <form class="form card-box" data-form="create">
+        <h2>Twoja klasa</h2>
+        <p class="muted">Wpisz nazwę i gotowe. Potem wyślesz reszcie link.</p>
+        <label>Nazwa klasy<input name="name" required maxlength="40" placeholder="np. 7b"></label>
+        ${state.profile.name ? '' : profileFields()}
+        <div class="form-result" aria-live="polite"></div>
+        <button class="btn btn-primary btn-wide">Utwórz klasę</button>
+        <details class="own-db">
+          <summary>Własna baza Firebase (dla zaawansowanych)</summary>` : ''}
       <section class="card-box guide">
-        <h2>1. Utwórz bazę</h2>
+        <h2>${builtIn ? 'Utwórz bazę' : '1. Utwórz bazę'}</h2>
         <ol>
           <li>Wejdź na <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> i zaloguj się kontem Google.</li>
           <li>Kliknij <b>Utwórz projekt</b> (np. „szostka-klasa”). Google Analytics możesz wyłączyć.</li>
@@ -241,25 +254,26 @@ function viewSetup() {
           <li>W bazie otwórz kartę <b>Reguły</b>, usuń wszystko, wklej reguły (przycisk niżej) i kliknij <b>Opublikuj</b>.</li>
           <li>Klucz API: ⚙️ obok „Przegląd projektu” → <b>Ustawienia projektu</b> → pole <b>Klucz internetowego interfejsu API</b> (zaczyna się od „AIza”).</li>
         </ol>
-        <button class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły</button>
+        <button type="button" class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły</button>
         <p class="muted small">Reguły sprawiają, że każdy telefon może zmieniać tylko swój wynik, XP rośnie najwyżej w tempie prawdziwej nauki, a ty jako założyciel możesz usunąć i zablokować oszusta.</p>
       </section>
-      <form class="form card-box" data-form="create">
-        <h2>2. Połącz Szóstkę z bazą</h2>
+      ${builtIn ? '' : '<form class="form card-box" data-form="create">'}
+        <h2>${builtIn ? 'Połącz Szóstkę z bazą' : '2. Połącz Szóstkę z bazą'}</h2>
         <label>Najprościej: wklej cały kod z Firebase
           <textarea name="config" rows="3" data-change="pasteConfig" autocomplete="off" spellcheck="false" placeholder="const firebaseConfig = { apiKey: &quot;AIza…&quot;, … }"></textarea>
           <span class="muted small">Ustawienia projektu → Twoje aplikacje → przycisk &lt;/&gt; → skopiuj kod z „firebaseConfig” (ikona kopiowania). Adres i klucz uzupełnią się same.</span>
         </label>
         <label>Adres bazy (karta „Dane”, zaczyna się od https://)
-          <input name="db" required inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://szostka-klasa-default-rtdb.europe-west1.firebasedatabase.app">
+          <input name="db" ${req} inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://szostka-klasa-default-rtdb.europe-west1.firebasedatabase.app">
         </label>
         <label>Klucz API (zaczyna się od AIza)
-          <input name="key" required autocomplete="off" spellcheck="false" placeholder="AIzaSy…">
+          <input name="key" ${req} autocomplete="off" spellcheck="false" placeholder="AIzaSy…">
         </label>
+        ${builtIn ? '<p class="muted small">Zostaw puste, żeby użyć wbudowanej bazy Szóstki.</p></details>' : `
         <label>Nazwa klasy<input name="name" required maxlength="40" placeholder="np. 7b"></label>
         ${state.profile.name ? '' : profileFields()}
         <div class="form-result" aria-live="polite"></div>
-        <button class="btn btn-primary btn-wide">Utwórz klasę</button>
+        <button class="btn btn-primary btn-wide">Utwórz klasę</button>`}
       </form>
     </main>`, {
     pasteConfig: (value) => {
@@ -283,11 +297,13 @@ function viewSetup() {
       const out = $('.form-result');
       const btn = form.querySelector('button.btn-primary');
       try {
-        normalizeApiKey(fd.get('key'), normalizeDbUrl(fd.get('db')));
+        const own = String(fd.get('db') ?? '').trim() || String(fd.get('key') ?? '').trim();
+        const { db, apiKey } = own || !builtIn ? { db: fd.get('db'), apiKey: fd.get('key') } : builtIn;
+        normalizeApiKey(apiKey, normalizeDbUrl(db));
         if (fd.has('avatar')) saveProfile(fd);
         btn.disabled = true;
         out.innerHTML = spinner('Łączę z bazą…');
-        await createClass(fd.get('db'), fd.get('key'), String(fd.get('name')));
+        await createClass(db, apiKey, String(fd.get('name')));
         toast('Klasa gotowa! Teraz zaproś resztę.');
         go('#/class');
         setTimeout(() => document.querySelector('[data-act="invite"]')?.click(), 400);

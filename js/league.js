@@ -12,6 +12,7 @@ import { profileFields, saveProfile, avatarHtml } from './profile.js';
 import { esc, $, copyText, plural } from './util.js';
 import { showPerson } from './person.js';
 import { friendsArt } from './art.js';
+import { builtInDb } from './cloud.js';
 
 export const leagueRoutes = [
   [/^#\/league$/, () => go((state.leagueTab ?? (state.classroom ? 'class' : 'friends')) === 'class' ? '#/class' : '#/friends', { replace: true })],
@@ -253,7 +254,7 @@ function leagueHtml(people) {
 // Not in the league yet
 
 function viewStart() {
-  const known = [state.classroom, state.sync].find((c) => c?.db && c?.apiKey);
+  const known = [state.classroom, state.sync].find((c) => c?.db && c?.apiKey) ?? builtInDb();
   render(`
     <header class="appbar"><div class="brand">👥 Znajomi</div></header>
     <main class="page friends">
@@ -272,7 +273,7 @@ function viewStart() {
       </section>
       <form class="form card-box" data-form="start">
         <h2>Zaczynasz pierwszy(-a)?</h2>
-        ${known ? `<p class="muted">Liga użyje tej samej bazy co ${known === state.classroom ? 'twoja klasa' : 'synchronizacja'}.</p>` : '<p class="muted">Potrzebna jest baza Firebase od Google (jak dla klasy). Pozostali tylko klikają twój link.</p>'}
+        ${known === state.classroom || known === state.sync ? `<p class="muted">Liga użyje tej samej bazy co ${known === state.classroom ? 'twoja klasa' : 'synchronizacja'}.</p>` : known ? '<p class="muted">Jedno kliknięcie i możesz zapraszać znajomych.</p>' : '<p class="muted">Potrzebna jest baza Firebase od Google (jak dla klasy). Pozostali tylko klikają twój link.</p>'}
         ${state.profile.name ? '' : profileFields()}
         <div class="form-result" aria-live="polite"></div>
         ${known ? '<button class="btn btn-primary btn-wide">Dołącz do ligi</button>' : '<a class="btn btn-primary btn-wide" href="#/friends/setup">Połącz z bazą</a>'}
