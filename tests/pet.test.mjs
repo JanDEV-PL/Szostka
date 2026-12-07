@@ -130,37 +130,48 @@ await page.click('[data-rinse]');
 await page.clock.runFor(1200);
 check((await page.$$('.bubble')).length === 0 && (await pet(page)).fun > 40, 'rinsed: the foam is gone, a happier pet');
 
-// Wardrobe: a bow for 15 coins, worn at once; tapping again takes it off. Wallpaper, colour, kind.
+// Wardrobe: a bow for 40 coins, worn at once; tapping again takes it off. Wallpaper, colour, kind.
 await setPet(page, { coins: 100 });
 await room(page, 'closet');
 await page.click('[data-item=bow]');
 await page.waitForSelector('.pet-stage .wear-hat');
 p = await pet(page);
-check(p.coins === 85 && p.wear.hat === 'bow' && p.owned.includes('bow'), 'bought a bow and put it on');
+check(p.coins === 60 && p.wear.hat === 'bow' && p.owned.includes('bow'), 'bought a bow and put it on');
 check((await page.textContent('.pet-stage .wear-hat')) === '🎀', 'the pet wears it');
 await page.click('[data-item=bow]');
 p = await pet(page);
-check(!p.wear.hat && p.coins === 85 && !(await page.$('.pet-stage .wear-hat')), 'taken off, not paid again');
+check(!p.wear.hat && p.coins === 60 && !(await page.$('.pet-stage .wear-hat')), 'taken off, not paid again');
 await page.click('[data-item=bow]');
-// The star wallpaper opens at the fourth growth stage.
+// The star wallpaper opens at the third growth stage.
 await page.click('[data-item=stars]');
-check(!(await pet(page)).owned.includes('stars') && /od etapu/.test(await page.textContent('.pet-tip')) && (await pet(page)).coins === 85, 'locked until the pet grows');
-await setPet(page, { wisdom: 250 });
+check(!(await pet(page)).owned.includes('stars') && /od etapu/.test(await page.textContent('.pet-tip')) && (await pet(page)).coins === 60, 'locked until the pet grows');
+await setPet(page, { wisdom: 100, coins: 300 });
 await room(page, 'closet');
 await page.click('[data-item=stars]');
 await page.waitForSelector('.pet-room.wall-stars');
-check((await pet(page)).wall === 'stars' && (await pet(page)).coins === 55, 'star wallpaper for 30 coins');
+check((await pet(page)).wall === 'stars' && (await pet(page)).coins === 50, 'star wallpaper for 250 coins');
 await page.click('[data-act="set:color:mint"]');
 await page.click('[data-act="set:eyes:green"]');
 await page.click('[data-act="set:kind:cat"]');
 await page.waitForSelector('.pet-stage .pet-svg.kind-cat');
 p = await pet(page);
-check(p.color === 'mint' && p.eyes === 'green' && p.kind === 'cat' && p.coins === 55 && p.wear.hat === 'bow', 'colour, eyes and kind are free; the bow stays');
+check(p.color === 'mint' && p.eyes === 'green' && p.kind === 'cat' && p.coins === 50 && p.wear.hat === 'bow', 'colour, eyes and kind are free; the bow stays');
 await page.screenshot({ path: `${OUT}/p04-closet.png`, fullPage: true });
 await setPet(page, { coins: 5, wisdom: 900 });
 await page.click('[data-act="room:closet"]');
 await page.click('[data-item=crown]');
 check(!(await pet(page)).owned.includes('crown') && /Za mało monet/.test(await page.textContent('.pet-tip')), 'the crown needs more coins');
+// Room ornaments: up to four at once, shown in every room; drawn wings on the back.
+await setPet(page, { coins: 5000 });
+await page.click('[data-act="room:closet"]');
+for (const id of ['plant', 'teddy', 'sofa', 'guitar', 'globe']) await page.click(`[data-item=${id}]`);
+p = await pet(page);
+check(p.decor.join() === 'plant,teddy,sofa,guitar' && p.owned.includes('globe') && /ozdoby/.test(await page.textContent('.pet-tip')), 'four ornaments, the fifth waits');
+await page.click('[data-item=wings]');
+await page.waitForSelector('.pet-stage .wings-flap');
+await page.click('[data-act="room:kitchen"]');
+check((await page.$$('.room-item')).length === 4, 'the ornaments stand in the kitchen too');
+await page.screenshot({ path: `${OUT}/p04c-decor.png` });
 
 // Learning feeds the pet: right answers and lessons bring coins and knowledge, knowledge grows it.
 await setPet(page, { coins: 0, wisdom: 20, study: { right: 0, lessons: 0 }, brain: 10 });
@@ -174,11 +185,11 @@ await setPet(page, { study: { right: seen.right - 12, lessons: seen.lessons - 2 
 await page.goto(`${BASE}?p2#/pet`);
 await page.waitForSelector('.pet-growth');
 p = await pet(page);
-check(p.wisdom === 20 + 12 + 10 && p.coins === 12 + 6 + 20 && p.brain > 10, `paid for learning and grew: wisdom ${p.wisdom}, coins ${p.coins}`);
+check(p.wisdom === 20 + 12 + 10 && p.coins === 12 * 2 + 2 * 10 + 50 && p.brain > 10, `paid for learning and grew: wisdom ${p.wisdom}, coins ${p.coins}`);
 check(/Brzdąc/.test(await page.textContent('.pet-growth')) && /rośnie/.test(await page.textContent('.pet-tip')), 'the new stage is shown and celebrated');
 await page.reload();
 await page.waitForSelector('.pet-growth');
-check((await pet(page)).coins === 38, 'paid once');
+check((await pet(page)).coins === 94, 'paid once');
 await page.screenshot({ path: `${OUT}/p04b-growth.png` });
 
 // Bed: lights out, night in the room, the other rooms wait; energy comes back with time.
@@ -294,7 +305,7 @@ await page.evaluate(() => import('./js/store.js').then(({ state, flush }) => {
 await page.reload();
 await page.waitForSelector('.pet-room.room-kitchen');
 p = await pet(page);
-check(p.color === 'peach' && p.eyes === 'brown' && p.wear.hat === 'bow' && p.coins >= 17 && p.coins <= 17 + 60 && !!p.study && !!(await page.$('.pet-stage .kind-bunny')), 'an old pet is moved over with its things');
+check(p.color === 'peach' && p.eyes === 'brown' && p.wear.hat === 'bow' && p.coins >= 17 && p.coins <= 17 + 150 && !!p.study && !!(await page.$('.pet-stage .kind-bunny')), 'an old pet is moved over with its things');
 
 console.log('errors', JSON.stringify(errors));
 await b.close();

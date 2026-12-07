@@ -1232,6 +1232,26 @@ a.play-game { text-decoration: none; }
 .wall-stripes .room-decor { --pattern: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.55) 0 14px, transparent 14px 30px); }
 .wall-stars .room-decor { --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44'%3E%3Cpath d='M22 9l3.5 7.6 8.2.9-6.1 5.6 1.7 8.1L22 27.1l-7.3 4.1 1.7-8.1-6.1-5.6 8.2-.9z' fill='%23fde68a' opacity='.9'/%3E%3C/svg%3E") 0 0 / 44px 44px; }
 .wall-hearts .room-decor { --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 30s-10-6.2-10-12.5A5.5 5.5 0 0 1 20 14a5.5 5.5 0 0 1 10 3.5C30 23.8 20 30 20 30z' fill='%23f9a8d4' opacity='.55'/%3E%3C/svg%3E") 0 0 / 40px 40px; }
+.wall-checks .room-decor { --pattern: repeating-conic-gradient(rgb(255 255 255 / 0.5) 0 25%, transparent 0 50%) 0 0 / 36px 36px; }
+.wall-clouds .room-decor { --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='60'%3E%3Cpath d='M20 40a10 10 0 0 1 2-20 14 14 0 0 1 26-4 11 11 0 0 1 16 10 8 8 0 0 1-2 14z' fill='%23fff' opacity='.85'/%3E%3C/svg%3E") 0 0 / 90px 60px; }
+.pet-room.wall-galaxy { --wall: #1e1b4b; }
+.wall-galaxy .room-decor { --pattern: radial-gradient(circle, #fff 0 1.5px, transparent 2px) 0 0 / 40px 34px, radial-gradient(circle, #c4b5fd 0 1px, transparent 1.5px) 17px 11px / 52px 46px, radial-gradient(ellipse at 70% 30%, rgb(168 85 247 / 0.45), transparent 60%); }
+.pet-room.wall-sunset { --wall: #fdba74; }
+.wall-sunset .room-decor { --pattern: radial-gradient(circle at 50% 105%, #fde047 0 18%, transparent 19%), linear-gradient(180deg, #7c3aed 0%, #ec4899 45%, #fb923c 100%); }
+.room-items { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.room-item { position: absolute; font-size: 2.3rem; line-height: 1; filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.15)); }
+.room-item.spot-0 { left: 3%; bottom: 5%; }
+.room-item.spot-1 { right: 3%; bottom: 5%; }
+.room-item.spot-2 { left: 27%; top: 5%; font-size: 2rem; }
+.room-item.spot-3 { right: 27%; top: 5%; font-size: 2rem; }
+.collection { margin: 0 0 4px; font-size: 0.9rem; }
+.tray-item.pricey small { color: var(--text-2); }
+.pet-svg .wings-flap .wing { transform-box: view-box; transform-origin: 72px 116px; animation: flap 1.4s ease-in-out infinite alternate; }
+@keyframes flap { from { rotate: 6deg; } to { rotate: -8deg; } }
+.pet-svg .aura-sparkle .spark { transform-box: fill-box; transform-origin: center; animation: twinkle 1.8s ease-in-out infinite; }
+@keyframes twinkle { 0%, 100% { opacity: 0.2; scale: 0.6; } 50% { opacity: 1; scale: 1.1; } }
+.pet-svg .aura-rainbow { transform-origin: 120px 140px; animation: spin 12s linear infinite; }
+.pet-svg .wear-halo { animation: bob 2s ease-in-out infinite; }
 .room-arrow { position: absolute; top: 44%; z-index: 4; width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgb(255 255 255 / 0.75); color: #9d174d; font-family: inherit; font-weight: 900; font-size: 1.6rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 6px rgb(0 0 0 / 0.12); }
 .room-arrow.prev { left: 8px; }
 .room-arrow.next { right: 8px; }

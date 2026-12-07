@@ -53,21 +53,59 @@ const FOODS = [
   { id: 'pizza', icon: '🍕', name: 'Pizza', price: 4, food: 38, fun: 8, stage: 3 },
   { id: 'cake', icon: '🍰', name: 'Tort', price: 5, food: 30, fun: 18, stage: 4 },
 ];
+// Everything for sale. Drawn items (draw: true) are SVG made for the pet's shape; the rest
+// are emoji. stage: the growth stage that opens it. Prices make the best things goals for weeks.
 const SHOP = [
-  { id: 'bow', icon: '🎀', slot: 'hat', price: 15 },
-  { id: 'flower', icon: '🌸', slot: 'hat', price: 15 },
-  { id: 'cap', icon: '🧢', slot: 'hat', price: 20, stage: 2 },
-  { id: 'sunhat', icon: '👒', slot: 'hat', price: 30, stage: 3 },
-  { id: 'tophat', icon: '🎩', slot: 'hat', price: 40, stage: 4 },
-  { id: 'grad', icon: '🎓', slot: 'hat', price: 50, stage: 5 },
-  { id: 'crown', icon: '👑', slot: 'hat', price: 80, stage: 6 },
-  { id: 'glasses', icon: '👓', slot: 'face', price: 15 },
-  { id: 'shades', icon: '🕶️', slot: 'face', price: 25, stage: 3 },
-  { id: 'dots', icon: '⚪', slot: 'wall', price: 20, name: 'Kropki' },
-  { id: 'stripes', icon: '〰️', slot: 'wall', price: 25, name: 'Paski', stage: 2 },
-  { id: 'stars', icon: '⭐', slot: 'wall', price: 30, name: 'Gwiazdki', stage: 4 },
-  { id: 'hearts', icon: '💗', slot: 'wall', price: 35, name: 'Serduszka', stage: 5 },
+  { id: 'bow', icon: '🎀', slot: 'hat', price: 40 },
+  { id: 'flower', icon: '🌸', slot: 'hat', price: 40 },
+  { id: 'cap', icon: '🧢', slot: 'hat', price: 80, stage: 2 },
+  { id: 'sunhat', icon: '👒', slot: 'hat', price: 120, stage: 2 },
+  { id: 'helmet', icon: '⛑️', slot: 'hat', price: 150, stage: 3 },
+  { id: 'tophat', icon: '🎩', slot: 'hat', price: 250, stage: 3 },
+  { id: 'grad', icon: '🎓', slot: 'hat', price: 400, stage: 4 },
+  { id: 'horns', icon: '😈', slot: 'hat', price: 600, stage: 4, draw: true, name: 'Różki' },
+  { id: 'halo', icon: '😇', slot: 'hat', price: 900, stage: 5, draw: true, name: 'Aureola' },
+  { id: 'crown', icon: '👑', slot: 'hat', price: 2000, stage: 6 },
+  { id: 'glasses', icon: '👓', slot: 'face', price: 50, draw: true },
+  { id: 'shades', icon: '🕶️', slot: 'face', price: 150, stage: 2, draw: true },
+  { id: 'monocle', icon: '🧐', slot: 'face', price: 300, stage: 3, draw: true, name: 'Monokl' },
+  { id: 'heartglasses', icon: '😍', slot: 'face', price: 450, stage: 4, draw: true, name: 'Serduszka' },
+  { id: 'starglasses', icon: '🤩', slot: 'face', price: 700, stage: 5, draw: true, name: 'Gwiazdki' },
+  { id: 'bowtie', icon: '🤵', slot: 'neck', price: 60, draw: true, name: 'Muszka' },
+  { id: 'scarf', icon: '🧣', slot: 'neck', price: 120, stage: 2, draw: true, name: 'Szalik' },
+  { id: 'medal', icon: '🥇', slot: 'neck', price: 500, stage: 4, draw: true, name: 'Medal' },
+  { id: 'chain', icon: '📿', slot: 'neck', price: 1200, stage: 6, draw: true, name: 'Złoty łańcuch' },
+  { id: 'cape', icon: '🦸', slot: 'back', price: 350, stage: 3, draw: true, name: 'Peleryna' },
+  { id: 'butterfly', icon: '🦋', slot: 'back', price: 800, stage: 4, draw: true, name: 'Motyle skrzydła' },
+  { id: 'batwings', icon: '🦇', slot: 'back', price: 900, stage: 5, draw: true, name: 'Skrzydła nietoperza' },
+  { id: 'wings', icon: '🕊️', slot: 'back', price: 1500, stage: 6, draw: true, name: 'Skrzydła anioła' },
+  { id: 'sparkle', icon: '✨', slot: 'aura', price: 1000, stage: 5, draw: true, name: 'Iskierki' },
+  { id: 'rainbow', icon: '🌈', slot: 'aura', price: 3000, stage: 6, draw: true, name: 'Tęczowa aura' },
+  { id: 'dots', icon: '⚪', slot: 'wall', price: 60, name: 'Kropki' },
+  { id: 'stripes', icon: '〰️', slot: 'wall', price: 100, name: 'Paski', stage: 2 },
+  { id: 'checks', icon: '🔲', slot: 'wall', price: 150, name: 'Kratka', stage: 2 },
+  { id: 'stars', icon: '⭐', slot: 'wall', price: 250, name: 'Gwiazdki', stage: 3 },
+  { id: 'hearts', icon: '💗', slot: 'wall', price: 350, name: 'Serduszka', stage: 4 },
+  { id: 'clouds', icon: '☁️', slot: 'wall', price: 500, name: 'Chmurki', stage: 4 },
+  { id: 'galaxy', icon: '🌌', slot: 'wall', price: 1200, name: 'Kosmos', stage: 5 },
+  { id: 'sunset', icon: '🌅', slot: 'wall', price: 2000, name: 'Zachód słońca', stage: 6 },
+  { id: 'plant', icon: '🪴', slot: 'decor', price: 80, name: 'Kwiatek' },
+  { id: 'teddy', icon: '🧸', slot: 'decor', price: 120, name: 'Miś' },
+  { id: 'sofa', icon: '🛋️', slot: 'decor', price: 200, name: 'Kanapa', stage: 2 },
+  { id: 'guitar', icon: '🎸', slot: 'decor', price: 300, name: 'Gitara', stage: 3 },
+  { id: 'globe', icon: '🌍', slot: 'decor', price: 350, name: 'Globus', stage: 3 },
+  { id: 'aquarium', icon: '🐠', slot: 'decor', price: 500, name: 'Akwarium', stage: 4 },
+  { id: 'console', icon: '🎮', slot: 'decor', price: 600, name: 'Konsola', stage: 4 },
+  { id: 'telescope', icon: '🔭', slot: 'decor', price: 900, name: 'Teleskop', stage: 5 },
+  { id: 'piano', icon: '🎹', slot: 'decor', price: 1100, name: 'Pianino', stage: 5 },
+  { id: 'trophy', icon: '🏆', slot: 'decor', price: 1500, name: 'Puchar', stage: 6 },
+  { id: 'castle', icon: '🏰', slot: 'decor', price: 2500, name: 'Zamek', stage: 6 },
 ];
+const SLOTS = [
+  ['hat', 'Na głowę'], ['face', 'Okulary'], ['neck', 'Na szyję'], ['back', 'Na plecy'], ['aura', 'Aura'],
+  ['wall', 'Tapeta'], ['decor', 'Ozdoby pokoju (do 4 naraz)'],
+];
+const MAX_DECOR = 4;
 // Growth: knowledge from learning moves the pet through these stages. Each one is a little
 // bigger and opens the food and clothes marked with its number.
 const STAGES = [
@@ -79,8 +117,8 @@ const STAGES = [
   { at: 900, name: 'Profesor', icon: '🎓', scale: 1.03 },
 ];
 // What learning brings: per right answer in a lesson and per finished lesson.
-const STUDY = { coinsPerRight: 1, coinsPerLesson: 3, wisdomPerRight: 1, wisdomPerLesson: 5, brainPerRight: 4, brainPerLesson: 10, firstCoinsMax: 60 };
-const STAGE_COINS = 20;
+const STUDY = { coinsPerRight: 2, coinsPerLesson: 10, wisdomPerRight: 1, wisdomPerLesson: 5, brainPerRight: 4, brainPerLesson: 10, firstCoinsMax: 150 };
+const STAGE_COINS = 50;
 const ROOMS = {
   kitchen: { icon: '🍽️', name: 'Kuchnia' },
   bath: { icon: '🛁', name: 'Łazienka' },
@@ -159,6 +197,7 @@ function fill(p) {
   p.wear ??= {};
   p.owned ??= [];
   p.wisdom ??= 0;
+  p.decor ??= [];
   p.brain ??= 60;
   return p;
 }
@@ -224,8 +263,36 @@ function tail(kind, [main, light, dark]) {
   }
 }
 
+const heart = (x, y, r) => `M${x} ${y + r * 0.9} C${x - r * 1.6} ${y - r * 0.1} ${x - r * 0.9} ${y - r * 1.3} ${x} ${y - r * 0.45} C${x + r * 0.9} ${y - r * 1.3} ${x + r * 1.6} ${y - r * 0.1} ${x} ${y + r * 0.9} Z`;
+const star = (x, y, r) => Array.from({ length: 10 }, (_, i) => {
+  const a = (Math.PI / 5) * i - Math.PI / 2;
+  const d = i % 2 ? r * 0.45 : r;
+  return `${(x + d * Math.cos(a)).toFixed(1)},${(y + d * Math.sin(a)).toFixed(1)}`;
+}).join(' ');
+
 /** Glasses drawn round the pet's own eyes (an emoji would never sit on them). */
 function glassesSvg(kind) {
+  if (kind === 'monocle') {
+    return `
+    <g class="wear-face wear-monocle">
+      <circle cx="150" cy="138" r="25" fill="#fff" opacity="0.15"/>
+      <circle cx="150" cy="138" r="25" fill="none" stroke="#c99a2e" stroke-width="5"/>
+      <path d="M172 150 Q186 176 176 206" stroke="#c99a2e" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>
+    </g>`;
+  }
+  if (kind === 'heartglasses' || kind === 'starglasses') {
+    const hearts = kind === 'heartglasses';
+    const lens = (x) => (hearts
+      ? `<path d="${heart(x, 138, 27)}" fill="#fb7185" fill-opacity="0.55" stroke="#e11d48" stroke-width="4.5" stroke-linejoin="round"/>`
+      : `<polygon points="${star(x, 139, 33)}" fill="#fde047" fill-opacity="0.55" stroke="#ca8a04" stroke-width="4" stroke-linejoin="round"/>`);
+    const c = hearts ? '#e11d48' : '#ca8a04';
+    return `
+    <g class="wear-face wear-${kind}">
+      <path d="M38 128 L62 132 M178 132 L202 128" stroke="${c}" stroke-width="4" stroke-linecap="round"/>
+      ${lens(90)}${lens(150)}
+      <path d="M114 134 Q120 128 126 134" stroke="${c}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    </g>`;
+  }
   const shades = kind === 'shades';
   const frame = shades ? '#1d1424' : '#5b3a4f';
   const lens = (x) => shades
@@ -240,6 +307,71 @@ function glassesSvg(kind) {
       ${lens(90)}${lens(150)}${rim(90)}${rim(150)}
       <path d="M114 134 Q120 127 126 134" stroke="${frame}" stroke-width="4.5" fill="none" stroke-linecap="round"/>
     </g>`;
+}
+
+/** A hat: emoji ones sit on the head, drawn ones are made for it. */
+function hatSvg(s, y) {
+  if (s.id === 'halo') {
+    return `<g class="wear-hat wear-halo"><ellipse cx="120" cy="26" rx="42" ry="11" fill="none" stroke="#fde68a" stroke-width="12" opacity="0.5"/><ellipse cx="120" cy="26" rx="42" ry="11" fill="none" stroke="#facc15" stroke-width="5"/></g>`;
+  }
+  if (s.id === 'horns') {
+    const horn = (x, d) => `<path d="M${x - 11 * d} 66 Q${x - 16 * d} 34 ${x - 4 * d} 18 Q${x + 2 * d} 40 ${x + 12 * d} 60 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round"/>`;
+    return `<g class="wear-hat wear-horns">${horn(92, 1)}${horn(148, -1)}</g>`;
+  }
+  return `<text class="wear-hat" x="120" y="${y}" text-anchor="middle" font-size="58">${s.icon}</text>`;
+}
+
+/** Things worn round the neck, over the chest. */
+function neckSvg(id) {
+  if (id === 'bowtie') return '<g class="wear-neck"><path d="M120 184 L96 172 L96 196 Z M120 184 L144 172 L144 196 Z" fill="#e11d48" stroke="#9f1239" stroke-width="2.5" stroke-linejoin="round"/><circle cx="120" cy="184" r="7" fill="#be123c"/></g>';
+  if (id === 'scarf') {
+    return `<g class="wear-neck"><path d="M66 172 Q120 196 174 172 L176 186 Q120 210 64 186 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5"/>
+      <path d="M140 190 L152 230 L136 232 L128 194 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M86 182 L90 192 M108 188 L110 198 M132 188 L130 198 M154 182 L150 192" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.8"/></g>`;
+  }
+  if (id === 'medal') {
+    return `<g class="wear-neck"><path d="M100 170 L118 204 M140 170 L122 204" stroke="#2563eb" stroke-width="8" stroke-linecap="round"/>
+      <circle cx="120" cy="208" r="15" fill="#fbbf24" stroke="#b45309" stroke-width="3"/><polygon points="${star(120, 208, 8)}" fill="#fff7d6"/></g>`;
+  }
+  if (id === 'chain') {
+    const links = Array.from({ length: 11 }, (_, i) => {
+      const t = i / 10;
+      const x = 78 + 84 * t;
+      const y = 172 + 34 * Math.sin(Math.PI * t);
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.5" fill="none" stroke="#eab308" stroke-width="3"/>`;
+    }).join('');
+    return `<g class="wear-neck">${links}<path d="${heart(120, 216, 11)}" fill="#facc15" stroke="#a16207" stroke-width="2.5"/></g>`;
+  }
+  return '';
+}
+
+/** Things on the back, drawn behind the body. */
+function backSvg(id) {
+  if (id === 'cape') return '<g class="wear-back"><path d="M76 108 Q120 96 164 108 L206 228 Q120 244 34 228 Z" fill="#dc2626" stroke="#991b1b" stroke-width="3" stroke-linejoin="round"/></g>';
+  // The right wing is the left one mirrored; each flaps round its own root.
+  const pair = (left) => `<g class="wing">${left}</g><g transform="translate(240 0) scale(-1 1)"><g class="wing">${left}</g></g>`;
+  if (id === 'wings') {
+    return `<g class="wear-back wings-flap">${pair('<path d="M66 122 Q-8 108 -24 48 Q6 62 20 68 Q-4 40 2 16 Q32 44 44 60 Q40 30 56 18 Q74 66 80 118 Z" fill="#fff" stroke="#cbd5e1" stroke-width="3" stroke-linejoin="round"/>')}</g>`;
+  }
+  if (id === 'batwings') {
+    return `<g class="wear-back wings-flap">${pair('<path d="M72 116 Q40 60 -22 40 Q-8 62 -4 76 Q-22 80 -18 98 Q-2 94 6 104 Q-4 118 10 128 Q36 112 72 120 Z" fill="#4c1d95" stroke="#2e1065" stroke-width="3" stroke-linejoin="round"/>')}</g>`;
+  }
+  if (id === 'butterfly') {
+    return `<g class="wear-back wings-flap">${pair('<path d="M68 110 Q-24 44 -10 18 Q34 10 72 96 Z" fill="#f472b6" stroke="#be185d" stroke-width="3"/><path d="M68 124 Q-6 146 2 176 Q40 184 70 130 Z" fill="#a78bfa" stroke="#6d28d9" stroke-width="3"/><circle cx="14" cy="40" r="9" fill="#fff" opacity="0.7"/><circle cx="20" cy="160" r="6" fill="#fff" opacity="0.6"/>')}</g>`;
+  }
+  return '';
+}
+
+/** A glow round the whole pet. */
+function auraSvg(id) {
+  if (id === 'rainbow') {
+    return `<g class="wear-aura aura-rainbow"><circle cx="120" cy="136" r="104" fill="none" stroke="url(#rainbow)" stroke-width="12" opacity="0.5"/></g>`;
+  }
+  if (id === 'sparkle') {
+    const spots = [[22, 60], [214, 50], [10, 150], [228, 140], [44, 218], [198, 214], [120, 8]];
+    return `<g class="wear-aura aura-sparkle">${spots.map(([x, y], i) => `<polygon class="spark" style="animation-delay:${(i * 0.37).toFixed(2)}s" points="${star(x, y, 11)}" fill="#fde047" stroke="#f59e0b" stroke-width="1.5"/>`).join('')}</g>`;
+  }
+  return '';
 }
 
 /**
@@ -288,9 +420,12 @@ export function petSvg(p, { size = '', expr = null } = {}) {
         <filter id="${id}-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
         <filter id="${id}-blush" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
         <clipPath id="${id}-body"><path d="${BODY}"/></clipPath>
+        ${p.wear?.aura === 'rainbow' ? '<linearGradient id="rainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f43f5e"/><stop offset="0.25" stop-color="#f59e0b"/><stop offset="0.5" stop-color="#22c55e"/><stop offset="0.75" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient>' : ''}
       </defs>
+      ${p.wear?.aura ? auraSvg(p.wear.aura) : ''}
       <ellipse cx="120" cy="236" rx="72" ry="7" fill="rgb(0 0 0 / 0.13)"/>
       <g class="pet-all">
+        ${p.wear?.back ? backSvg(p.wear.back) : ''}
         ${tail(p.kind, [main, light, dark])}
         ${ears(p.kind, [main, light, dark])}
         <ellipse cx="34" cy="170" rx="14" ry="22" transform="rotate(-28 34 170)" ${limb}/>
@@ -315,7 +450,8 @@ export function petSvg(p, { size = '', expr = null } = {}) {
           ${brows}${eyes}${nose}
           <g class="mouth">${mouth}</g>
         </g>
-        ${p.wear?.hat ? `<text class="wear-hat" x="120" y="${hatY}" text-anchor="middle" font-size="58">${shopItem(p.wear.hat).icon}</text>` : ''}
+        ${p.wear?.neck ? neckSvg(p.wear.neck) : ''}
+        ${p.wear?.hat && shopItem(p.wear.hat) ? hatSvg(shopItem(p.wear.hat), hatY) : ''}
         ${p.wear?.face ? glassesSvg(p.wear.face) : ''}
       </g>
     </svg>`;
@@ -399,6 +535,7 @@ function viewPet(opts = {}) {
       <section class="pet-room room-${p.tab} ${p.wall ? `wall-${p.wall}` : ''} ${p.asleep ? 'night' : ''}">
         <div class="room-decor" aria-hidden="true"></div>
         ${p.asleep ? '' : '<button class="room-arrow prev" data-act="step:-1" aria-label="Poprzedni pokój">‹</button><button class="room-arrow next" data-act="step:1" aria-label="Następny pokój">›</button>'}
+        ${decorHtml(p)}
         <div class="pet-wish" hidden></div>
         <div class="pet-stage" style="--grow:${stageInfo(p).scale}">${petSvg(p)}</div>
         <div class="pet-zzz" aria-hidden="true">${p.asleep ? '<span>z</span><span>Z</span><span>z</span>' : ''}</div>
@@ -447,12 +584,24 @@ function viewPet(opts = {}) {
         tone([784, 988, 1319], { step: 0.07 });
       }
       if (s.slot === 'wall') p.wall = p.wall === id ? null : id;
-      else p.wear[s.slot] = p.wear[s.slot] === id ? null : id;
+      else if (s.slot === 'decor') {
+        if (p.decor.includes(id)) p.decor = p.decor.filter((x) => x !== id);
+        else if (p.decor.length >= MAX_DECOR) {
+          save();
+          return say(`W pokoju jest już ${MAX_DECOR} ozdoby. Stuknij jedną, żeby ją schować. 🪴`);
+        } else p.decor.push(id);
+      } else p.wear[s.slot] = p.wear[s.slot] === id ? null : id;
       save();
       viewPet();
     },
   });
   wire(p, { gift, study, hello: opts.hello });
+}
+
+/** Room ornaments bought in the shop, in up to four fixed spots. */
+function decorHtml(p) {
+  if (!p.decor.length) return '';
+  return `<div class="room-items" aria-hidden="true">${p.decor.map((id, i) => `<span class="room-item spot-${i}">${shopItem(id)?.icon ?? ''}</span>`).join('')}</div>`;
 }
 
 /** The growth bar: the stage, and how much knowledge the next one needs. */
@@ -514,10 +663,10 @@ function barHtml(p) {
     case 'closet': {
       const item = (s) => {
         const owned = p.owned.includes(s.id);
-        const on = s.slot === 'wall' ? p.wall === s.id : p.wear[s.slot] === s.id;
+        const on = s.slot === 'wall' ? p.wall === s.id : s.slot === 'decor' ? p.decor.includes(s.id) : p.wear[s.slot] === s.id;
         const lock = !owned && locked(p, s);
-        const label = lock ? `🔒 etap ${s.stage}` : owned ? (on ? 'założone' : (s.name ?? 'twoje')) : `🪙 ${s.price}`;
-        return `<button class="tray-item ${on ? 'on' : ''} ${lock ? 'locked' : ''}" data-act="item:${s.id}" data-item="${s.id}"><span>${s.icon}</span><small>${label}</small></button>`;
+        const label = lock ? `🔒 etap ${s.stage}` : owned ? (on ? (s.slot === 'decor' || s.slot === 'wall' ? 'w pokoju' : 'założone') : (s.name ?? 'twoje')) : `🪙 ${s.price}`;
+        return `<button class="tray-item ${on ? 'on' : ''} ${lock ? 'locked' : ''} ${!owned && !lock && s.price > p.coins ? 'pricey' : ''}" data-act="item:${s.id}" data-item="${s.id}" title="${esc(s.name ?? '')}${lock ? ` · 🪙 ${s.price}` : ''}"><span>${s.icon}</span><small>${label}</small></button>`;
       };
       return `
         <div class="closet">
@@ -527,10 +676,8 @@ function barHtml(p) {
           <div class="tray-items">${Object.entries(EYES).map(([k, [c, name]]) => `<button class="swatch eye-swatch ${p.eyes === k ? 'on' : ''}" style="--c:${c}" data-act="set:eyes:${k}" aria-label="${name}"></button>`).join('')}</div>
           <h3>Kim jest</h3>
           <div class="tray-items">${Object.entries(KINDS).map(([k, info]) => `<button class="tray-item kind-item ${p.kind === k ? 'on' : ''}" data-act="set:kind:${k}">${petSvg({ ...p, kind: k, wear: {}, mood: 'happy', asleep: false }, { size: 'tiny' })}<small>${info.name}</small></button>`).join('')}</div>
-          <h3>Czapki i okulary</h3>
-          <div class="tray-items">${SHOP.filter((s) => s.slot !== 'wall').map(item).join('')}</div>
-          <h3>Tapeta</h3>
-          <div class="tray-items">${SHOP.filter((s) => s.slot === 'wall').map(item).join('')}</div>
+          <p class="collection">🎒 Kolekcja: <b>${p.owned.length}</b> z ${SHOP.length}${p.owned.length === SHOP.length ? ' · masz wszystko! 🏆' : ''}</p>
+          ${SLOTS.map(([slot, title]) => `<h3>${title}</h3><div class="tray-items">${SHOP.filter((s) => s.slot === slot).map(item).join('')}</div>`).join('')}
           <p class="center"><button class="btn btn-ghost btn-small" data-act="set:name:">✏️ Zmień imię</button></p>
         </div>`;
     }
