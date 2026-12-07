@@ -1,0 +1,831 @@
+{
+  "subject": "Biologia",
+  "topic": "Dział 2: Skład chemiczny i budowa komórki",
+  "lessons": [
+    {
+      "concept": "Chemiczne podstawy życia",
+      "title": "Z czego zbudowane są organizmy?",
+      "text": "Organizmy żywe są zbudowane z **pierwiastków chemicznych**. Najważniejsze pierwiastki biogenne to **węgiel, wodór, tlen, azot, fosfor i siarka (CHONPS)**. Węgiel tworzy szkielet związków organicznych, ponieważ może łączyć się z wieloma atomami. Pierwiastki występują w organizmach w postaci związków nieorganicznych i organicznych.\nDo najważniejszych związków nieorganicznych należą woda i sole mineralne.",
+      "points": [
+        "Pierwiastki biogenne: C, H, O, N, P, S.",
+        "Węgiel jest podstawą budowy związków organicznych.",
+        "Związki nieorganiczne: woda i sole mineralne.",
+        "Związki organiczne: białka, cukry, lipidy i kwasy nukleinowe."
+      ],
+      "example": "CHONPS = sześć najważniejszych pierwiastków budujących organizmy."
+    },
+    {
+      "concept": "Woda i sole mineralne",
+      "title": "Życie zaczyna się od wody",
+      "text": "Woda stanowi dużą część masy większości organizmów. Jest **polarna**, dlatego dobrze rozpuszcza wiele substancji. Uczestniczy w reakcjach chemicznych, umożliwia transport substancji i pomaga utrzymać stałą temperaturę organizmu. Woda ma duże ciepło właściwe i wysokie napięcie powierzchniowe.\n**Sole mineralne** występują w organizmach jako jony lub związki nierozpuszczalne. Pełnią funkcje budulcowe i regulacyjne.",
+      "points": [
+        "Woda jest dobrym rozpuszczalnikiem substancji polarnych i jonowych.",
+        "Uczestniczy w reakcjach metabolicznych.",
+        "Pomaga regulować temperaturę.",
+        "Sole mineralne budują m.in. kości i zęby.",
+        "Jony mineralne regulują pracę komórek i narządów."
+      ],
+      "example": "Wapń buduje kości, żelazo wchodzi w skład hemoglobiny, a jod jest składnikiem hormonów tarczycy."
+    },
+    {
+      "concept": "Węglowodany",
+      "title": "Cukry – paliwo i materiał budulcowy",
+      "text": "Węglowodany, nazywane również cukrami, są zbudowane z węgla, wodoru i tlenu. Stanowią ważne **źródło energii** oraz materiał zapasowy i budulcowy. Dzielimy je na **monosacharydy, disacharydy i polisacharydy**. Monosacharydy to cukry proste, np. glukoza i fruktoza. Polisacharydy, takie jak skrobia, glikogen i celuloza, składają się z wielu jednostek cukrowych.",
+      "points": [
+        "Glukoza jest podstawowym źródłem energii dla komórek.",
+        "Sacharoza to dwucukier zbudowany z glukozy i fruktozy.",
+        "Skrobia jest materiałem zapasowym roślin.",
+        "Glikogen jest materiałem zapasowym zwierząt i grzybów.",
+        "Celuloza buduje ściany komórkowe roślin."
+      ],
+      "example": "Roślina magazynuje glukozę w postaci skrobi, a człowiek magazynuje ją w postaci glikogenu."
+    },
+    {
+      "concept": "Lipidy",
+      "title": "Tłuszcze – energetyczny magazyn organizmu",
+      "text": "Lipidy to związki organiczne, które słabo rozpuszczają się w wodzie. Pełnią funkcje **energetyczne, zapasowe, budulcowe i ochronne**. Tłuszcze właściwe składają się z glicerolu i trzech kwasów tłuszczowych. Fosfolipidy budują błony komórkowe, a steroidy obejmują między innymi cholesterol i niektóre hormony. Kwasy tłuszczowe dzielimy na nasycone i nienasycone.",
+      "points": [
+        "Lipidy są hydrofobowe.",
+        "Tłuszcze właściwe składają się z glicerolu i trzech kwasów tłuszczowych.",
+        "Fosfolipidy są głównym składnikiem błon biologicznych.",
+        "Steroidy obejmują cholesterol i hormony steroidowe.",
+        "Tłuszcze są wydajnym materiałem energetycznym."
+      ],
+      "example": "Fosfolipid ma hydrofilową główkę i hydrofobowe ogony."
+    },
+    {
+      "concept": "Białka",
+      "title": "Molekularne maszyny życia",
+      "text": "Białka są związkami organicznymi zbudowanymi z **aminokwasów** połączonych wiązaniami peptydowymi. W organizmach występuje 20 podstawowych rodzajów aminokwasów białkowych. Kolejność aminokwasów określa strukturę pierwszorzędową białka. Białka pełnią funkcje enzymatyczne, transportowe, odpornościowe, budulcowe i regulacyjne. Ich aktywność zależy od prawidłowej struktury przestrzennej.",
+      "points": [
+        "Podstawową jednostką budulcową białek jest aminokwas.",
+        "Aminokwasy łączy wiązanie peptydowe.",
+        "Struktura pierwszorzędowa to kolejność aminokwasów.",
+        "Enzymy przyspieszają reakcje chemiczne.",
+        "Denaturacja powoduje utratę naturalnej struktury przestrzennej białka."
+      ],
+      "example": "Aminokwas + aminokwas → dipeptyd + H₂O."
+    },
+    {
+      "concept": "Kwasy nukleinowe",
+      "title": "DNA i RNA – instrukcja obsługi organizmu",
+      "text": "Kwasy nukleinowe przechowują i przekazują informację genetyczną. Ich podstawową jednostką jest **nukleotyd**, który składa się z cukru, reszty fosforanowej i zasady azotowej. DNA zawiera deoksyrybozę i zasady A, T, C, G. RNA zawiera rybozę i zasady A, U, C, G. DNA jest zazwyczaj dwuniciowe, a RNA najczęściej jednoniciowe.",
+      "points": [
+        "Nukleotyd składa się z cukru, fosforanu i zasady azotowej.",
+        "DNA zawiera deoksyrybozę i tyminę.",
+        "RNA zawiera rybozę i uracyl.",
+        "W DNA adenina łączy się z tyminą, a cytozyna z guaniną.",
+        "RNA uczestniczy w ekspresji informacji genetycznej."
+      ],
+      "example": "DNA: A–T i C–G. RNA: zamiast tyminy występuje uracyl."
+    },
+    {
+      "concept": "Budowa komórki",
+      "title": "Komórka – najmniejsza fabryka życia",
+      "text": "Komórka jest podstawową jednostką strukturalną i funkcjonalną organizmów. Każda komórka ma błonę komórkową, cytoplazmę i materiał genetyczny. Komórki **prokariotyczne** nie mają jądra komórkowego, natomiast komórki eukariotyczne mają jądro otoczone otoczką jądrową. W komórkach eukariotycznych występują organella pełniące określone funkcje. Komórki roślinne mają między innymi ścianę komórkową, chloroplasty i dużą wakuolę.",
+      "points": [
+        "Komórka jest podstawową jednostką życia.",
+        "Prokarionty nie mają jądra komórkowego.",
+        "Eukarionty mają jądro komórkowe.",
+        "Komórki roślinne mają ścianę komórkową z celulozy.",
+        "Komórki zwierzęce nie mają chloroplastów."
+      ],
+      "example": "Bakteria – komórka prokariotyczna; komórka człowieka – eukariotyczna."
+    },
+    {
+      "concept": "Organella komórkowe",
+      "title": "Miasto pełne biologicznych fabryk",
+      "text": "Organella komórkowe wykonują określone zadania niezbędne do życia komórki. **Jądro komórkowe** przechowuje większość DNA i kontroluje czynności komórki. Mitochondria odpowiadają za oddychanie komórkowe, a rybosomy za syntezę białek. Siateczka śródplazmatyczna i aparat Golgiego uczestniczą w produkcji oraz transporcie substancji. Chloroplasty przeprowadzają fotosyntezę, a lizosomy uczestniczą w trawieniu wewnątrzkomórkowym.",
+      "points": [
+        "Jądro – przechowywanie DNA.",
+        "Mitochondrium – oddychanie komórkowe.",
+        "Rybosom – synteza białek.",
+        "Aparat Golgiego – modyfikacja i sortowanie substancji.",
+        "Chloroplast – fotosynteza.",
+        "Wakuola – magazynowanie substancji i utrzymywanie turgoru."
+      ],
+      "example": "Mitochondrium to elektrownia komórki, a rybosom to fabryka białek."
+    },
+    {
+      "concept": "Błony biologiczne",
+      "title": "Selektywna brama komórki",
+      "text": "Błona komórkowa oddziela wnętrze komórki od środowiska. Jej podstawą jest **dwuwarstwa fosfolipidowa**, w której znajdują się białka. Błona jest płynna i selektywnie przepuszczalna, co oznacza, że kontroluje transport substancji. Transport może być bierny lub aktywny. Transport bierny zachodzi bez nakładu energii, a aktywny wymaga energii, najczęściej ATP.",
+      "points": [
+        "Błonę budują fosfolipidy i białka.",
+        "Główki fosfolipidów są hydrofilowe.",
+        "Ogony fosfolipidów są hydrofobowe.",
+        "Transport bierny nie wymaga ATP.",
+        "Transport aktywny wymaga energii."
+      ],
+      "example": "Dyfuzja: zgodnie z gradientem stężeń. Transport aktywny: wbrew gradientowi stężeń."
+    },
+    {
+      "concept": "Transport przez błony",
+      "title": "Jak substancje przekraczają granicę komórki?",
+      "text": "Substancje mogą przechodzić przez błonę na różne sposoby. **Dyfuzja prosta** polega na przemieszczaniu się cząsteczek zgodnie z gradientem stężeń. Dyfuzja ułatwiona wymaga udziału białek błonowych, ale nie zużywa ATP. Osmoza to przemieszczanie się wody przez błonę półprzepuszczalną. Transport aktywny umożliwia przenoszenie substancji wbrew gradientowi stężeń. Duże cząsteczki mogą być transportowane przez endocytozę i egzocytozę.",
+      "points": [
+        "Dyfuzja prosta – bez udziału białek transportujących.",
+        "Dyfuzja ułatwiona – z udziałem białek.",
+        "Osmoza – transport wody.",
+        "Transport aktywny – wymaga energii.",
+        "Endocytoza – pobieranie substancji do komórki.",
+        "Egzocytoza – usuwanie substancji z komórki."
+      ],
+      "example": "Endocytoza = do środka, egzocytoza = na zewnątrz."
+    },
+    {
+      "concept": "Podziały komórkowe",
+      "title": "Jak komórki tworzą nowe komórki?",
+      "text": "Komórki mogą powstawać przez podział komórkowy. Przed podziałem komórka zwykle przechodzi **replikację DNA**, czyli jego podwojenie. Mitoza prowadzi do powstania dwóch komórek potomnych o takiej samej liczbie chromosomów jak komórka macierzysta. Mejoza składa się z dwóch kolejnych podziałów i prowadzi do powstania czterech komórek haploidalnych. Mejoza jest ważna w rozmnażaniu płciowym, ponieważ zmniejsza liczbę chromosomów o połowę.",
+      "points": [
+        "Replikacja DNA zachodzi przed podziałem.",
+        "Mitoza obejmuje jeden podział jądra.",
+        "Mejoza obejmuje dwa podziały jądra.",
+        "Mitoza daje dwie komórki potomne.",
+        "Mejoza daje cztery komórki haploidalne."
+      ],
+      "example": "Mitoza: 2n → 2n + 2n. Mejoza: 2n → n + n + n + n."
+    }
+  ],
+  "tasks": [
+    {
+      "type": "flashcard",
+      "q": "Wymień sześć najważniejszych pierwiastków biogennych.",
+      "answer": "Węgiel, wodór, tlen, azot, fosfor i siarka.",
+      "difficulty": 1,
+      "concept": "Chemiczne podstawy życia",
+      "explain": "Zapamiętaj skrót CHONPS."
+    },
+    {
+      "type": "choice",
+      "q": "Który pierwiastek stanowi podstawę szkieletu większości związków organicznych?",
+      "options": [
+        "Tlen",
+        "Węgiel",
+        "Azot",
+        "Fosfor"
+      ],
+      "answer": 1,
+      "difficulty": 1,
+      "concept": "Chemiczne podstawy życia",
+      "explain": "Węgiel może tworzyć cztery wiązania kowalencyjne."
+    },
+    {
+      "type": "truefalse",
+      "q": "Wapń, sód i potas należą do sześciu podstawowych pierwiastków biogennych (CHONPS).",
+      "answer": false,
+      "difficulty": 2,
+      "concept": "Chemiczne podstawy życia",
+      "explain": "CHONPS to węgiel, wodór, tlen, azot, fosfor i siarka. Wapń, sód i potas też są pierwiastkami biogennymi (makroelementami), ale nie należą do tej szóstki."
+    },
+    {
+      "type": "cloze",
+      "q": "Zbiór sześciu najważniejszych pierwiastków biogennych określa się skrótem ___.",
+      "accept": [
+        "CHONPS"
+      ],
+      "difficulty": 1,
+      "concept": "Chemiczne podstawy życia",
+      "explain": "Skrót pochodzi od symboli chemicznych tych pierwiastków."
+    },
+    {
+      "type": "match",
+      "q": "Przyporządkuj pierwiastek do jego roli biologicznej.",
+      "pairs": [
+        [
+          "Węgiel",
+          "Szkielet związków organicznych"
+        ],
+        [
+          "Azot",
+          "Składnik aminokwasów"
+        ],
+        [
+          "Fosfor",
+          "Składnik ATP"
+        ],
+        [
+          "Siarka",
+          "Składnik niektórych aminokwasów"
+        ]
+      ],
+      "difficulty": 3,
+      "concept": "Chemiczne podstawy życia",
+      "explain": "Pierwiastki biogenne uczestniczą w budowie podstawowych związków organizmu."
+    },
+    {
+      "type": "choice",
+      "q": "Dlaczego woda jest dobrym rozpuszczalnikiem wielu substancji?",
+      "options": [
+        "Jest niepolarna",
+        "Jest polarna",
+        "Nie tworzy wiązań wodorowych",
+        "Zawiera sole mineralne"
+      ],
+      "answer": 1,
+      "difficulty": 1,
+      "concept": "Woda i sole mineralne",
+      "explain": "Polarna budowa cząsteczki wody umożliwia oddziaływanie z jonami i cząsteczkami polarnymi."
+    },
+    {
+      "type": "flashcard",
+      "q": "Co oznacza, że woda ma duże ciepło właściwe?",
+      "answer": "Do zmiany jej temperatury potrzeba stosunkowo dużo energii.",
+      "difficulty": 2,
+      "concept": "Woda i sole mineralne",
+      "explain": "Dzięki temu woda stabilizuje temperaturę organizmów."
+    },
+    {
+      "type": "truefalse",
+      "q": "Sole mineralne występują w organizmach wyłącznie w postaci nierozpuszczalnych kryształów.",
+      "answer": false,
+      "difficulty": 2,
+      "concept": "Woda i sole mineralne",
+      "explain": "Mogą występować zarówno w postaci jonów, jak i związków nierozpuszczalnych."
+    },
+    {
+      "type": "match",
+      "q": "Połącz składnik mineralny z jego funkcją.",
+      "pairs": [
+        [
+          "Wapń",
+          "Budowa kości"
+        ],
+        [
+          "Żelazo",
+          "Składnik hemoglobiny"
+        ],
+        [
+          "Jod",
+          "Składnik hormonów tarczycy"
+        ],
+        [
+          "Fluor",
+          "Wzmacnianie szkliwa zębów"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Woda i sole mineralne",
+      "explain": "Niedobory poszczególnych pierwiastków mogą zaburzać pracę organizmu."
+    },
+    {
+      "type": "choice",
+      "q": "Który z wymienionych związków jest monosacharydem?",
+      "options": [
+        "Sacharoza",
+        "Skrobia",
+        "Glukoza",
+        "Glikogen"
+      ],
+      "answer": 2,
+      "difficulty": 1,
+      "concept": "Węglowodany",
+      "explain": "Glukoza jest cukrem prostym."
+    },
+    {
+      "type": "flashcard",
+      "q": "Jaką funkcję pełni glikogen u zwierząt?",
+      "answer": "Jest materiałem zapasowym, w którym magazynowana jest glukoza.",
+      "difficulty": 1,
+      "concept": "Węglowodany",
+      "explain": "Glikogen występuje przede wszystkim w wątrobie i mięśniach."
+    },
+    {
+      "type": "truefalse",
+      "q": "Celuloza jest podstawowym materiałem zapasowym zwierząt.",
+      "answer": false,
+      "difficulty": 1,
+      "concept": "Węglowodany",
+      "explain": "Celuloza buduje ściany komórkowe roślin, a materiałem zapasowym zwierząt jest glikogen."
+    },
+    {
+      "type": "match",
+      "q": "Przyporządkuj węglowodan do jego występowania lub funkcji.",
+      "pairs": [
+        [
+          "Skrobia",
+          "Materiał zapasowy roślin"
+        ],
+        [
+          "Glikogen",
+          "Materiał zapasowy zwierząt"
+        ],
+        [
+          "Celuloza",
+          "Budowa ściany komórkowej"
+        ],
+        [
+          "Glukoza",
+          "Podstawowe źródło energii"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Węglowodany",
+      "explain": "Węglowodany mogą pełnić funkcje energetyczne, zapasowe i budulcowe."
+    },
+    {
+      "type": "cloze",
+      "q": "Cukier zbudowany z glukozy i fruktozy to ___.",
+      "accept": [
+        "sacharoza"
+      ],
+      "difficulty": 2,
+      "concept": "Węglowodany",
+      "explain": "Sacharoza jest dwucukrem."
+    },
+    {
+      "type": "choice",
+      "q": "Która cecha jest charakterystyczna dla lipidów?",
+      "options": [
+        "Dobrze rozpuszczają się w wodzie",
+        "Są zbudowane wyłącznie z aminokwasów",
+        "Słabo rozpuszczają się w wodzie",
+        "Zawsze zawierają fosfor"
+      ],
+      "answer": 2,
+      "difficulty": 1,
+      "concept": "Lipidy",
+      "explain": "Lipidy są w większości związkami hydrofobowymi."
+    },
+    {
+      "type": "flashcard",
+      "q": "Z jakich składników składa się cząsteczka tłuszczu właściwego?",
+      "answer": "Z jednej cząsteczki glicerolu i trzech cząsteczek kwasów tłuszczowych.",
+      "difficulty": 2,
+      "concept": "Lipidy",
+      "explain": "Taki tłuszcz nazywany jest triacyloglicerolem."
+    },
+    {
+      "type": "match",
+      "q": "Połącz rodzaj lipidu z jego funkcją.",
+      "pairs": [
+        [
+          "Fosfolipidy",
+          "Budowa błon komórkowych"
+        ],
+        [
+          "Tłuszcze właściwe",
+          "Magazynowanie energii"
+        ],
+        [
+          "Steroidy",
+          "Regulacja hormonalna"
+        ],
+        [
+          "Woski",
+          "Ochrona przed utratą wody"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Lipidy",
+      "explain": "Różne grupy lipidów mają odmienne funkcje biologiczne."
+    },
+    {
+      "type": "truefalse",
+      "q": "Ogony kwasów tłuszczowych w fosfolipidach są hydrofilowe.",
+      "answer": false,
+      "difficulty": 2,
+      "concept": "Lipidy",
+      "explain": "Ogony są hydrofobowe, a główka fosfolipidu jest hydrofilowa."
+    },
+    {
+      "type": "choice",
+      "q": "Który związek jest podstawową jednostką budulcową białek?",
+      "options": [
+        "Nukleotyd",
+        "Monosacharyd",
+        "Aminokwas",
+        "Glicerol"
+      ],
+      "answer": 2,
+      "difficulty": 1,
+      "concept": "Białka",
+      "explain": "Aminokwasy łączą się wiązaniami peptydowymi."
+    },
+    {
+      "type": "cloze",
+      "q": "Wiązanie łączące aminokwasy w łańcuchu polipeptydowym to wiązanie ___.",
+      "accept": [
+        "peptydowe"
+      ],
+      "difficulty": 1,
+      "concept": "Białka",
+      "explain": "Powstaje między grupą aminową jednego aminokwasu a grupą karboksylową drugiego."
+    },
+    {
+      "type": "choice",
+      "q": "Który poziom struktury białka określa kolejność aminokwasów?",
+      "options": [
+        "Pierwszorzędowy",
+        "Drugorzędowy",
+        "Trzeciorzędowy",
+        "Czwartorzędowy"
+      ],
+      "answer": 0,
+      "difficulty": 2,
+      "concept": "Białka",
+      "explain": "Struktura pierwszorzędowa to sekwencja aminokwasów."
+    },
+    {
+      "type": "truefalse",
+      "q": "Denaturacja białka zawsze oznacza rozerwanie wszystkich wiązań peptydowych.",
+      "answer": false,
+      "difficulty": 3,
+      "concept": "Białka",
+      "explain": "Denaturacja zaburza strukturę przestrzenną białka, ale zwykle nie niszczy struktury pierwszorzędowej."
+    },
+    {
+      "type": "flashcard",
+      "q": "Czym różni się denaturacja od koagulacji białka?",
+      "answer": "Denaturacja polega na utracie naturalnej struktury przestrzennej białka, a koagulacja na łączeniu się cząsteczek zdenaturowanego białka w większe skupiska.",
+      "difficulty": 3,
+      "concept": "Białka",
+      "explain": "Ścinanie białka jaja podczas gotowania jest przykładem denaturacji i koagulacji."
+    },
+    {
+      "type": "match",
+      "q": "Połącz funkcję białka z odpowiednim przykładem.",
+      "pairs": [
+        [
+          "Transportowa",
+          "Hemoglobina"
+        ],
+        [
+          "Odpornościowa",
+          "Przeciwciała"
+        ],
+        [
+          "Enzymatyczna",
+          "Amylaza"
+        ],
+        [
+          "Budulcowa",
+          "Kolagen"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Białka",
+      "explain": "Białka pełnią wiele funkcji, zależnie od swojej budowy."
+    },
+    {
+      "type": "choice",
+      "q": "Z jakich trzech elementów składa się nukleotyd?",
+      "options": [
+        "Aminokwasu, cukru i fosforanu",
+        "Cukru, reszty fosforanowej i zasady azotowej",
+        "Glicerolu, kwasu tłuszczowego i fosforanu",
+        "Glukozy, tlenu i azotu"
+      ],
+      "answer": 1,
+      "difficulty": 1,
+      "concept": "Kwasy nukleinowe",
+      "explain": "Nukleotyd jest podstawową jednostką budulcową kwasów nukleinowych."
+    },
+    {
+      "type": "match",
+      "q": "Przyporządkuj składnik do kwasu nukleinowego, w którym występuje.",
+      "pairs": [
+        [
+          "Tymina",
+          "DNA"
+        ],
+        [
+          "Uracyl",
+          "RNA"
+        ],
+        [
+          "Deoksyryboza",
+          "DNA"
+        ],
+        [
+          "Ryboza",
+          "RNA"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Kwasy nukleinowe",
+      "explain": "DNA i RNA różnią się cukrem oraz jedną z zasad azotowych."
+    },
+    {
+      "type": "cloze",
+      "q": "W DNA adenina łączy się z ___.",
+      "accept": [
+        "tyminą"
+      ],
+      "difficulty": 1,
+      "concept": "Kwasy nukleinowe",
+      "explain": "W RNA adenina łączy się z uracylem."
+    },
+    {
+      "type": "truefalse",
+      "q": "RNA zawiera deoksyrybozę i tyminę.",
+      "answer": false,
+      "difficulty": 1,
+      "concept": "Kwasy nukleinowe",
+      "explain": "RNA zawiera rybozę i uracyl."
+    },
+    {
+      "type": "choice",
+      "q": "Która cecha najlepiej odróżnia komórkę prokariotyczną od eukariotycznej?",
+      "options": [
+        "Brak błony komórkowej",
+        "Brak cytoplazmy",
+        "Brak jądra komórkowego",
+        "Brak materiału genetycznego"
+      ],
+      "answer": 2,
+      "difficulty": 1,
+      "concept": "Budowa komórki",
+      "explain": "Prokarionty nie mają jądra otoczonego otoczką jądrową."
+    },
+    {
+      "type": "match",
+      "q": "Przyporządkuj strukturę do rodzaju komórki, w której występuje.",
+      "pairs": [
+        [
+          "Chloroplast",
+          "Komórka roślinna"
+        ],
+        [
+          "Ściana z mureiny",
+          "Komórka bakteryjna"
+        ],
+        [
+          "Centriola",
+          "Typowa komórka zwierzęca"
+        ],
+        [
+          "Duża centralna wakuola",
+          "Komórka roślinna"
+        ]
+      ],
+      "difficulty": 3,
+      "concept": "Budowa komórki",
+      "explain": "Budowa komórek różni się w zależności od grupy organizmów."
+    },
+    {
+      "type": "truefalse",
+      "q": "Wszystkie komórki mają jądro komórkowe.",
+      "answer": false,
+      "difficulty": 1,
+      "concept": "Budowa komórki",
+      "explain": "Komórki prokariotyczne nie mają jądra."
+    },
+    {
+      "type": "flashcard",
+      "q": "Jakie trzy podstawowe elementy występują w każdej typowej komórce?",
+      "answer": "Błona komórkowa, cytoplazma i materiał genetyczny.",
+      "difficulty": 1,
+      "concept": "Budowa komórki",
+      "explain": "To podstawowe elementy organizacji komórkowej."
+    },
+    {
+      "type": "choice",
+      "q": "Które organellum jest głównym miejscem oddychania komórkowego u eukariontów?",
+      "options": [
+        "Rybosom",
+        "Mitochondrium",
+        "Chloroplast",
+        "Aparat Golgiego"
+      ],
+      "answer": 1,
+      "difficulty": 1,
+      "concept": "Organella komórkowe",
+      "explain": "W mitochondriach zachodzą główne etapy tlenowego oddychania komórkowego."
+    },
+    {
+      "type": "match",
+      "q": "Połącz organellum z jego podstawową funkcją.",
+      "pairs": [
+        [
+          "Rybosom",
+          "Synteza białek"
+        ],
+        [
+          "Lizosom",
+          "Trawienie wewnątrzkomórkowe"
+        ],
+        [
+          "Aparat Golgiego",
+          "Modyfikacja i sortowanie białek"
+        ],
+        [
+          "Chloroplast",
+          "Fotosynteza"
+        ],
+        [
+          "Mitochondrium",
+          "Wytwarzanie ATP"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Organella komórkowe",
+      "explain": "Każde organellum ma określoną specjalizację."
+    },
+    {
+      "type": "cloze",
+      "q": "Organellum odpowiedzialne za syntezę białek to ___.",
+      "accept": [
+        "rybosom",
+        "rybosomy"
+      ],
+      "difficulty": 1,
+      "concept": "Organella komórkowe",
+      "explain": "Rybosomy odczytują informację przenoszoną przez mRNA."
+    },
+    {
+      "type": "truefalse",
+      "q": "Mitochondria występują wyłącznie w komórkach zwierzęcych.",
+      "answer": false,
+      "difficulty": 2,
+      "concept": "Organella komórkowe",
+      "explain": "Mitochondria występują również w komórkach roślinnych i grzybowych."
+    },
+    {
+      "type": "choice",
+      "q": "Który składnik stanowi podstawę strukturalną błony biologicznej?",
+      "options": [
+        "Dwuwarstwa fosfolipidowa",
+        "Warstwa celulozy",
+        "Warstwa skrobi",
+        "Łańcuchy DNA"
+      ],
+      "answer": 0,
+      "difficulty": 1,
+      "concept": "Błony biologiczne",
+      "explain": "Fosfolipidy układają się w dwie warstwy."
+    },
+    {
+      "type": "flashcard",
+      "q": "Czym jest selektywna przepuszczalność błony?",
+      "answer": "Zdolnością błony do kontrolowania, które substancje mogą przez nią przechodzić.",
+      "difficulty": 2,
+      "concept": "Błony biologiczne",
+      "explain": "Błona nie przepuszcza wszystkich substancji jednakowo."
+    },
+    {
+      "type": "truefalse",
+      "q": "Główki fosfolipidów są hydrofobowe, a ich ogony hydrofilowe.",
+      "answer": false,
+      "difficulty": 2,
+      "concept": "Błony biologiczne",
+      "explain": "Główki lubią wodę, a ogony unikają kontaktu z wodą."
+    },
+    {
+      "type": "cloze",
+      "q": "Model budowy błony komórkowej określa się jako model płynnej ___.",
+      "accept": [
+        "mozaiki"
+      ],
+      "difficulty": 2,
+      "concept": "Błony biologiczne",
+      "explain": "Białka są rozmieszczone w płynnej dwuwarstwie lipidowej."
+    },
+    {
+      "type": "choice",
+      "q": "Który rodzaj transportu przez błonę wymaga energii ATP?",
+      "options": [
+        "Dyfuzja prosta",
+        "Osmoza",
+        "Dyfuzja ułatwiona",
+        "Transport aktywny"
+      ],
+      "answer": 3,
+      "difficulty": 1,
+      "concept": "Transport przez błony",
+      "explain": "Transport aktywny może zachodzić wbrew gradientowi stężeń."
+    },
+    {
+      "type": "flashcard",
+      "q": "Na czym polega osmoza?",
+      "answer": "Na przemieszczaniu się wody przez błonę półprzepuszczalną w kierunku roztworu o wyższym stężeniu substancji rozpuszczonych.",
+      "difficulty": 2,
+      "concept": "Transport przez błony",
+      "explain": "Osmoza jest szczególnym przypadkiem transportu biernego."
+    },
+    {
+      "type": "match",
+      "q": "Połącz rodzaj transportu z jego charakterystyką.",
+      "pairs": [
+        [
+          "Dyfuzja prosta",
+          "Przemieszczanie bezpośrednio przez dwuwarstwę"
+        ],
+        [
+          "Dyfuzja ułatwiona",
+          "Transport z udziałem białek"
+        ],
+        [
+          "Osmoza",
+          "Przemieszczanie wody"
+        ],
+        [
+          "Endocytoza",
+          "Pobieranie dużych cząstek"
+        ],
+        [
+          "Egzocytoza",
+          "Usuwanie zawartości pęcherzyków"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Transport przez błony",
+      "explain": "Różne mechanizmy transportu umożliwiają przemieszczanie różnych substancji."
+    },
+    {
+      "type": "truefalse",
+      "q": "Dyfuzja ułatwiona wymaga zużycia ATP, ponieważ uczestniczą w niej białka błonowe.",
+      "answer": false,
+      "difficulty": 3,
+      "concept": "Transport przez błony",
+      "explain": "Udział białka nie oznacza automatycznie zużycia energii. Dyfuzja ułatwiona jest transportem biernym."
+    },
+    {
+      "type": "choice",
+      "q": "Jaki proces poprzedza mitozę i umożliwia przekazanie pełnej informacji genetycznej komórkom potomnym?",
+      "options": [
+        "Translacja",
+        "Replikacja DNA",
+        "Transkrypcja",
+        "Denaturacja białek"
+      ],
+      "answer": 1,
+      "difficulty": 2,
+      "concept": "Podziały komórkowe",
+      "explain": "Replikacja podwaja ilość DNA przed podziałem komórki."
+    },
+    {
+      "type": "match",
+      "q": "Porównaj mitozę i mejozę.",
+      "pairs": [
+        [
+          "Mitoza – przebieg",
+          "Jeden podział komórki"
+        ],
+        [
+          "Mejoza – przebieg",
+          "Dwa podziały komórki"
+        ],
+        [
+          "Mitoza – wynik",
+          "Powstają dwie komórki potomne"
+        ],
+        [
+          "Mejoza – wynik",
+          "Powstają cztery komórki haploidalne"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Podziały komórkowe",
+      "explain": "Mitoza służy wzrostowi i regeneracji, a mejoza umożliwia powstawanie komórek uczestniczących w rozmnażaniu płciowym."
+    },
+    {
+      "type": "order",
+      "q": "Ułóż etapy cyklu komórkowego w prawidłowej kolejności.",
+      "sequence": [
+        "Faza G1",
+        "Faza S – replikacja DNA",
+        "Faza G2",
+        "Faza M – podział komórki"
+      ],
+      "difficulty": 3,
+      "concept": "Podziały komórkowe",
+      "explain": "Interfaza obejmuje G1, S i G2, a następnie następuje faza podziału."
+    },
+    {
+      "type": "truefalse",
+      "q": "W wyniku mejozy z jednej komórki diploidalnej powstają zazwyczaj cztery komórki haploidalne.",
+      "answer": true,
+      "difficulty": 1,
+      "concept": "Podziały komórkowe",
+      "explain": "Mejoza zmniejsza liczbę chromosomów o połowę."
+    },
+    {
+      "type": "choice",
+      "q": "Komórka człowieka ma 46 chromosomów. Ile chromosomów będzie miała prawidłowa komórka potomna po mitozie?",
+      "options": [
+        "23",
+        "46",
+        "92",
+        "12"
+      ],
+      "answer": 1,
+      "difficulty": 2,
+      "concept": "Podziały komórkowe",
+      "explain": "Mitoza zachowuje liczbę chromosomów."
+    },
+    {
+      "type": "order",
+      "q": "Ułóż fazy mitozy w prawidłowej kolejności.",
+      "sequence": [
+        "Profaza",
+        "Metafaza",
+        "Anafaza",
+        "Telofaza"
+      ],
+      "difficulty": 3,
+      "concept": "Podziały komórkowe",
+      "explain": "Zapamiętaj skrót PMAT: profaza, metafaza, anafaza, telofaza."
+    }
+  ]
+}

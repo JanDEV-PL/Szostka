@@ -5,5 +5,12 @@
     "topic": "Budowa atomu i wiązania chemiczne",
     "tasks": 72,
     "lessons": 8
+  },
+  {
+    "name": "biologia-dzial-2",
+    "subject": "Biologia",
+    "topic": "Dział 2: Skład chemiczny i budowa komórki",
+    "tasks": 50,
+    "lessons": 11
   }
 ]
