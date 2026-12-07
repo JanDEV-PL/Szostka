@@ -53,7 +53,7 @@ async function lesson() {
 for (let day = 0; day < 8; day++) {
   if (day > 0) { t = new Date(t.getTime() + 864e5); await page.clock.setSystemTime(t); await page.goto(BASE + '?d=' + day + '#/'); }
   await page.waitForSelector('.appbar');
-  console.log(await page.evaluate(() => new Date().toString().slice(0,21) + ' log=' + Object.entries(JSON.parse(localStorage.getItem('kujon.state.v1')).log).map(([k,v])=>k+':'+v.answers+'/'+Math.round(v.seconds)).join(',')));
+  console.log(await page.evaluate(() => new Date().toString().slice(0,21) + ' log=' + Object.entries(JSON.parse(localStorage.getItem('szostka.state.v1')).log).map(([k,v])=>k+':'+v.answers+'/'+Math.round(v.seconds)).join(',')));
   const head = await page.$eval('.luck h2, .hero-card h2', (e) => e.textContent).catch(() => '-');
   const pred = await page.$eval('.course .course-grades', (e) => e.textContent.replace(/\s+/g, ' ')).catch(() => '-');
   let answered = 0, lessons = 0;
@@ -68,7 +68,7 @@ for (let day = 0; day < 8; day++) {
   if (day === 4) { await page.screenshot({ path: `${out}/w-home.png`, fullPage: true }); }
 }
 await page.goto(BASE + '#/stats'); await page.screenshot({ path: `${out}/w-stats.png`, fullPage: true });
-const cid = await page.evaluate(() => JSON.parse(localStorage.getItem('kujon.state.v1')).courses[0].id);
+const cid = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses[0].id);
 await page.goto(`${BASE}#/c/${cid}`); await page.screenshot({ path: `${out}/w-course.png`, fullPage: true });
 console.log('errors', JSON.stringify(errors));
 await b.close();

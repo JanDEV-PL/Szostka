@@ -197,10 +197,13 @@ function studyDaysUntil(fromKey, toKey, minutesByDay) {
  * time budget between courses. Day 0 of the simulation *is* today's plan.
  *
  * Returns:
- *  days:    [{ key, available (min), perCourse: { [id]: minutes } }]
+ *  days:    [{ key, available (min), perCourse: { [id]: minutes },
+ *             detail: { [id]: { review, fresh, reviewConcepts, newConcepts } } }]
  *  today:   { [courseId]: { reviewIds: [], newIds: [], seconds } }
  *  outlook: { [courseId]: { score, grade, missing } }  — result if the plan is followed
  */
+const conceptsOf = (items) => [...new Set(items.map((it) => it.concept || 'Ogólne'))];
+
 export function simulate(now = Date.now()) {
   const { minutesByDay } = state.settings;
   const today = dayKey(now);
@@ -268,6 +271,7 @@ export function simulate(now = Date.now()) {
     const newGrant = waterfill(plans.map((p) => p.newSec), weights, leftover);
 
     const perCourse = {};
+    const detail = {};
     plans.forEach((p, i) => {
       const chosenReviews = takeWithin(p.due, reviewGrant[i], REVIEW_COST);
       const chosenNew = takeWithin(p.fresh, newGrant[i], NEW_COST);
@@ -284,6 +288,14 @@ export function simulate(now = Date.now()) {
         seconds += taskCost(it) * NEW_COST;
       }
       perCourse[p.c.id] = seconds / 60;
+      if (chosenReviews.length || chosenNew.length) {
+        detail[p.c.id] = {
+          review: chosenReviews.length,
+          fresh: chosenNew.length,
+          reviewConcepts: conceptsOf(chosenReviews),
+          newConcepts: conceptsOf(chosenNew),
+        };
+      }
       if (d === 0) {
         result.today[p.c.id] = {
           reviewIds: chosenReviews.map((it) => it.id),
@@ -293,7 +305,7 @@ export function simulate(now = Date.now()) {
         };
       }
     });
-    result.days.push({ key, available, perCourse });
+    result.days.push({ key, available, perCourse, detail });
   }
 
   for (const c of courses) {

@@ -62,6 +62,12 @@ app.addEventListener('click', (e) => {
     fn(arg, el, e);
   }
 });
+// Value inputs (time, select…) report on change: data-change="name".
+app.addEventListener('change', (e) => {
+  const el = e.target.closest('[data-change]');
+  const fn = el && actions[el.dataset.change];
+  if (fn) fn(el.value, el, e);
+});
 app.addEventListener('submit', (e) => {
   const fn = actions[`submit-${e.target.dataset.form}`];
   if (fn) {

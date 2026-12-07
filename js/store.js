@@ -2,7 +2,8 @@
 
 import { uid, dayKey, addDays, weekdayIdx } from './util.js';
 
-const KEY = 'kujon.state.v1';
+const KEY = 'szostka.state.v1';
+const OLD_KEYS = ['kujon.state.v1']; // the app's previous name; data moves over on first start
 const SCHEMA = 1;
 
 export const COURSE_COLORS = 8; // number of categorical slots in CSS (--c1 … --c8)
@@ -14,10 +15,12 @@ function defaults() {
       minutesByDay: [30, 30, 30, 30, 30, 20, 20], // Mon … Sun
       sessionMinutes: 5,
       sound: true,
+      reminder: { time: '17:00', notify: false },
     },
     profile: { id: uid() + uid(), name: '', avatar: '🦊' },
     courses: [],
     log: {}, // dayKey -> { xp, answers, correct, seconds, sessions }
+    history: [], // finished lessons, oldest first: see recordSession()
     classroom: null, // { db, code, name, seenSets: [], importedSets: { setId: courseId } }
   };
 }
@@ -25,8 +28,13 @@ function defaults() {
 function load() {
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return defaults();
-    return migrate(JSON.parse(raw));
+    if (raw) return migrate(JSON.parse(raw));
+    const oldKey = OLD_KEYS.find((k) => localStorage.getItem(k));
+    if (!oldKey) return defaults();
+    const data = migrate(JSON.parse(localStorage.getItem(oldKey)));
+    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.removeItem(oldKey);
+    return data;
   } catch (err) {
     console.error('Nie udało się wczytać danych, startuję od zera', err);
     return defaults();
@@ -39,7 +47,12 @@ function migrate(data) {
   return {
     ...base,
     ...data,
-    settings: { ...base.settings, ...(data.settings || {}) },
+    settings: {
+      ...base.settings,
+      ...(data.settings || {}),
+      reminder: { ...base.settings.reminder, ...(data.settings?.reminder || {}) },
+    },
+    history: Array.isArray(data.history) ? data.history : [],
     profile: { ...base.profile, ...(data.profile || {}) },
     schema: SCHEMA,
   };
@@ -169,16 +182,31 @@ export function profileStats() {
   return { xp, week, weekXp, streak: streak(), level: levelInfo(xp).level };
 }
 
+// ---- Study journal ----
+
+const HISTORY_MAX = 500;
+
+/**
+ * One finished lesson: when it happened and what it covered, so the app can show
+ * "you learned X on Monday, next review on Thursday".
+ * { at, sec, n, ok, xp, courses: { [courseId]: { n, ok, fresh, concepts: [] } } }
+ */
+export function recordSession(session) {
+  state.history.push(session);
+  if (state.history.length > HISTORY_MAX) state.history.splice(0, state.history.length - HISTORY_MAX);
+  save();
+}
+
 // ---- Backup ----
 
 export function exportBackup() {
-  return JSON.stringify({ format: 'kujon-backup', ...state }, null, 1);
+  return JSON.stringify({ format: 'szostka-backup', ...state }, null, 1);
 }
 
 export function importBackup(text) {
   const data = JSON.parse(text);
-  if (data.format !== 'kujon-backup' || !Array.isArray(data.courses)) {
-    throw new Error('To nie jest plik kopii zapasowej Kujona.');
+  if (!['szostka-backup', 'kujon-backup'].includes(data.format) || !Array.isArray(data.courses)) {
+    throw new Error('To nie jest plik kopii zapasowej Szóstki.');
   }
   delete data.format;
   const next = migrate(data);

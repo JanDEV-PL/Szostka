@@ -1,10 +1,10 @@
-# Kujon
+# Szóstka
 
 Aplikacja webowa (PWA) do nauki na sprawdzian w stylu Duolingo. Działa w przeglądarce, bez własnego serwera i bez kont. Po instalacji na ekranie głównym działa też offline.
 
 1. Uczeń podaje imię i wybiera awatar, potem dodaje sprawdzian: przedmiot, temat, datę, docelową ocenę i priorytet.
 2. Aplikacja generuje polecenie dla czatu AI (ChatGPT / Claude / Gemini). Uczeń wkleja je razem z notatkami.
-3. Odpowiedź czatu (JSON) wkleja się z powrotem, a Kujon układa codzienne lekcje.
+3. Odpowiedź czatu (JSON) wkleja się z powrotem, a Szóstka układa codzienne lekcje.
 
 Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”).
 
@@ -13,6 +13,10 @@ Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”)
 - 6 typów zadań: fiszki, wybór ABCD, prawda/fałsz, luki, pary, kolejność. Błędy wracają w tej samej lekcji.
 - Planer powtórek pod datę sprawdzianu i ocenę, dzielący dzienny limit czasu między przedmioty według priorytetu.
 - Przewidywana ocena „bez dalszej nauki” i „jeśli zrobisz plan”, krzywa zapominania i ścieżka zagadnień (lekcja z jednego zagadnienia).
+- **Dziennik nauki:** każda lekcja zapisuje się z datą, godziną, wynikiem i zagadnieniami.
+  Przy każdym zagadnieniu widać, kiedy było pierwszy raz, kiedy ostatnio i kiedy wróci na powtórkę.
+- **Przypomnienia:** wpis do Kalendarza Google (powtarzający się w dni nauki) albo plik `.ics` z osobnym wydarzeniem na każdy dzień (tematy do powtórki, alarm, sprawdziany z alarmem dzień wcześniej).
+  Do tego powiadomienia z aplikacji: service worker sprawdza o ustawionej godzinie, czy plan na dziś jest zrobiony (Android z zainstalowaną aplikacją; zamkniętą aplikację budzi system, więc kalendarz jest pewniejszy).
 - XP, poziomy, seria dni i kalendarz aktywności.
 - Udostępnianie zestawu linkiem: zadania są zakodowane w adresie.
 - **Klasa:** ranking (tydzień / od początku) z podium i wysyłanie zestawów do całej klasy.
@@ -29,7 +33,7 @@ Zakładanie bazy (ok. 5 minut, bez karty płatniczej; plan Spark nie ma rozlicze
 3. Kompilacja → Realtime Database → Utwórz bazę danych → lokalizacja Europa → tryb **zablokowany**.
 4. Karta „Reguły”: wklej zawartość `firebase/database.rules.json` (albo w aplikacji: Klasa → Załóż klasę → „Kopiuj reguły”) i opublikuj.
 5. Ustawienia projektu → „Klucz internetowego interfejsu API” (zaczyna się od `AIza`).
-6. W Kujonie: Klasa → Załóż klasę → adres bazy z karty „Dane” + klucz API + nazwa klasy → wyślij link zaproszenia na grupę.
+6. W Szóstce: Klasa → Załóż klasę → adres bazy z karty „Dane” + klucz API + nazwa klasy → wyślij link zaproszenia na grupę.
 
 Opcjonalnie: w Google Cloud Console → Dane logowania ogranicz klucz API do strony `https://<login>.github.io/*`.
 
@@ -66,6 +70,9 @@ python3 -m http.server 8000      # potem http://localhost:8000
 tests/run.sh                     # testy ataków + E2E (Playwright + emulator Firebase, potrzebna Java)
 ```
 
-Publikacja: dowolny hosting plików statycznych, np. GitHub Pages (Settings → Pages → Deploy from branch → `main` / root).
+Publikacja: GitHub Pages (Settings → Pages → Deploy from branch → `main` / root), adres `https://jandev-pl.github.io/szostka/`.
+Działa też na każdym innym hostingu plików statycznych.
+
+Dane z wcześniejszej nazwy aplikacji (Kujon) przenoszą się same przy pierwszym uruchomieniu.
 
 Czcionka Nunito: SIL Open Font License (`fonts/OFL.txt`).

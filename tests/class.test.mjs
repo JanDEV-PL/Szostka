@@ -65,7 +65,7 @@ await C.goto(BASE + '#/'); await C.click('text=Wypróbuj na przykładzie'); awai
 await new Promise((r) => setTimeout(r, 1500)); // let debounced syncs land
 
 // A sends its course to the class
-const cid = await A.evaluate(() => JSON.parse(localStorage.getItem('kujon.state.v1')).courses[0].id);
+const cid = await A.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses[0].id);
 await A.goto(BASE + '#/c/' + cid);
 await A.waitForSelector('.path');
 await A.screenshot({ path: `${out}/c07-course.png`, fullPage: true });
@@ -93,11 +93,11 @@ await B.click('button[data-act^="importSet"]');
 await B.waitForSelector('form[data-form=import]');
 await B.click('text=Dodaj do moich');
 await B.waitForSelector('.course-hero');
-const nCourses = await B.evaluate(() => JSON.parse(localStorage.getItem('kujon.state.v1')).courses.length);
+const nCourses = await B.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.length);
 await B.goto(BASE + '?q#/class'); await B.waitForSelector('.sets a:has-text("Otwórz")');
 console.log('B courses', nCourses, 'set marked imported ok');
 // concept lesson from path on C (dark)
-const cc = await C.evaluate(() => JSON.parse(localStorage.getItem('kujon.state.v1')).courses[0].id);
+const cc = await C.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses[0].id);
 await C.goto(BASE + '#/c/' + cc); await C.waitForSelector('.path');
 await C.screenshot({ path: `${out}/c11-course-dark.png`, fullPage: true });
 await C.click('.node >> nth=2'); await C.waitForSelector('.ex');
@@ -122,7 +122,7 @@ check(true, 'banned member removed from the board');
 await C.goto(BASE + '?y#/class');
 await C.waitForSelector('text=Nie jesteś już w tej klasie', { timeout: 15000 });
 await C.screenshot({ path: `${out}/c14-banned-dark.png`, fullPage: true });
-const cOk = await C.evaluate(() => JSON.parse(localStorage.getItem('kujon.state.v1')).courses.length);
+const cOk = await C.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.length);
 check(cOk >= 1, 'banned member keeps their own courses');
 
 // Janek deletes the set he sent

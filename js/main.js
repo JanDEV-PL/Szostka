@@ -19,6 +19,8 @@ import {
 import { profileFields, saveProfile } from './profile.js';
 import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
 import { syncSoon } from './classroom.js';
+import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
+import { publishReminderData } from './reminders.js';
 import {
   esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural,
   WEEKDAYS_SHORT, copyText, downloadFile,
@@ -26,6 +28,7 @@ import {
 
 
 setRoutes([
+  ...journalRoutes,
   [/^#?\/?$/, viewHome],
   [/^#\/welcome$/, viewWelcome],
   [/^#\/new$/, () => viewCourseForm(null)],
@@ -59,8 +62,8 @@ function viewWelcome() {
   render(`
     <main class="page welcome">
       <div class="welcome-hero">
-        <div class="welcome-logo" aria-hidden="true">📚</div>
-        <h1>Kujon</h1>
+        <img class="welcome-logo" src="icons/icon.svg" alt="" width="96" height="96">
+        <h1>Szóstka</h1>
         <p>Ucz się na sprawdzian po kilka minut dziennie. Aplikacja pilnuje, żebyś w dniu testu pamiętał jak najwięcej.</p>
       </div>
       <form class="form card-box" data-form="welcome">
@@ -175,6 +178,7 @@ function viewHome() {
     <main class="page">
       ${testTodayCard}
       ${hero}
+      ${hasTasks || state.history.length ? homeMemoHtml(plan) : ''}
       <div id="class-news"></div>
       ${active.length ? `<h2 class="section">Twoje sprawdziany</h2><div class="courses">${active.map((c) => courseCard(c, plan, today)).join('')}</div>` : ''}
       ${chartCourses.length && plan.days.length > 1 ? `
@@ -203,6 +207,7 @@ function viewHome() {
   });
   syncSoon();
   homeClassNews($('#class-news'));
+  publishReminderData(plan);
 }
 
 function courseCard(c, plan, today) {
@@ -423,6 +428,10 @@ function viewCourse(id) {
         ${pathView(c, color)}
       </section>
 
+      ${active || c.items.some((it) => it.srs) ? `
+        <h2 class="section">Kiedy się uczyłeś i co wraca</h2>
+        ${courseMemoryHtml(c, plan)}` : ''}
+
       <h2 class="section">Co umiesz</h2>
       <section class="card-box">
         <p class="muted small">Jak dobrze będziesz pamiętać każde zadanie w dniu sprawdzianu.</p>
@@ -597,6 +606,10 @@ function viewStats() {
           <p class="muted small">${lvl.to - stats.xp} XP do poziomu ${lvl.level + 1}</p>
         </div>
       </section>
+      <section class="row-links stats-links">
+        <a class="btn btn-ghost" href="#/journal">📒 Dziennik nauki</a>
+        <a class="btn btn-ghost" href="#/reminders">🔔 Przypomnienia</a>
+      </section>
       <section class="stat-grid">
         <div class="stat"><span>Seria</span><b>🔥 ${stats.streak}</b></div>
         <div class="stat"><span>XP w tym tygodniu</span><b>⚡ ${stats.weekXp}</b></div>
@@ -661,6 +674,14 @@ function viewSettings() {
         <label class="switch"><input type="checkbox" data-act="sound" ${st.sound ? 'checked' : ''}> Dźwięki</label>
       </section>
 
+      <h2 class="section">Przypomnienia</h2>
+      <a class="memo-card" href="#/reminders">
+        <span class="memo-icon" aria-hidden="true">🔔</span>
+        <span class="memo-text"><b>${st.reminder.notify ? `Powiadomienia o ${esc(st.reminder.time)}` : st.reminder.calendarAt ? `W kalendarzu o ${esc(st.reminder.time)}` : 'Wyłączone'}</b>
+        <span class="muted small">Kalendarz w telefonie albo powiadomienia z aplikacji</span></span>
+        <span aria-hidden="true">›</span>
+      </a>
+
       <h2 class="section">Twoje dane</h2>
       <section class="card-box">
         <p class="muted small">Postępy są zapisane tylko na tym telefonie. Zrób kopię przed zmianą telefonu albo czyszczeniem danych przeglądarki.</p>
@@ -675,7 +696,7 @@ function viewSettings() {
       <section class="card-box small">
         <p><b>Android (Chrome):</b> menu ⋮ → „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”.</p>
         <p><b>iPhone (Safari):</b> przycisk Udostępnij → „Do ekranu początkowego”.</p>
-        <p class="muted">Po instalacji Kujon działa też bez internetu (ranking klasy potrzebuje internetu).</p>
+        <p class="muted">Po instalacji Szóstka działa też bez internetu (ranking klasy potrzebuje internetu).</p>
       </section>
     </main>
     ${nav('settings')}`, {
@@ -698,7 +719,7 @@ function viewSettings() {
       st.sound = el.checked;
       save();
     },
-    backup: () => downloadFile(`kujon-kopia-${dayKey()}.json`, exportBackup()),
+    backup: () => downloadFile(`szostka-kopia-${dayKey()}.json`, exportBackup()),
     reset: () => {
       if (confirm('Na pewno usunąć wszystkie sprawdziany i postępy? Tego nie da się cofnąć.')) {
         resetAll();
@@ -729,7 +750,7 @@ function viewSettings() {
 
 // ---------------------------------------------------------------------------
 
-if ('serviceWorker' in navigator && location.protocol === 'https:') {
+if ('serviceWorker' in navigator && window.isSecureContext) {
   navigator.serviceWorker.register('./sw.js').catch((err) => console.warn('SW', err));
 }
 

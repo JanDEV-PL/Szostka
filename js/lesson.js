@@ -3,7 +3,7 @@
 
 import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes } from './util.js';
 import { applyReview, taskCost, streak } from './srs.js';
-import { state, logToday, save, profileStats, levelInfo } from './store.js';
+import { state, logToday, save, profileStats, levelInfo, recordSession } from './store.js';
 import { syncSoon } from './classroom.js';
 import { courseColor } from './charts.js';
 
@@ -21,6 +21,27 @@ export function runLesson(root, entries, { onExit, onAgain }) {
   let current = null; // { entry, ex, started }
   let phase = 'answer'; // 'answer' | 'feedback'
   const lessonStart = Date.now();
+  const entryOf = new Map(); // item.id -> entry, for the journal
+  let spent = 0; // seconds actually spent on tasks
+  let recorded = false;
+
+  /** Writes the lesson to the study journal once, also when it is left early. */
+  function record() {
+    if (recorded || !firstResult.size) return;
+    recorded = true;
+    const courses = {};
+    for (const [id, ok] of firstResult) {
+      const { item, course, isNew } = entryOf.get(id);
+      const c = (courses[course.id] ??= { n: 0, ok: 0, fresh: 0, concepts: [] });
+      c.n++;
+      if (ok) c.ok++;
+      if (isNew) c.fresh++;
+      const concept = item.concept || 'Ogólne';
+      if (!c.concepts.includes(concept)) c.concepts.push(concept);
+    }
+    const ok = [...firstResult.values()].filter(Boolean).length;
+    recordSession({ at: lessonStart, sec: Math.round(spent), n: firstResult.size, ok, xp, courses });
+  }
 
   root.innerHTML = `
     <div class="lesson">
@@ -68,6 +89,7 @@ export function runLesson(root, entries, { onExit, onAgain }) {
   }
 
   function finishAndLeave() {
+    record();
     cleanup();
     onExit();
   }
@@ -117,6 +139,7 @@ export function runLesson(root, entries, { onExit, onAgain }) {
       // First look at a new flashcard: not graded, asked for real a bit later.
       queue.splice(Math.min(queue.length, pos + 1 + RETRY_GAP), 0, { ...entry, intro: false });
       logToday({ seconds });
+      spent += seconds;
       return next();
     }
 
@@ -125,8 +148,10 @@ export function runLesson(root, entries, { onExit, onAgain }) {
     if (r === 2 && !verdict.selfGraded && seconds > Math.max(25, taskCost(item) * 3)) r = 1;
     const correct = r > 0;
     const first = !firstResult.has(item.id);
+    spent += seconds;
     if (first) {
       firstResult.set(item.id, correct);
+      entryOf.set(item.id, entry);
       applyReview(course, item, r);
       save();
     }
@@ -178,6 +203,7 @@ export function runLesson(root, entries, { onExit, onAgain }) {
     const bonus = answered ? 10 : 0;
     xp += bonus;
     logToday({ xp: bonus, sessions: answered ? 1 : 0 });
+    record();
     syncSoon();
     const total = profileStats().xp;
     const lvl = levelInfo(total);

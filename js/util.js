@@ -69,6 +69,21 @@ export function formatDay(key) {
   return `${d.getDate()} ${MONTHS_GEN[d.getMonth()]}`;
 }
 
+const WEEKDAYS_LONG = ['poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota', 'niedziela'];
+
+/** "dziś", "jutro", "wczoraj", "środa" (within the coming week) or "9 grudnia". */
+export function relDay(key, today = dayKey()) {
+  const d = daysBetween(today, key);
+  if (d === 0) return 'dziś';
+  if (d === 1) return 'jutro';
+  if (d === -1) return 'wczoraj';
+  if (d === 2) return 'pojutrze';
+  if (d > 2 && d < 7) return WEEKDAYS_LONG[weekdayIdx(key)];
+  return formatDay(key);
+}
+
+export const clockTime = (ms) => new Date(ms).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+
 export function formatShortDay(key) {
   const d = dayStart(key);
   return `${d.getDate()}.${String(d.getMonth() + 1).padStart(2, '0')}`;
