@@ -38,6 +38,7 @@ export function mountInky(host, { idle = true, preload = ['right', 'wrong'] } = 
   let pending = null; // what to play once it is
   let timer = 0;
   let gone = false;
+  let current = '';
 
   host.classList.add('inky');
   host.setAttribute('role', 'img');
@@ -57,6 +58,7 @@ export function mountInky(host, { idle = true, preload = ['right', 'wrong'] } = 
     if (!host.isConnected && host.dataset.mounted) return destroy();
     host.dataset.mounted = '1';
     host.dataset.clip = clip;
+    current = clip;
     if (mode === 'gl') {
       if (!player) { pending = [clip, then]; return; }
       player.play(clip, { loop: false, onEnd: () => (host.isConnected ? then?.() : destroy()) });
@@ -105,7 +107,12 @@ export function mountInky(host, { idle = true, preload = ['right', 'wrong'] } = 
   }
 
   if (idle) rest();
-  return { play, idle: rest, flame, destroy, get burning() { return burning; } };
+  return {
+    play, idle: rest, flame, destroy,
+    get burning() { return burning; },
+    // Busy with a reaction (not resting, not just burning): a new one would cut it short.
+    get reacting() { return !IDLES.includes(current) && !current.startsWith('flame_loop'); },
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -126,10 +133,12 @@ function viewInky() {
     ${topbar('💧 Inky', '#/games')}
     <main class="page inky-page">
       <button class="inky-stage" data-act="poke" aria-label="Pogłaszcz Inky’ego"></button>
-      <p class="inky-says">${days >= FLAME_DAYS ? `🔥 ${days} dni nauki z rzędu: Inky płonie!` : days ? `Seria: ${days} ${days === 1 ? 'dzień' : 'dni'}. Jeszcze ${FLAME_DAYS - days} i Inky zapłonie.` : 'Ucz się dziś, a Inky się ucieszy.'}</p>
-      <p class="muted center">Inky kibicuje ci na lekcjach: cieszy się z serii dobrych odpowiedzi, a przy długiej serii zamienia się w płomień.</p>
+      ${days ? `<p class="inky-says">🔥 ${days} ${days === 1 ? 'dzień' : 'dni'}</p>` : ''}
     </main>`, {
-    poke: () => inky.burning ? inky.play(pick(['flame_loop', 'flame_loop2']), () => inky.flame(true)) : inky.play(pick(['right', 'excited'])),
+    // A tap while Inky still reacts to the last one (or burns) changes nothing.
+    poke: () => {
+      if (!inky.reacting && !inky.burning) inky.play(pick(['right', 'excited']));
+    },
   });
   const inky = mountInky(document.querySelector('.inky-stage'), { idle: days < FLAME_DAYS, preload: ['right', 'excited'] });
   if (days >= FLAME_DAYS) inky.flame(true);

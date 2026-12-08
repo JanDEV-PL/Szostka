@@ -25,6 +25,8 @@ check(await A.isDisabled('[data-act="acceptTerms"]'), 'publishing waits for the 
 await A.check('.terms-ok');
 await A.click('[data-act="acceptTerms"]');
 await A.fill('.bank-about', 'Klasa 7, test z działu 1');
+check(await A.isDisabled('[data-act="doPublish"]'), 'and for the publishing rules');
+await A.check('.rules-ok');
 await A.click('[data-act="doPublish"]');
 await A.waitForSelector('.toast:has-text("Opublikowano")');
 check(true, 'a set is published');

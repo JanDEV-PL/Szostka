@@ -197,6 +197,18 @@ const TERMS = [
   'Bank działa „tak jak jest”: bez gwarancji, że będzie zawsze dostępny ani że zestawy w nim zostaną.',
 ];
 
+// What a published set must be; shown before publishing and in the bank.
+const PUBLISH_RULES = [
+  'Tylko materiały do nauki: zadania i lekcje. Bez reklam, linków i spamu.',
+  'Własne zadania albo takie, które możesz udostępnić. Nie przepisuj podręczników, płatnych materiałów ani sprawdzianów od nauczyciela.',
+  'Bez danych osobowych: nazwisk, szkół, numerów telefonów, adresów.',
+  'Bez treści obraźliwych, wulgarnych i niezgodnych z prawem.',
+  'Sprawdź odpowiedzi, zanim opublikujesz. Błędny zestaw szkodzi innym.',
+  'Przedmiot i temat zgodne z treścią, a w opisie poziom (np. klasa 7, LO rozszerzenie).',
+  'Jeden zestaw raz. Poprawioną wersję opublikuj, usuwając starą.',
+];
+const rulesHtml = () => `<ol class="publish-rules">${PUBLISH_RULES.map((r) => `<li>${r}</li>`).join('')}</ol>`;
+
 const termsHtml = (then) => `
   <section class="card-box bank-terms">
     <h2>Zanim wejdziesz</h2>
@@ -263,10 +275,16 @@ export const publishAction = (course) => () => {
         <h2>🌍 Opublikuj w Banku lekcji</h2>
         <p class="muted small">Każdy będzie mógł dodać „${esc(course.subject)}: ${esc(course.topic)}” (${course.items.length} ${plural(course.items.length, 'zadanie', 'zadania', 'zadań')}). Twoje postępy zostają u ciebie. Widać twoje imię: <b>${esc(state.profile.name || 'Anonim')}</b>.</p>
         <label class="field"><span>Krótki opis (np. klasa, podręcznik, poziom)</span><input class="bank-about" maxlength="200" placeholder="Np. LO, rozszerzenie, dział 3"></label>
-        <button class="btn btn-primary btn-wide" data-act="doPublish">Opublikuj</button>
+        <h3>Zasady publikacji</h3>
+        ${rulesHtml()}
+        <label class="check"><input type="checkbox" class="rules-ok"> Mój zestaw spełnia zasady publikacji</label>
+        <button class="btn btn-primary btn-wide" data-act="doPublish" disabled>Opublikuj</button>
       </section>`;
+    const ok = $('.rules-ok');
+    ok.addEventListener('change', () => { $('[data-act="doPublish"]').disabled = !ok.checked; });
     addActions({
       doPublish: async (_, btn) => {
+        if (!ok.checked) return;
         btn.disabled = true;
         try {
           await publishToBank(course, $('.bank-about').value.trim());
@@ -302,6 +320,7 @@ async function viewBank() {
     <main class="page bank">
       <input class="bank-search" type="search" placeholder="Szukaj: przedmiot, temat, autor…" aria-label="Szukaj w Banku">
       <div class="bank-list">${spinner()}</div>
+      <details class="card-box rules-box"><summary><b>Zasady publikacji</b></summary>${rulesHtml()}</details>
       <p class="muted small center">Swój zestaw opublikujesz na stronie sprawdzianu: „🌍 Opublikuj w Banku”.</p>
     </main>`);
   let sets;

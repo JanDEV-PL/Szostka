@@ -983,7 +983,7 @@ h2 { font-weight: 800; }
 .move.down { color: var(--bad); }
 .move.same, .move.new { color: var(--text-2); }
 .r-avatar { position: relative; }
-.online { position: absolute; right: -2px; bottom: -2px; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; border: 2px solid var(--surface); }
+.online { position: absolute; right: -2px; top: -2px; width: 11px; height: 11px; border-radius: 50%; background: #22c55e; border: 2px solid var(--surface); }
 .r-bar { display: block; height: 5px; margin-top: 4px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .r-bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); animation: grow 0.6s ease-out both; transform-origin: left; }
 .ranking li.me .r-bar i { background: linear-gradient(90deg, var(--accent), #22c55e); }
@@ -1511,3 +1511,8 @@ h2 { font-weight: 800; }
 .bank-terms .check input { width: 22px; height: 22px; flex: none; }
 .bank-search { width: 100%; margin-bottom: 12px; }
 .bank-link span { display: flex; flex-direction: column; text-align: left; }
+.publish-rules { margin: 0 0 12px; padding-left: 22px; display: grid; gap: 6px; line-height: 1.4; font-size: 0.92rem; }
+.card-box .check { display: flex; gap: 10px; align-items: center; font-weight: 700; margin-bottom: 12px; }
+.card-box .check input { width: 22px; height: 22px; flex: none; }
+.rules-box summary { cursor: pointer; }
+.rules-box .publish-rules { margin-top: 10px; }

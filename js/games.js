@@ -20,7 +20,7 @@ const inkyCard = () => `
       <span class="pet-card-art"><img src="assets/inky/idle_first.png" alt="" width="72" height="72"></span>
       <span class="game-text">
         <b>Inky</b>
-        <span>Kropla atramentu, która kibicuje ci na lekcjach. Ucz się codziennie, a zapłonie.</span>
+        <span>Twój zwierzak</span>
       </span>
     </a>`;
 
