@@ -1,0 +1,1022 @@
+{
+  "subject": "Fizyka",
+  "topic": "LO: Kinematyka 2D – wektory, rzuty ★",
+  "lessons": [
+    {
+      "concept": "Wektory i delty",
+      "title": "Wektory i delty: Δr, Δv, prędkość średnia",
+      "diagram": "kin-delta",
+      "text": "Położenie ciała opisuje **wektor położenia** r. Gdy ciało przechodzi z punktu A do B, jego **przemieszczenie** to **Δr = r₂ − r₁**: strzałka od punktu początkowego do końcowego, niezależnie od tego, jak kręty był tor.\n**Droga** s to długość toru (skalar, zawsze ≥ |Δr|). Stąd dwie różne „średnie”:\n**prędkość średnia** v = Δr / Δt (wektor, liczysz z przemieszczenia),\n**średnia szybkość** = s / Δt (skalar, liczysz z drogi).\nTak samo **Δv = v₂ − v₁** i **przyspieszenie średnie a = Δv / Δt**. Ciało może mieć stałą szybkość i niezerowe przyspieszenie: wystarczy, że **zmienia się kierunek** prędkości.",
+      "points": [
+        "Δ zawsze znaczy „koniec minus początek”.",
+        "Wektory odejmujesz, zaczepiając je w jednym punkcie: Δv biegnie od końca v₁ do końca v₂.",
+        "Długość wektora (x, y) to √(x² + y²).",
+        "Pełne okrążenie: Δr = 0, więc prędkość średnia = 0, choć droga wynosi 2πR."
+      ],
+      "example": "Samochód jedzie 20 m/s na wschód, a po 5 s 20 m/s na północ. Δv = √(20² + 20²) ≈ 28,3 m/s (na północny zachód), a = 28,3 / 5 ≈ 5,66 m/s². Szybkość się nie zmieniła, a przyspieszenie nie jest zerem!"
+    },
+    {
+      "concept": "Składanie ruchów",
+      "title": "Składanie ruchów: rzeka, deszcz, układ odniesienia",
+      "diagram": "kin-river",
+      "text": "Ruchy w poziomie i w pionie są **niezależne**. Prędkość względem ziemi to **suma wektorów**: prędkość względem wody plus prędkość wody (nurtu).\nŁódka skierowana **prostopadle do brzegu** przepływa w **najkrótszym czasie** t = d / v_łodzi, ale nurt znosi ją o x = v_nurtu · t.\nŻeby dopłynąć **dokładnie naprzeciw**, trzeba skierować łódkę **pod prąd** tak, by składowa wzdłuż brzegu znosiła nurt. Wtedy prędkość w poprzek to √(v_ł² − v_n²) i czas jest **dłuższy**.\nPrędkość **względna** to różnica: v_A względem B = v_A − v_B. Dlatego pionowy deszcz zostawia ukośne ślady na szybie jadącego auta.",
+      "points": [
+        "Czas przepłynięcia zależy tylko od składowej prędkości prostopadłej do brzegu.",
+        "Najkrótszy czas: płyń prostopadle. Najkrótsza droga (jeśli v_ł > v_n): celuj pod prąd.",
+        "Prędkość względna: odejmij wektory."
+      ],
+      "example": "Rzeka 120 m, nurt 1,5 m/s, łódka 2 m/s prostopadle do brzegu: t = 120 / 2 = 60 s, zniesienie 1,5 · 60 = 90 m, prędkość względem brzegu √(2² + 1,5²) = 2,5 m/s."
+    },
+    {
+      "concept": "Rzut pionowy",
+      "title": "Rzut pionowy w górę",
+      "diagram": "kin-dv",
+      "text": "Rzut pionowy to ruch jednostajnie zmienny z przyspieszeniem **g skierowanym w dół**. Gdy oś y skierujesz w górę:\n**v(t) = v₀ − g t**, **y(t) = y₀ + v₀ t − g t² / 2**.\nW najwyższym punkcie v = 0, więc **t_wzn = v₀ / g** i **H = v₀² / (2g)**. Przyspieszenie w szczycie **nadal wynosi g**!\nGdy ciało ląduje niżej, niż wystartowało (np. z dachu), **nie rozbijaj ruchu na kawałki**: wstaw y = 0 do wzoru na y(t) i rozwiąż równanie kwadratowe.",
+      "points": [
+        "Z tej samej wysokości ciało spada z tą samą szybkością, z jaką zostało rzucone.",
+        "Przy spotkaniu dwóch ciał przyrównaj ich położenia y₁(t) = y₂(t).",
+        "Prędkość przy upadku: v² = v₀² + 2gh (bez względu na kierunek rzutu)."
+      ],
+      "example": "Rzut w górę z prędkością 20 m/s z dachu na wysokości 25 m: 0 = 25 + 20t − 5t² → t = 5 s. Prędkość przy ziemi: 20 − 10 · 5 = −30 m/s, czyli 30 m/s w dół."
+    },
+    {
+      "concept": "Rzut poziomy",
+      "title": "Rzut poziomy",
+      "diagram": "kin-horizontal",
+      "text": "Ciało rzucone poziomo z wysokości h z prędkością v₀:\nw poziomie **x = v₀ t** (vₓ = v₀ stale),\nw pionie **spadek swobodny**: y = g t² / 2, v_y = g t.\nCzas lotu **t = √(2h / g)** zależy **tylko od wysokości**, a nie od v₀. Zasięg **z = v₀ √(2h / g)**.\nPrędkość przy upadku: **v = √(v₀² + (g t)²)**, a kąt z poziomem: **tg β = g t / v₀**. Kierunek przemieszczenia ma tg θ = y / x = g t / (2v₀), więc **tg β = 2 tg θ** (tangens, nie kąt!).",
+      "points": [
+        "Kulka upuszczona i kulka rzucona poziomo z tej samej wysokości lądują jednocześnie.",
+        "Paczka zrzucona z samolotu leci cały czas pod samolotem (ta sama vₓ).",
+        "Δv w rzucie = g · Δt, zawsze pionowo w dół."
+      ],
+      "example": "h = 45 m, v₀ = 12 m/s: t = √(2 · 45 / 10) = 3 s, z = 36 m, v_y = 30 m/s, v = √(144 + 900) ≈ 32,3 m/s, tg β = 30 / 12 → β ≈ 68,2°."
+    },
+    {
+      "concept": "Rzut ukośny",
+      "title": "Rzut ukośny",
+      "diagram": "kin-oblique",
+      "text": "Rozkładamy v₀ na składowe: **vₓ = v₀ cos α** (stała), **v₀y = v₀ sin α** (maleje o g co sekundę).\nGdy start i lądowanie są na tej samej wysokości:\nczas lotu **t = 2v₀ sin α / g**,\nwysokość maksymalna **H = v₀² sin²α / (2g)**,\nzasięg **Z = v₀² sin 2α / g**, największy dla **α = 45°**: Z_max = v₀² / g.\nKąty α i 90° − α dają **ten sam zasięg**. W szczycie prędkość jest pozioma i równa v₀ cos α, a przyspieszenie to wciąż g w dół.\nRównanie toru: **y = x tg α − g x² / (2 v₀² cos²α)**: parabola.",
+      "points": [
+        "Z / H = 4 / tg α, więc Z = 4H dla 45°.",
+        "Średnia prędkość na całym locie (z poziomu na poziom) = vₓ.",
+        "Szybkość na danej wysokości: v² = v₀² − 2gh, niezależnie od kąta."
+      ],
+      "example": "v₀ = 20 m/s, α = 30°: vₓ ≈ 17,32 m/s, v₀y = 10 m/s, t = 2 s, H = 5 m, Z ≈ 34,64 m."
+    },
+    {
+      "concept": "Zadania z gwiazdką",
+      "title": "Zadania z gwiazdką: triki",
+      "diagram": "kin-curvature",
+      "text": "**Rzut z wysokości**: równanie y(t) = h + v₀ sin α · t − g t² / 2 = 0, bierzesz dodatni pierwiastek.\n**Myśliwy i kokos**: jeśli kokos spada w chwili strzału, a lufa celuje prosto w niego, pocisk trafi (oba spadają o g t² / 2 poniżej prostej).\n**Promień krzywizny w szczycie**: tam g jest prostopadłe do v, więc działa jak przyspieszenie dośrodkowe: **g = vₓ² / r → r = vₓ² / g**.\n**Dwie chwile na tej samej wysokości** t₁ i t₂: **t₁ + t₂ = 2 v₀y / g** (symetria paraboli).\n**Prędkość prostopadła do początkowej**: v · v₀ = 0 → t = v₀ / (g sin α), możliwe tylko dla α > 45°.",
+      "points": [
+        "Zawsze rysuj układ osi i wpisz znaki (+ w górę).",
+        "Ruch względny: w układzie spadającego ciała drugie leci po prostej ze stałą prędkością.",
+        "Sprawdzaj wynik jednostką i zdrowym rozsądkiem."
+      ],
+      "example": "Piłka jest na wysokości 15 m w chwilach 1 s i 3 s. t₁ + t₂ = 4 s = 2 v₀y / g → v₀y = 20 m/s, a H = 20² / 20 = 20 m."
+    }
+  ],
+  "tasks": [
+    {
+      "type": "choice",
+      "q": "Biegacz pokonuje półokrąg o promieniu 50 m w 20 s. Jaka jest wartość jego prędkości średniej i jaka średnia szybkość?",
+      "options": [
+        "5 m/s i 7,85 m/s",
+        "7,85 m/s i 7,85 m/s",
+        "7,85 m/s i 5 m/s",
+        "0 m/s i 7,85 m/s"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Wektory i delty",
+      "explain": "Przemieszczenie to średnica: 2R = 100 m, więc v = 100 / 20 = 5 m/s. Droga to πR ≈ 157,1 m, więc szybkość średnia ≈ 7,85 m/s.",
+      "hint": "Prędkość średnia liczy się z przemieszczenia (prosta od startu do mety), a średnia szybkość z drogi (długości łuku).",
+      "diagram": "kin-avg"
+    },
+    {
+      "type": "cloze",
+      "q": "Ciało przemieszcza się z punktu A(2 m, 3 m) do B(8 m, 11 m) w czasie 2 s. Wartość prędkości średniej to ___ m/s.",
+      "accept": [
+        "5"
+      ],
+      "difficulty": 3,
+      "concept": "Wektory i delty",
+      "explain": "Δr = (8 − 2, 11 − 3) = (6, 8) m, |Δr| = √(36 + 64) = 10 m. v = 10 m / 2 s = 5 m/s.",
+      "hint": "Policz składowe Δx i Δy, potem długość wektora z Pitagorasa i podziel przez czas.",
+      "diagram": "kin-delta"
+    },
+    {
+      "type": "choice",
+      "q": "Samochód jedzie 20 m/s na wschód, a 5 s później 20 m/s na północ. Jakie było jego średnie przyspieszenie?",
+      "options": [
+        "≈ 5,66 m/s² na północny zachód",
+        "0, bo szybkość się nie zmieniła",
+        "≈ 5,66 m/s² na północny wschód",
+        "8 m/s² na północ"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Wektory i delty",
+      "explain": "Δv = v₂ − v₁ = (0, 20) − (20, 0) = (−20, 20) m/s, |Δv| = 20√2 ≈ 28,28 m/s, a = 28,28 / 5 ≈ 5,66 m/s². Wektor (−20, 20) wskazuje północny zachód.",
+      "hint": "Szybkość jest stała, ale zmienia się kierunek. Narysuj v₁ i v₂ z jednego punktu i połącz ich końce: od końca v₁ do końca v₂.",
+      "diagram": "kin-dv"
+    },
+    {
+      "type": "cloze",
+      "q": "Piłka uderza prostopadle w ścianę z prędkością 8 m/s i odbija się z prędkością 6 m/s. Zderzenie trwa 0,02 s. Średnie przyspieszenie piłki ma wartość ___ m/s².",
+      "accept": [
+        "700"
+      ],
+      "difficulty": 3,
+      "concept": "Wektory i delty",
+      "explain": "Oś w stronę od ściany: v₁ = −8 m/s, v₂ = +6 m/s, Δv = 6 − (−8) = 14 m/s. a = 14 / 0,02 = 700 m/s².",
+      "hint": "Uwaga na zwrot! Prędkość zmienia kierunek, więc Δv to nie 8 − 6. Ustal oś i wpisz znaki."
+    },
+    {
+      "type": "cloze",
+      "q": "Prędkość ciała zmienia się z v₁ = (3, 4) m/s na v₂ = (−3, 4) m/s w ciągu 2 s. Wartość średniego przyspieszenia to ___ m/s².",
+      "accept": [
+        "3"
+      ],
+      "difficulty": 3,
+      "concept": "Wektory i delty",
+      "explain": "Δv = (−3 − 3, 4 − 4) = (−6, 0) m/s, |Δv| = 6 m/s, a = 6 / 2 = 3 m/s². Szybkość cały czas wynosiła 5 m/s!",
+      "hint": "Odejmij wektory składowa po składowej, policz długość wyniku i podziel przez czas."
+    },
+    {
+      "type": "choice",
+      "q": "Ciało krąży jednostajnie po okręgu o promieniu 2 m, okres wynosi 4 s. Ile wynosi wartość prędkości średniej po pełnym okrążeniu, a ile po ćwierć okrążenia?",
+      "options": [
+        "0 m/s i ≈ 2,83 m/s",
+        "≈ 3,14 m/s i ≈ 3,14 m/s",
+        "0 m/s i ≈ 3,14 m/s",
+        "≈ 3,14 m/s i ≈ 2,83 m/s"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Wektory i delty",
+      "explain": "Po pełnym okrążeniu Δr = 0, więc v_śr = 0. Ćwierć okrążenia trwa 1 s, a przemieszczenie to cięciwa R√2 ≈ 2,83 m, więc v_śr ≈ 2,83 m/s. (3,14 m/s to średnia szybkość.)",
+      "hint": "Prędkość średnia = przemieszczenie / czas. Gdzie kończy się ciało po pełnym okrążeniu? Po ćwierci: odległość między punktami to przekątna kwadratu o boku R."
+    },
+    {
+      "type": "truefalse",
+      "q": "Jeśli szybkość ciała jest stała, to jego przyspieszenie musi być równe zeru.",
+      "answer": false,
+      "difficulty": 3,
+      "concept": "Wektory i delty",
+      "explain": "Fałsz. Przyspieszenie to zmiana wektora prędkości. W ruchu po okręgu szybkość jest stała, a przyspieszenie dośrodkowe nie jest zerem.",
+      "hint": "Pomyśl o karuzeli albo o zakręcie ze stałą szybkością."
+    },
+    {
+      "type": "truefalse",
+      "q": "Wartość prędkości średniej nigdy nie jest większa niż średnia szybkość w tym samym czasie.",
+      "answer": true,
+      "difficulty": 3,
+      "concept": "Wektory i delty",
+      "explain": "Prawda. |Δr| ≤ s (prosta to najkrótsza droga), więc |Δr| / Δt ≤ s / Δt.",
+      "hint": "Porównaj długość przemieszczenia z drogą: która może być dłuższa?"
+    },
+    {
+      "type": "multi",
+      "q": "Które wielkości są wektorami?",
+      "options": [
+        "Przemieszczenie",
+        "Prędkość",
+        "Przyspieszenie",
+        "Zmiana prędkości Δv",
+        "Droga",
+        "Szybkość",
+        "Czas"
+      ],
+      "answers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "difficulty": 2,
+      "concept": "Wektory i delty",
+      "explain": "Wektory mają kierunek i zwrot: przemieszczenie, prędkość, przyspieszenie i Δv. Droga, szybkość i czas to skalary (sama liczba).",
+      "hint": "Wektor da się narysować jako strzałkę. Czy „droga 5 m” ma kierunek?"
+    },
+    {
+      "type": "error",
+      "q": "Prędkość średnia to droga podzielona przez czas.",
+      "wrong": "droga",
+      "fix": "przemieszczenie",
+      "difficulty": 2,
+      "concept": "Wektory i delty",
+      "explain": "Prędkość średnia v = Δr / Δt (przemieszczenie). Droga podzielona przez czas to średnia szybkość.",
+      "hint": "Prędkość jest wektorem, więc w liczniku musi być wektor."
+    },
+    {
+      "type": "match",
+      "q": "Połącz pojęcie z definicją",
+      "pairs": [
+        [
+          "Droga",
+          "Długość toru"
+        ],
+        [
+          "Przemieszczenie",
+          "Wektor od początku do końca ruchu"
+        ],
+        [
+          "Prędkość średnia",
+          "Δr / Δt"
+        ],
+        [
+          "Przyspieszenie średnie",
+          "Δv / Δt"
+        ]
+      ],
+      "difficulty": 2,
+      "concept": "Wektory i delty",
+      "explain": "Droga – skalar (długość toru). Przemieszczenie – wektor Δr. Prędkość średnia = Δr / Δt, przyspieszenie średnie = Δv / Δt.",
+      "hint": "„Średnia” wielkość to zawsze zmiana (Δ) podzielona przez czas."
+    },
+    {
+      "type": "order",
+      "q": "Ułóż kroki liczenia średniego przyspieszenia, gdy zmienia się kierunek prędkości",
+      "sequence": [
+        "Zaczep v₁ i v₂ w jednym punkcie",
+        "Narysuj Δv od końca v₁ do końca v₂",
+        "Policz |Δv| (składowe albo Pitagoras)",
+        "Podziel |Δv| przez Δt"
+      ],
+      "difficulty": 2,
+      "concept": "Wektory i delty",
+      "explain": "Najpierw wektor Δv = v₂ − v₁, potem jego długość, na końcu a = Δv / Δt.",
+      "hint": "Nie odejmuj samych szybkości. Zacznij od rysunku obu wektorów."
+    },
+    {
+      "type": "cloze",
+      "q": "Rzeka ma 120 m szerokości, nurt płynie z prędkością 1,5 m/s, a łódka płynie 2 m/s względem wody, skierowana prostopadle do brzegu. Nurt zniesie ją o ___ m.",
+      "accept": [
+        "90"
+      ],
+      "difficulty": 3,
+      "concept": "Składanie ruchów",
+      "explain": "t = d / v_ł = 120 / 2 = 60 s (nurt nie zmienia czasu, bo jest równoległy do brzegu). x = 1,5 · 60 = 90 m.",
+      "hint": "Najpierw czas: liczy się tylko składowa prostopadła do brzegu. Potem zniesienie = v_nurtu · t.",
+      "diagram": "kin-river"
+    },
+    {
+      "type": "choice",
+      "q": "Ta sama rzeka (120 m, nurt 1,5 m/s, łódka 2 m/s). Ile trwa przeprawa, jeśli łódka ma dopłynąć dokładnie naprzeciw miejsca startu?",
+      "options": [
+        "≈ 90,7 s",
+        "60 s",
+        "48 s",
+        "≈ 34,3 s"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Składanie ruchów",
+      "explain": "Łódka celuje pod prąd tak, by jej składowa wzdłuż brzegu = 1,5 m/s. Składowa w poprzek = √(2² − 1,5²) = √1,75 ≈ 1,32 m/s. t = 120 / 1,32 ≈ 90,7 s.",
+      "hint": "Część prędkości łódki „zużywa się” na walkę z nurtem. Policz pozostałą składową prostopadłą z Pitagorasa.",
+      "diagram": "kin-river"
+    },
+    {
+      "type": "truefalse",
+      "q": "Żeby przepłynąć rzekę w najkrótszym czasie, trzeba skierować łódkę lekko pod prąd.",
+      "answer": false,
+      "difficulty": 3,
+      "concept": "Składanie ruchów",
+      "explain": "Fałsz. Najkrótszy czas daje kierunek prostopadły do brzegu, bo wtedy cała prędkość łódki służy przeprawie. Pod prąd celujemy, gdy chcemy najkrótszej drogi.",
+      "hint": "Czas zależy tylko od składowej prostopadłej do brzegu. Kiedy jest największa?",
+      "diagram": "kin-river"
+    },
+    {
+      "type": "choice",
+      "q": "★★ Łódka płynie 1 m/s względem wody, a nurt ma 2 m/s, rzeka ma 60 m szerokości. Łódka nie dopłynie naprzeciw. Jakie jest najmniejsze możliwe zniesienie?",
+      "options": [
+        "≈ 103,9 m",
+        "120 m",
+        "30 m",
+        "≈ 34,6 m"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Składanie ruchów",
+      "explain": "Wektor wypadkowy v = v_n + v_ł, a v_ł ma stałą długość: koniec v leży na okręgu o promieniu 1 wokół końca v_n. Najbardziej stromy jest wtedy, gdy jest styczny do okręgu, czyli v_ł ⟂ v. Wtedy sin φ = v_ł / v_n = 1/2 → φ = 30° od brzegu. Zniesienie x = 60 / tg 30° ≈ 103,9 m. (120 m to zniesienie przy płynięciu prostopadłym.)",
+      "hint": "Narysuj v_nurtu, a na jego końcu okrąg o promieniu v_łodzi. Szukasz wypadkowej o największym kącie z brzegiem: stycznej do okręgu."
+    },
+    {
+      "type": "choice",
+      "q": "Krople deszczu spadają pionowo z prędkością 8 m/s. Samochód jedzie 15 m/s. Jaką prędkość mają krople względem samochodu i jaki kąt z pionem tworzą ich ślady na bocznej szybie?",
+      "options": [
+        "17 m/s, ≈ 62°",
+        "23 m/s, ≈ 62°",
+        "17 m/s, ≈ 28°",
+        "7 m/s, ≈ 62°"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Składanie ruchów",
+      "explain": "v_wzgl = v_k − v_s: składowe 8 m/s w dół i 15 m/s do tyłu. |v| = √(64 + 225) = 17 m/s. tg φ = 15 / 8 → φ ≈ 61,9° od pionu.",
+      "hint": "Prędkość względna to różnica wektorów. Składowe są prostopadłe, więc użyj Pitagorasa, a kąt z tangensa.",
+      "diagram": "kin-rain"
+    },
+    {
+      "type": "choice",
+      "q": "Pasażer jadącego równo pociągu upuszcza piłkę. Jaki tor zakreśla piłka dla pasażera, a jaki dla osoby stojącej na peronie?",
+      "options": [
+        "Pionowy odcinek i parabolę",
+        "Parabolę i pionowy odcinek",
+        "Parabolę dla obu",
+        "Pionowy odcinek dla obu"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Składanie ruchów",
+      "explain": "Piłka ma tę samą prędkość poziomą co pociąg. Dla pasażera spada pionowo, dla osoby na peronie to rzut poziomy, czyli parabola.",
+      "hint": "Na początku piłka porusza się razem z pociągiem. Jaką ma prędkość poziomą względem peronu?"
+    },
+    {
+      "type": "choice",
+      "q": "Osoba w samochodzie jadącym stale 10 m/s rzuca piłkę pionowo w górę (względem auta) z prędkością 10 m/s. Gdzie spadnie piłka? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "Z powrotem do ręki",
+        "20 m za samochodem",
+        "10 m przed samochodem",
+        "20 m przed samochodem"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Składanie ruchów",
+      "explain": "Względem drogi to rzut ukośny pod kątem 45° (vₓ = 10, v_y = 10). Lot trwa 2 v_y / g = 2 s; piłka i samochód przebywają po 20 m, więc piłka wraca do ręki.",
+      "hint": "W poziomie piłka i auto mają tę samą prędkość przez cały czas lotu."
+    },
+    {
+      "type": "cloze",
+      "q": "Kamień rzucono pionowo w górę z prędkością 15 m/s. Wzniesie się na wysokość ___ m. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "11,25"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut pionowy",
+      "explain": "H = v₀² / (2g) = 225 / 20 = 11,25 m. (Czas wznoszenia: 1,5 s.)",
+      "hint": "W najwyższym punkcie v = 0. Użyj v² = v₀² − 2gH."
+    },
+    {
+      "type": "choice",
+      "q": "Z dachu na wysokości 25 m rzucono piłkę pionowo w górę z prędkością 20 m/s. Po jakim czasie i z jaką szybkością uderzy w ziemię? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "Po 5 s, 30 m/s",
+        "Po 4 s, 20 m/s",
+        "Po 2 s, 20 m/s",
+        "Po 5 s, 50 m/s"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut pionowy",
+      "explain": "0 = 25 + 20t − 5t² → t² − 4t − 5 = 0 → t = 5 s. v = 20 − 10 · 5 = -30 m/s, czyli 30 m/s w dół. Kontrola: v² = 20² + 2 · 10 · 25 = 900.",
+      "hint": "Wstaw y = 0 do y(t) = 25 + 20t − 5t² i rozwiąż równanie kwadratowe. Ujemny pierwiastek odrzuć."
+    },
+    {
+      "type": "cloze",
+      "q": "Dwie kulki rzucono pionowo w górę z tego samego miejsca z prędkością 20 m/s, drugą 1 s po pierwszej. Miną się na wysokości ___ m. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "18,75"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut pionowy",
+      "explain": "y₁ = 20t − 5t², y₂ = 20(t − 1) − 5(t − 1)². Przyrównanie daje 10t = 25 → t = 2,5 s. y = 50 − 31,25 = 18,75 m.",
+      "hint": "Zapisz położenie obu kulek od tego samego zegara (druga ma t − 1) i przyrównaj."
+    },
+    {
+      "type": "choice",
+      "q": "★ Kamień puszczono swobodnie z wysokości 60 m. W tej samej chwili z ziemi pod nim rzucono drugi kamień pionowo w górę z prędkością 30 m/s. Kiedy i na jakiej wysokości się spotkają? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "Po 2 s, na 40 m",
+        "Po 2 s, na 20 m",
+        "Po 3 s, na 45 m",
+        "Po 1 s, na 55 m"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut pionowy",
+      "explain": "W układzie spadającego kamienia oba mają to samo g, więc względnie zbliżają się ze stałą prędkością 30 m/s: t = 60 / 30 = 2 s. Wysokość: 30 · 2 − 5 · 4 = 40 m (lub 60 − 20).",
+      "hint": "Grawitacja działa tak samo na oba, więc w ich ruchu względnym się znosi. Jak szybko maleje odległość między nimi?"
+    },
+    {
+      "type": "truefalse",
+      "q": "W najwyższym punkcie rzutu pionowego przyspieszenie ciała jest równe zeru.",
+      "answer": false,
+      "difficulty": 3,
+      "concept": "Rzut pionowy",
+      "explain": "Fałsz. Zerowa jest prędkość, a przyspieszenie przez cały czas wynosi g w dół. Gdyby w szczycie było zero, ciało by tam zawisło.",
+      "hint": "Gdyby a = 0 i v = 0 jednocześnie, co działoby się dalej z ciałem?"
+    },
+    {
+      "type": "cloze",
+      "q": "★★ Piłka rzucona w górę jest na wysokości 15 m w chwilach t₁ = 1 s i t₂ = 3 s. Jej prędkość początkowa (pionowa) wynosiła ___ m/s. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "20"
+      ],
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "Parabola jest symetryczna: szczyt w (t₁ + t₂)/2 = 2 s, więc v₀ = g · 2 = 20 m/s. Kontrola: y(1) = 20 − 5 = 15 m, y(3) = 60 − 45 = 15 m.",
+      "hint": "Ciało mija tę samą wysokość dwa razy symetrycznie względem szczytu. Kiedy był szczyt?"
+    },
+    {
+      "type": "cloze",
+      "q": "Kamień rzucono poziomo z urwiska o wysokości 45 m z prędkością 12 m/s. Spadnie w odległości ___ m od podnóża urwiska. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "36"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "t = √(2h / g) = √9 = 3 s, z = v₀ t = 12 · 3 = 36 m.",
+      "hint": "Czas lotu zależy tylko od wysokości. Potem z = v₀ · t.",
+      "diagram": "kin-horizontal"
+    },
+    {
+      "type": "choice",
+      "q": "Kamień rzucono poziomo z wysokości 45 m z prędkością 12 m/s. Z jaką szybkością i pod jakim kątem do poziomu uderzy w ziemię? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "≈ 32,3 m/s, ≈ 68,2°",
+        "42 m/s, 45°",
+        "30 m/s, 90°",
+        "≈ 32,3 m/s, ≈ 21,8°"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "v_y = g t = 30 m/s, vₓ = 12 m/s. v = √(144 + 900) ≈ 32,31 m/s. tg β = 30 / 12 = 2,5 → β ≈ 68,2°. (21,8° to kąt z pionem.)",
+      "hint": "Najpierw czas lotu, potem v_y = g t. Szybkość z Pitagorasa, kąt z tg β = v_y / vₓ.",
+      "diagram": "kin-horizontal"
+    },
+    {
+      "type": "cloze",
+      "q": "Samolot leci poziomo na wysokości 500 m z prędkością 100 m/s. Paczkę trzeba zrzucić ___ m (w poziomie) przed celem. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "1000"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "t = √(2 · 500 / 10) = 10 s, x = 100 · 10 = 1000 m. Przez cały lot paczka jest pod samolotem.",
+      "hint": "Paczka ma na starcie prędkość samolotu. Policz czas spadania z 500 m."
+    },
+    {
+      "type": "cloze",
+      "q": "★ Ciało rzucone poziomo po 0,4 s lotu ma prędkość skierowaną pod kątem 45° do poziomu. Prędkość początkowa wynosiła ___ m/s. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "4"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "Kąt 45° oznacza v_y = vₓ. v_y = g t = 10 · 0,4 = 4 m/s, więc v₀ = vₓ = 4 m/s.",
+      "hint": "Przy 45° składowa pionowa równa się poziomej."
+    },
+    {
+      "type": "cloze",
+      "q": "★ Z jakiej wysokości trzeba rzucić poziomo kamień z prędkością 10 m/s, żeby zasięg był równy wysokości? h = ___ m. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "20"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "z = h: v₀ t = g t² / 2 → t = 2v₀ / g = 2 s, h = 5 · 4 = 20 m.",
+      "hint": "Zapisz z = v₀ t i h = g t²/2, przyrównaj i wylicz t."
+    },
+    {
+      "type": "cloze",
+      "q": "★ Ciało rzucono poziomo z prędkością 15 m/s. Po ___ s jego przemieszczenie (od punktu startu) będzie nachylone pod kątem 45° do poziomu. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "3"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "Przemieszczenie pod 45°: y = x → g t² / 2 = v₀ t → t = 2v₀ / g = 3 s. (Prędkość pod 45° jest już po 1,5 s!)",
+      "hint": "Kąt przemieszczenia to nie kąt prędkości. Przyrównaj x i y."
+    },
+    {
+      "type": "choice",
+      "q": "Ciało rzucono poziomo z prędkością 15 m/s. Ile wynosi wartość jego przemieszczenia i prędkości średniej po 2 s? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "≈ 36,1 m i ≈ 18 m/s",
+        "50 m i 25 m/s",
+        "30 m i 15 m/s",
+        "≈ 36,1 m i 25 m/s"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "x = 15 · 2 = 30 m, y = 5 · 4 = 20 m, |Δr| = √(900 + 400) ≈ 36,06 m. v_śr = Δr / Δt ≈ 18,03 m/s.",
+      "hint": "Policz obie składowe przemieszczenia, a potem długość wektora.",
+      "diagram": "kin-delta"
+    },
+    {
+      "type": "choice",
+      "q": "Ciało rzucone poziomo z dużej wysokości. Ile wynosi Δv między 1. a 3. sekundą lotu, jeśli v₀ = 25 m/s? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "20 m/s, pionowo w dół",
+        "50 m/s, w kierunku ruchu",
+        "0, bo vₓ się nie zmienia",
+        "≈ 32 m/s, ukośnie"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "Δv = g · Δt = 10 · 2 = 20 m/s, zawsze pionowo w dół. vₓ się nie zmienia, więc v₀ nie ma znaczenia.",
+      "hint": "Przyspieszenie jest stałe, więc Δv = a · Δt. Która składowa prędkości się zmienia?"
+    },
+    {
+      "type": "truefalse",
+      "q": "W rzucie poziomym kąt prędkości z poziomem jest zawsze dwa razy większy niż kąt przemieszczenia.",
+      "answer": false,
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "Fałsz. Dwa razy większy jest tangens: tg β = g t / v₀, a tg θ = g t / (2v₀), więc tg β = 2 tg θ. Same kąty nie są w stosunku 2 : 1.",
+      "hint": "Wypisz tg kąta prędkości (v_y / vₓ) i tg kąta przemieszczenia (y / x)."
+    },
+    {
+      "type": "truefalse",
+      "q": "Podwojenie prędkości rzutu poziomego podwaja czas lotu.",
+      "answer": false,
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "Fałsz. Czas lotu t = √(2h / g) zależy tylko od wysokości. Podwaja się zasięg.",
+      "hint": "Czy prędkość pozioma wpływa na to, jak szybko ciało spada?"
+    },
+    {
+      "type": "choice",
+      "q": "Z tej samej wysokości w tej samej chwili jedną kulkę upuszczono, a drugą rzucono poziomo z prędkością 10 m/s. Która spadnie pierwsza?",
+      "options": [
+        "Obie jednocześnie",
+        "Upuszczona",
+        "Rzucona",
+        "Zależy od masy"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "Ruch w pionie jest identyczny (v₀y = 0, to samo g), więc obie spadają jednocześnie.",
+      "hint": "Ruchy poziomy i pionowy są niezależne."
+    },
+    {
+      "type": "sort",
+      "q": "Rzut poziomy z wysokości h. Co zależy od v₀, a co nie?",
+      "groups": [
+        {
+          "name": "Zależy od v₀",
+          "items": [
+            "Zasięg",
+            "Szybkość przy upadku",
+            "Kąt uderzenia w ziemię"
+          ]
+        },
+        {
+          "name": "Nie zależy od v₀",
+          "items": [
+            "Czas lotu",
+            "v_y przy upadku",
+            "Przyspieszenie"
+          ]
+        }
+      ],
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "Pionowo to zwykły spadek swobodny: t, v_y = g t i a = g nie zależą od v₀. Zasięg, wypadkowa szybkość i kąt już tak.",
+      "hint": "Rozdziel ruch na pionowy (spadek swobodny) i poziomy (jednostajny)."
+    },
+    {
+      "type": "match",
+      "q": "Rzut poziomy z wysokości h: połącz wielkość ze wzorem",
+      "pairs": [
+        [
+          "Czas lotu",
+          "√(2h / g)"
+        ],
+        [
+          "Zasięg",
+          "v₀ √(2h / g)"
+        ],
+        [
+          "v_y przy ziemi",
+          "√(2gh)"
+        ],
+        [
+          "tg kąta uderzenia",
+          "g t / v₀"
+        ]
+      ],
+      "difficulty": 3,
+      "concept": "Rzut poziomy",
+      "explain": "t z h = g t²/2, zasięg z = v₀ t, v_y = g t = √(2gh), tg β = v_y / vₓ.",
+      "hint": "Wszystko wynika z x = v₀ t i y = g t²/2."
+    },
+    {
+      "type": "error",
+      "q": "W rzucie poziomym składowa pionowa prędkości jest stała.",
+      "wrong": "pionowa",
+      "fix": "pozioma",
+      "difficulty": 2,
+      "concept": "Rzut poziomy",
+      "explain": "Stała jest składowa pozioma (vₓ = v₀). Pionowa rośnie: v_y = g t.",
+      "hint": "W którym kierunku działa grawitacja?"
+    },
+    {
+      "type": "cloze",
+      "q": "Piłkę kopnięto z prędkością 20 m/s pod kątem 30° do poziomu. Zasięg rzutu wynosi ___ m. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "34,64"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "vₓ = 20 cos 30° ≈ 17,32 m/s, v₀y = 10 m/s. t = 2 · 10 / 10 = 2 s, Z = 17,32 · 2 ≈ 34,64 m.",
+      "hint": "Rozłóż v₀ na składowe. Czas lotu z ruchu pionowego, zasięg = vₓ · t.",
+      "diagram": "kin-oblique"
+    },
+    {
+      "type": "cloze",
+      "q": "Piłkę kopnięto z prędkością 20 m/s pod kątem 30° do poziomu. Najwyżej wzniesie się na ___ m. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "5"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "H = v₀y² / (2g) = 10² / 20 = 5 m.",
+      "hint": "W szczycie v_y = 0. Liczy się tylko składowa pionowa v₀ sin α.",
+      "diagram": "kin-oblique"
+    },
+    {
+      "type": "cloze",
+      "q": "Piłkę kopnięto z prędkością 20 m/s pod kątem 30°. W najwyższym punkcie ma szybkość ___ m/s. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "17,32"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "W szczycie v_y = 0, zostaje vₓ = 20 cos 30° = 10√3 ≈ 17,32 m/s.",
+      "hint": "Która składowa prędkości nie zmienia się w czasie lotu?",
+      "diagram": "kin-oblique"
+    },
+    {
+      "type": "choice",
+      "q": "Pod jakim kątem trzeba rzucić ciało, żeby zasięg był 4 razy większy od wysokości maksymalnej?",
+      "options": [
+        "45°",
+        "60°",
+        "30°",
+        "≈ 76°"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Z / H = (2v₀² sin α cos α / g) / (v₀² sin²α / 2g) = 4 / tg α. Z = 4H → tg α = 1 → α = 45°.",
+      "hint": "Podziel wzór na Z przez wzór na H. Wiele się skróci."
+    },
+    {
+      "type": "cloze",
+      "q": "★ Pod jakim kątem trzeba rzucić ciało, żeby zasięg był równy wysokości maksymalnej? α ≈ ___°",
+      "accept": [
+        "76",
+        "76"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Z / H = 4 / tg α = 1 → tg α = 4 → α ≈ 76°.",
+      "hint": "Skorzystaj z Z / H = 4 / tg α."
+    },
+    {
+      "type": "cloze",
+      "q": "Największy zasięg rzutu z prędkością 25 m/s (start i lądowanie na tej samej wysokości) wynosi ___ m. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "62,5"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Z_max dla α = 45°: v₀² / g = 625 / 10 = 62,5 m.",
+      "hint": "sin 2α jest największy dla α = 45°."
+    },
+    {
+      "type": "choice",
+      "q": "Prędkość rzutu ukośnego zwiększono dwukrotnie, kąt bez zmian. Jak zmieni się zasięg?",
+      "options": [
+        "Wzrośnie 4 razy",
+        "Wzrośnie 2 razy",
+        "Wzrośnie √2 razy",
+        "Nie zmieni się"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Z = v₀² sin 2α / g ~ v₀². Dwa razy większa v₀ → 4 razy większy zasięg (i 4 razy większa wysokość, 2 razy dłuższy lot).",
+      "hint": "Zasięg zależy od kwadratu prędkości."
+    },
+    {
+      "type": "choice",
+      "q": "Dwa ciała rzucono z tą samą prędkością pod kątami 30° i 60°. Jak mają się ich czasy lotu t₆₀ / t₃₀ i zasięgi?",
+      "options": [
+        "t₆₀ / t₃₀ = √3, zasięgi równe",
+        "t₆₀ / t₃₀ = 2, zasięgi równe",
+        "t₆₀ / t₃₀ = √3, Z₆₀ = √3 · Z₃₀",
+        "Czasy równe, Z₆₀ = 2 Z₃₀"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "t ~ sin α: sin 60° / sin 30° = √3. Z ~ sin 2α, a sin 60° = sin 120°, więc zasięgi są równe.",
+      "hint": "Porównaj sin α (czas) i sin 2α (zasięg) dla obu kątów.",
+      "diagram": "kin-complementary"
+    },
+    {
+      "type": "cloze",
+      "q": "★ Kamień rzucony ukośnie spadł na ziemię 40 m dalej po 2 s lotu (start na tej samej wysokości). Prędkość początkowa wynosiła ≈ ___ m/s. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "22,36"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "vₓ = 40 / 2 = 20 m/s. Czas lotu 2 s → v₀y = g t / 2 = 10 m/s. v₀ = √(400 + 100) = √500 ≈ 22,36 m/s (pod kątem ≈ 26,6°).",
+      "hint": "Z zasięgu i czasu masz vₓ. Z czasu lotu masz v₀y (wznoszenie trwa połowę czasu). Złóż je."
+    },
+    {
+      "type": "cloze",
+      "q": "W rzucie ukośnym (z poziomu na poziom) średnia prędkość na całym locie przy v₀ = 20 m/s i α = 30° wynosi ≈ ___ m/s. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "17,32"
+      ],
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Przemieszczenie jest poziome i równe Z, czas t, więc v_śr = Z / t = vₓ ≈ 17,32 m/s.",
+      "hint": "Prędkość średnia = przemieszczenie / czas. Gdzie ląduje ciało?"
+    },
+    {
+      "type": "truefalse",
+      "q": "W najwyższym punkcie rzutu ukośnego przyspieszenie ciała jest równe zeru.",
+      "answer": false,
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Fałsz. Przyspieszenie przez cały lot to g w dół. W szczycie zeruje się tylko v_y.",
+      "hint": "Czy grawitacja na chwilę przestaje działać?",
+      "diagram": "kin-oblique"
+    },
+    {
+      "type": "truefalse",
+      "q": "Bez oporu powietrza w każdym rzucie zmiana prędkości w ciągu każdej sekundy jest taka sama.",
+      "answer": true,
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Prawda. a = g jest stałe, więc Δv = g · 1 s = 10 m/s pionowo w dół w każdej sekundzie.",
+      "hint": "Δv = a · Δt, a a = g jest stałe."
+    },
+    {
+      "type": "truefalse",
+      "q": "Ciało rzucone ukośnie z poziomu ziemi wznosi się tyle samo czasu, ile opada (bez oporu powietrza).",
+      "answer": true,
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Prawda. Ruch pionowy jest symetryczny: v_y maleje od v₀y do 0 i rośnie do −v₀y w takim samym tempie.",
+      "hint": "Pomyśl o rzucie pionowym: ile trwa wznoszenie, a ile spadanie?"
+    },
+    {
+      "type": "choice",
+      "q": "Kamień rzucono z prędkością 20 m/s raz pod kątem 70°, a raz pod kątem 80°. Z jaką szybkością mija wysokość 15 m w każdym z rzutów? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "Za każdym razem 10 m/s",
+        "≈ 15,3 m/s i ≈ 19,7 m/s",
+        "≈ 12,9 m/s i ≈ 3,5 m/s",
+        "Pod 70° w ogóle tam nie doleci"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "v² = vₓ² + v_y² = v₀² cos²α + (v₀² sin²α − 2gh) = v₀² − 2gh. v = √(400 − 300) = 10 m/s, niezależnie od kąta. Oba rzuty sięgają wyżej niż 15 m (H ≈ 17,7 m i ≈ 19,4 m), więc oba tę wysokość mijają.",
+      "hint": "Rozpisz v² = vₓ² + v_y². Kąt się skraca."
+    },
+    {
+      "type": "multi",
+      "q": "Co jest prawdą w najwyższym punkcie toru rzutu ukośnego?",
+      "options": [
+        "v_y = 0",
+        "Szybkość wynosi v₀ cos α",
+        "Przyspieszenie wynosi g w dół",
+        "Przyspieszenie jest prostopadłe do prędkości",
+        "Szybkość jest najmniejsza w całym locie",
+        "Prędkość jest równa zeru",
+        "Przyspieszenie jest równe zeru"
+      ],
+      "answers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "W szczycie znika tylko v_y. Zostaje vₓ = v₀ cos α (najmniejsza szybkość), a g w dół jest prostopadłe do poziomej prędkości.",
+      "hint": "Która składowa prędkości się zeruje, a która jest stała? Czy g kiedykolwiek się zmienia?",
+      "diagram": "kin-curvature"
+    },
+    {
+      "type": "match",
+      "q": "Rzut ukośny z poziomu ziemi: połącz wielkość ze wzorem",
+      "pairs": [
+        [
+          "Czas lotu",
+          "2v₀ sin α / g"
+        ],
+        [
+          "Zasięg",
+          "v₀² sin 2α / g"
+        ],
+        [
+          "Wysokość maksymalna",
+          "v₀² sin²α / (2g)"
+        ],
+        [
+          "Szybkość w szczycie",
+          "v₀ cos α"
+        ]
+      ],
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Czas z ruchu pionowego (2 · v₀y / g), zasięg = vₓ · t, wysokość z v_y² = v₀y² − 2gH, w szczycie zostaje vₓ.",
+      "hint": "Rozłóż v₀ na vₓ = v₀ cos α i v₀y = v₀ sin α."
+    },
+    {
+      "type": "error",
+      "q": "Pod kątem 60° uzyskamy największy zasięg rzutu ukośnego z poziomu ziemi.",
+      "wrong": "60°",
+      "fix": "45°",
+      "difficulty": 2,
+      "concept": "Rzut ukośny",
+      "explain": "Z ~ sin 2α, a sin 2α = 1 dla α = 45°.",
+      "hint": "Dla jakiego kąta sin 2α jest największy?",
+      "diagram": "kin-complementary"
+    },
+    {
+      "type": "flashcard",
+      "q": "Równanie toru rzutu ukośnego y(x)",
+      "answer": "y = x · tg α − g x² / (2 v₀² cos²α)",
+      "difficulty": 3,
+      "concept": "Rzut ukośny",
+      "explain": "Z x = v₀ cos α · t wyznacz t i wstaw do y = v₀ sin α · t − g t²/2. Wychodzi parabola z ramionami w dół.",
+      "hint": "Wyeliminuj czas z równań x(t) i y(t)."
+    },
+    {
+      "type": "choice",
+      "q": "★ Piłkę kopnięto z prędkością 20 m/s pod kątem 45° w stronę muru stojącego 20 m dalej. Mur ma 8 m wysokości. Co się stanie? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "Przeleci 2 m nad murem",
+        "Uderzy w mur na wysokości 8 m",
+        "Przeleci 12 m nad murem",
+        "Spadnie przed murem"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "vₓ = v_y0 = 20 / √2 ≈ 14,14 m/s. Do muru: t = 20 / 14,14 ≈ 1,41 s. y = 14,14 · 1,41 − 5 · 2 = 20 − 10 = 10 m. To 2 m nad murem.",
+      "hint": "Policz, kiedy piłka dociera do x = 20 m, i wstaw ten czas do y(t). Albo użyj równania toru.",
+      "diagram": "kin-wall"
+    },
+    {
+      "type": "choice",
+      "q": "★★ Z wieży o wysokości 20 m rzucono kamień z prędkością 20 m/s pod kątem 30° w górę. Jak daleko od podnóża wieży spadnie? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "≈ 56,1 m",
+        "≈ 34,6 m",
+        "40 m",
+        "≈ 69,3 m"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "y = 20 + 10t − 5t² = 0 → t² − 2t − 4 = 0 → t = 1 + √5 ≈ 3,24 s. x = 17,32 · 3,24 ≈ 56,1 m. (34,6 m to zasięg z poziomu ziemi.)",
+      "hint": "Nie licz ze wzoru na zasięg: start i lądowanie są na różnych wysokościach. Ułóż równanie y(t) = 0.",
+      "diagram": "kin-oblique-h"
+    },
+    {
+      "type": "cloze",
+      "q": "★★ Z wieży o wysokości 20 m rzucono kamień z prędkością 20 m/s pod kątem 30° w górę. Lot trwa ≈ ___ s. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "3,24"
+      ],
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "20 + 10t − 5t² = 0 → t² − 2t − 4 = 0 → t = 1 + √5 ≈ 3,24 s.",
+      "hint": "Oś y w górę, start na y = 20 m, wstaw y = 0.",
+      "diagram": "kin-oblique-h"
+    },
+    {
+      "type": "cloze",
+      "q": "★★★ Ciało rzucono z prędkością 20 m/s pod kątem 60°. Promień krzywizny toru w najwyższym punkcie wynosi ___ m. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "10"
+      ],
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "W szczycie v = vₓ = 20 cos 60° = 10 m/s, a g jest prostopadłe do v, więc g = v² / r → r = 100 / 10 = 10 m.",
+      "hint": "W szczycie całe przyspieszenie jest dośrodkowe: a_d = v² / r.",
+      "diagram": "kin-curvature"
+    },
+    {
+      "type": "choice",
+      "q": "★ Piłkę rzucono z prędkością 20 m/s pod kątem 30° z poziomu ziemi. Ile wynosi całkowita zmiana prędkości Δv od wyrzutu do upadku? Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "options": [
+        "20 m/s pionowo w dół",
+        "0, bo szybkość jest taka sama",
+        "40 m/s pionowo w dół",
+        "≈ 17,3 m/s poziomo"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "vₓ się nie zmienia, v_y zmienia się z +10 na −10 m/s. Δv = 20 m/s w dół. Zgadza się z Δv = g · t = 10 · 2.",
+      "hint": "Szybkość ta sama, ale kierunek nie. Porównaj składowe na początku i na końcu.",
+      "diagram": "kin-dv"
+    },
+    {
+      "type": "cloze",
+      "q": "★★★ Ciało rzucono z prędkością 20 m/s pod kątem 60°. Po ___ s jego prędkość będzie prostopadła do prędkości początkowej. Przyjmij g = 10 m/s², pomiń opór powietrza.",
+      "accept": [
+        "2,31"
+      ],
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "v · v₀ = 0: v₀ cos α · v₀ cos α + v₀ sin α (v₀ sin α − g t) = 0 → v₀² = v₀ g t sin α → t = v₀ / (g sin α) = 20 / 8,66 ≈ 2,31 s. Lot trwa ≈ 3,46 s, więc ciało jeszcze leci.",
+      "hint": "Dwa wektory są prostopadłe, gdy iloczyn skalarny = 0: vₓ · v₀ₓ + v_y · v₀y = 0."
+    },
+    {
+      "type": "choice",
+      "q": "★ Myśliwy celuje prosto w kokos wiszący na palmie. Kokos odrywa się dokładnie w chwili strzału. Co się stanie (bez oporu powietrza)?",
+      "options": [
+        "Pocisk trafi kokos",
+        "Pocisk przeleci nad kokosem",
+        "Pocisk przeleci pod kokosem",
+        "Zależy od prędkości pocisku: tylko szybki trafi"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "Bez grawitacji pocisk trafiłby, lecąc po prostej. Grawitacja ściąga oba ciała w dół o tyle samo: g t²/2. (Jeśli pocisk jest za wolny, spotkanie nastąpi pod ziemią, ale celowanie i tak jest „dobre”.)",
+      "hint": "Porównaj, o ile w czasie t opada pocisk poniżej prostej, a o ile opada kokos.",
+      "diagram": "kin-monkey"
+    },
+    {
+      "type": "flashcard",
+      "q": "★ Dlaczego pocisk wycelowany w spadający kokos zawsze go trafia (jeśli zdąży, zanim kokos spadnie)?",
+      "answer": "Oba ciała w czasie t opadają o g t²/2 poniżej toru, jaki miałyby bez grawitacji. Pocisk bez grawitacji trafiłby po prostej, więc z grawitacją też trafia.",
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "W układzie spadającym swobodnie grawitacji „nie ma”: pocisk leci po prostej prosto w kokos.",
+      "hint": "Przejdź do układu odniesienia spadającego razem z kokosem.",
+      "diagram": "kin-monkey"
+    },
+    {
+      "type": "flashcard",
+      "q": "★ Promień krzywizny toru w najwyższym punkcie rzutu ukośnego",
+      "answer": "r = vₓ² / g = v₀² cos²α / g",
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "W szczycie g ⟂ v, więc g pełni rolę przyspieszenia dośrodkowego: g = v² / r.",
+      "hint": "a_d = v² / r",
+      "diagram": "kin-curvature"
+    },
+    {
+      "type": "order",
+      "q": "★ Ułóż kroki rozwiązania: rzut ukośny z wieży, szukamy zasięgu",
+      "sequence": [
+        "Narysuj osie (y w górę, start na wysokości h)",
+        "Rozłóż v₀ na vₓ = v₀ cos α i v₀y = v₀ sin α",
+        "Ułóż równanie h + v₀y t − g t²/2 = 0",
+        "Weź dodatni pierwiastek t",
+        "Policz zasięg x = vₓ · t"
+      ],
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "Przy różnych wysokościach startu i lądowania wzór Z = v₀² sin 2α / g nie działa: trzeba rozwiązać równanie kwadratowe.",
+      "hint": "Najpierw osie i składowe, potem czas, na końcu zasięg.",
+      "diagram": "kin-oblique-h"
+    },
+    {
+      "type": "multi",
+      "q": "★ Dwa ciała rzucono z tą samą szybkością v₀ z poziomu ziemi, pod kątami 20° i 70°. Co jest prawdą?",
+      "options": [
+        "Mają ten sam zasięg",
+        "Ciało rzucone pod 70° leci dłużej",
+        "Ciało rzucone pod 70° wznosi się wyżej",
+        "W szczycie ciało rzucone pod 20° jest szybsze",
+        "Lądują z tą samą szybkością",
+        "Lecą tyle samo czasu"
+      ],
+      "answers": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "difficulty": 3,
+      "concept": "Zadania z gwiazdką",
+      "explain": "sin 40° = sin 140°, więc zasięg równy. Czas ~ sin α i H ~ sin²α są większe dla 70°. W szczycie v = v₀ cos α: większe dla 20°. Lądują z szybkością v₀ (ta sama wysokość).",
+      "hint": "Kąty dopełniające się do 90° dają ten sam zasięg. Pozostałe wielkości porównaj wzorami.",
+      "diagram": "kin-complementary"
+    }
+  ]
+}

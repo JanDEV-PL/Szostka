@@ -205,7 +205,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
         ${tag ? `<span class="chip chip-soft">${tag}</span>` : ''}
         ${!exam && !entry.intro && helpFor(entry) ? '<button class="q-help" data-l="help" aria-label="Wytłumacz temat" title="Wytłumacz temat">?</button>' : ''}
       </div>
-      <div class="ex" data-type="${shown.type}">${ex.render(shown)}</div>`;
+      <div class="ex" data-type="${shown.type}">${shown.diagram ? diagramHtml(shown.diagram, { caption: false }) : ''}${ex.render(shown)}</div>`;
     current = { entry, ex, started: Date.now(), ctl: null, helped: false };
     current.ctl = ex.bind(body.querySelector('.ex'), shown, {
       ready: (ok) => {
@@ -1209,7 +1209,21 @@ function keyPick(el, sel, api) {
 
 const sameAnswer = (a, b) => normalizeAnswer(a) === normalizeAnswer(b);
 
+/** "12,5", "12.5 m", "≈ 12.50" as 12.5; null when it is not a number (maybe with a unit). */
+export function numberOf(s) {
+  const m = String(s ?? '').trim().replace(/^[≈~=]\s*/, '').replace(/\s+/g, '').match(/^([−-]?\d+(?:[.,]\d+)?)(?:[a-zA-Z°%/²³·µ]*[a-zA-Z°%/²³µ])?$/);
+  return m ? Number(m[1].replace(',', '.').replace('−', '-')) : null;
+}
+
 export function gradeTyped(given, accepted) {
+  // A number is right when it is close to the expected value (rounding allowed), never by
+  // a near spelling: "125" is not "12,5", and "21" is not "12".
+  const want = accepted.map(numberOf).filter((n) => n !== null);
+  if (want.length && want.length === accepted.length) {
+    const got = numberOf(given);
+    if (got === null) return { rating: 0 };
+    return { rating: want.some((w) => Math.abs(got - w) <= Math.max(Math.abs(w) * 0.015, 0.011)) ? 2 : 0 };
+  }
   const g = normalizeAnswer(given);
   const gLoose = stripDiacritics(g);
   let best = { rating: 0 };

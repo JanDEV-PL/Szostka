@@ -228,6 +228,8 @@ export function validateTask(raw) {
     difficulty: Math.min(3, Math.max(1, Math.round(Number(raw.difficulty ?? raw.trudnosc) || 2))),
     concept: str(raw.concept ?? raw.zagadnienie).slice(0, 60),
     explain: str(raw.explain ?? raw.explanation ?? raw.wyjasnienie),
+    // A drawn figure from the app's own set (js/diagrams.js), by name.
+    ...(hasDiagram(str(raw.diagram)) && { diagram: str(raw.diagram) }),
   };
   const hint = str(raw.hint ?? raw.podpowiedz ?? raw.wskazowka);
   if (hint) base.hint = hint;

@@ -49,6 +49,12 @@ function stage(body, { legend }) {
 }
 
 /** places: [{ i, at }] in screen order, i the option, at its place from the left (0–2). */
+/**
+ * Seconds a student needs to read a question and its answers before the action starts to
+ * matter: the games may get faster, but never faster than this.
+ */
+export const readTime = (q) => Math.min(8, Math.max(2.2, 1.4 + q.q.length * 0.045 + q.options.join('').length * 0.025));
+
 function showQuestion(st, q, places, colors) {
   st.q.innerHTML = `${q.kicker ? `<p class="ex-kicker">${esc(q.kicker)}</p>` : ''}<h3>${esc(q.q)}</h3>`;
   st.legend.innerHTML = places.map(({ i, at }) => `
@@ -141,7 +147,7 @@ const hearts = (n, of) => `${'❤️'.repeat(Math.max(0, n))}${'🖤'.repeat(Mat
 // ---------------------------------------------------------------------------
 // Meteory
 
-const MET = { shields: 3, fallTime: 9, minFallTime: 3.4, speedUp: 0.045, rocksFrom: 4, shipSpeed: 1500, boltSpeed: 900, cooldown: 0.22, stars: [1500, 4000, 8000] };
+const MET = { shields: 3, fallTime: 9, minFallTime: 3.4, speedUp: 0.045, rocksFrom: 6, shipSpeed: 1500, boltSpeed: 900, cooldown: 0.22, stars: [1500, 4000, 8000] };
 export const METEOR_STARS = MET.stars;
 
 export function runMeteors(app, courses, done) {
@@ -173,7 +179,8 @@ export function runMeteors(app, courses, done) {
     missed = false;
     shown = g.t;
     const k = q.options.length;
-    const fall = Math.max(MET.minFallTime, MET.fallTime * (1 - MET.speedUp) ** (g.n - 1));
+    // Faster with each question, but always time to read it and then to fly there.
+    const fall = Math.max(MET.minFallTime, MET.fallTime * (1 - MET.speedUp) ** (g.n - 1), readTime(q) + 2);
     const lane = size.w / k;
     meteors = shuffle(q.options.map((text, i) => ({ text, i }))).map((m, slot) => {
       ctx.font = '800 14px Nunito, system-ui, sans-serif';
@@ -566,6 +573,8 @@ export function runTunnel(app, courses, done) {
     // Answers take lanes in a random order; with two answers the third lane is a wall.
     const lanes = shuffle([0, 1, 2]);
     const gate = { kind: 'gate', d: TUN.far, panels: [null, null, null], q };
+    // Never so fast that the gate arrives before the question is read.
+    g.cap = TUN.far / (readTime(q) + 1.6);
     q.options.forEach((_, i) => { gate.panels[lanes[i]] = i; });
     things.push(gate);
     // On the way: a row of coins, from a few gates on things to dodge or jump, now and then a power-up.
@@ -915,7 +924,7 @@ export function runTunnel(app, courses, done) {
         g.slowmo = Math.max(0, g.slowmo - dt);
         if (before !== `${Math.ceil(g.magnet)}|${Math.ceil(g.slowmo)}`) update();
       }
-      const v = g.speed * (g.slow ? 0.45 : 1) * (g.slowmo > 0 ? 0.6 : 1) * (turbo() ? 1.15 : 1);
+      const v = Math.min(g.cap ?? Infinity, g.speed) * (g.slow ? 0.45 : 1) * (g.slowmo > 0 ? 0.6 : 1) * (turbo() ? 1.15 : 1);
       g.dist += v * dt;
       me.x += (me.lane - me.x) * Math.min(1, dt * 14);
       const lane = Math.round(me.x);

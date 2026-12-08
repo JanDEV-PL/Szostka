@@ -69,7 +69,7 @@ for (let day = 0; day < 8; day++) {
   }
   const ready = await page.$eval('.course .course-bar', (e) => e.dataset.tip).catch(() => '-');
   console.log(`day ${day} ${t.toDateString()} | start: "${head}" | ${pred} | lessons ${lessons}, answers ${answered} | readiness after ${ready}`);
-  if (day === 7) { await page.screenshot({ path: `${out}/w-testday.png`, fullPage: true }); await page.click('text=Szybka powtórka'); console.log('testday lesson answers', await lesson()); await page.click('[data-l="home"]'); }
+  if (day === 7) { await page.screenshot({ path: `${out}/w-testday.png`, fullPage: true }); await page.click('text=Powtórka przed sprawdzianem'); console.log('testday lesson answers', await lesson()); await page.click('[data-l="home"]'); }
   if (day === 4) { await page.screenshot({ path: `${out}/w-home.png`, fullPage: true }); }
 }
 await page.goto(BASE + '#/stats'); await page.screenshot({ path: `${out}/w-stats.png`, fullPage: true });

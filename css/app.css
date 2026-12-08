@@ -1644,3 +1644,34 @@ a.play-game { text-decoration: none; }
   .page.enter > *, .lesson-xp.bump, .xp-float, .combo-badge, .done-rays, .hero-art .art *, .course-art .art, .course-hero-art .art, .empty-art .art,
   .node-current, .node.next, .tabbar a.on span, .lesson-foot.fb, .lesson-foot.fb > *, .option.right, .tile.right { animation: none !important; }
 }
+
+/* Arena: hits that land, a boss that lives */
+.bar { position: relative; }
+.bar > b { position: absolute; inset: 0 auto 0 0; background: #fff; opacity: 0.85; transition: width 0.6s 0.35s ease-in; border-radius: inherit; }
+.bar > i { position: relative; transition: width 0.12s ease-out; }
+.arena-fx { position: absolute; inset: 0; pointer-events: none; }
+.arena-fx > i { position: absolute; left: 50%; top: 45%; width: 7px; height: 7px; border-radius: 50%; animation: spark 0.55s ease-out forwards; }
+@keyframes spark { to { translate: var(--dx) var(--dy); scale: 0.2; opacity: 0; } }
+.arena-slash { position: absolute; left: 50%; top: 45%; width: 190px; height: 10px; margin: -5px 0 0 -95px; border-radius: 99px; background: linear-gradient(90deg, transparent, #fff 40%, #fff 60%, transparent); box-shadow: 0 0 12px #c4b5fd; animation: slash 0.28s ease-out forwards; }
+.arena-slash.crit { height: 16px; background: linear-gradient(90deg, transparent, #fff7c2 35%, #fde047 60%, transparent); box-shadow: 0 0 18px #fbbf24; }
+@keyframes slash { from { clip-path: inset(0 100% 0 0); } 45% { clip-path: inset(0 0 0 0); opacity: 1; } to { clip-path: inset(0 0 0 100%); opacity: 0.6; } }
+.boss-stage.hitstop .boss-svg { animation: none; filter: brightness(4) saturate(0); }
+.boss-stage.hurt .boss-svg { animation: boss-hurt2 0.42s cubic-bezier(.2,1.6,.4,1); }
+@keyframes boss-hurt2 { 0% { translate: 0 0; scale: 1.12 0.86; filter: brightness(2.2); } 35% { translate: 14px -4px; scale: 0.94 1.08; } 70% { translate: -5px 0; scale: 1.02 0.98; } 100% { translate: 0; scale: 1; } }
+.boss-stage.windup .boss-svg { animation: boss-windup 0.5s ease-in-out infinite alternate; filter: drop-shadow(0 0 14px #ef4444) drop-shadow(0 6px 12px rgb(0 0 0 / 0.4)); }
+@keyframes boss-windup { from { scale: 1.04 0.94; translate: 0 6px; } to { scale: 0.98 1.05; translate: 0 2px; } }
+.boss-stage.lunge .boss-svg { animation: boss-lunge2 0.45s cubic-bezier(.3,1.4,.5,1); }
+@keyframes boss-lunge2 { 0% { scale: 0.92 1.1; translate: 0 -8px; } 35% { scale: 1.45; translate: 0 34px; } 100% { scale: 1; translate: 0; } }
+.boss-eyes.blink { animation: blink-eyes 0.16s; transform-box: fill-box; transform-origin: center; }
+@keyframes blink-eyes { 50% { scale: 1 0.1; } }
+.pupil { transition: translate 0.18s ease-out; }
+.arena-field.hit-red { animation: field-red 0.4s; }
+.arena-field.hit-gold { animation: field-gold 0.45s; }
+@keyframes field-red { 0% { box-shadow: inset 0 0 0 999px rgb(239 68 68 / 0.45); } }
+@keyframes field-gold { 0% { box-shadow: inset 0 0 0 999px rgb(253 224 71 / 0.35); } }
+.boss-timer.waiting i { opacity: 0.35; }
+.arena-pop { animation: dmg-pop 1s cubic-bezier(.2,1.8,.4,1) forwards; }
+@keyframes dmg-pop { 0% { scale: 0.3; opacity: 0; } 15% { scale: 1.35; opacity: 1; } 30% { scale: 1; } 100% { translate: -50% -50px; opacity: 0; } }
+.boss-stage.defeated .boss-svg { animation: boss-ko 0.9s cubic-bezier(.5,-0.4,.8,.6) forwards; }
+@keyframes boss-ko { 20% { scale: 1.2 0.8; filter: brightness(3); } to { scale: 0; rotate: 200deg; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .boss-stage .boss-svg, .arena-slash, .arena-fx > i, .arena-field { animation: none !important; } }

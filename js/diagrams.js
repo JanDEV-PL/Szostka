@@ -180,11 +180,146 @@ const DIAGRAMS = {
   },
 };
 
+// --- Kinematics (projectiles, vectors) -----------------------------------------------------
+const BLUE = '#2563eb', GREEN = '#16a34a', RED = '#dc2626', PURPLE = '#9333ea', ORANGE = '#f59e0b';
+/** A vector with its own coloured head (markers cannot take the line's colour). */
+const vec = (x1, y1, x2, y2, c, label = '', lx = 0, ly = 0, w = 3) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), h = 9, s = 4.5;
+  const bx = x2 - Math.cos(a) * h, by = y2 - Math.sin(a) * h;
+  const p = [[x2, y2], [bx - Math.sin(a) * s, by + Math.cos(a) * s], [bx + Math.sin(a) * s, by - Math.cos(a) * s]].map((q) => q.map((n) => n.toFixed(1)).join(',')).join(' ');
+  return `<line x1="${x1}" y1="${y1}" x2="${bx.toFixed(1)}" y2="${by.toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><polygon points="${p}" fill="${c}"/>${label ? T(x2 + lx, y2 + ly, label, { c, size: 12 }) : ''}`;
+};
+/** A parabola through (x0,y0), apex (xa,ya) and back down to the ground y1 (SVG y grows down). */
+const parabola = (x0, y0, xa, ya, y1, c = ORANGE, dash = '6 5') => {
+  const k = (y0 - ya) / (xa - x0) ** 2;                      // y = ya + k (x - xa)^2
+  const x1 = xa + Math.sqrt((y1 - ya) / k);
+  const pts = [];
+  for (let i = 0; i <= 40; i++) { const x = x0 + ((x1 - x0) * i) / 40; pts.push(`${x.toFixed(1)},${(ya + k * (x - xa) ** 2).toFixed(1)}`); }
+  return { d: `<polyline points="${pts.join(' ')}" fill="none" stroke="${c}" stroke-width="2.5" stroke-dasharray="${dash}"/>`, x1, at: (x) => ya + k * (x - xa) ** 2, slope: (x) => 2 * k * (x - xa) };
+};
+/** y = y0 + s·(x − x0) + c·(x − x0)² from x0 to x1: for throws that are not apex-symmetric in the box. */
+const curve = (x0, y0, s, c, x1, col = ORANGE) => {
+  const pts = Array.from({ length: 41 }, (_, i) => { const x = x0 + ((x1 - x0) * i) / 40; return `${x.toFixed(1)},${(y0 + s * (x - x0) + c * (x - x0) ** 2).toFixed(1)}`; });
+  return `<polyline points="${pts.join(' ')}" fill="none" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+};
+const ground = (y, x1 = 10, x2 = 310) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="currentColor" stroke-width="2"/>${Array.from({ length: Math.floor((x2 - x1) / 14) }, (_, i) => `<line x1="${x1 + 6 + i * 14}" y1="${y}" x2="${x1 + i * 14}" y2="${y + 7}" stroke="currentColor" stroke-width="1" opacity="0.4"/>`).join('')}`;
+const ball = (x, y, c = '#334155') => `<circle cx="${x}" cy="${y}" r="6" fill="${c}"/>`;
+const dim = (x1, y1, x2, y2, label, lx, ly) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>${T(lx, ly, label, { size: 12, w: 800 })}`;
+
+const KIN = {
+  'kin-delta': {
+    caption: 'Przemieszczenie Δr = r₂ − r₁ łączy punkt początkowy z końcowym, bez względu na kształt toru (linia przerywana).',
+    box: '0 0 320 200',
+    svg: () => `${vec(40, 175, 40, 15, 'currentColor', 'y', -10, 4, 1.5)}${vec(40, 175, 305, 175, 'currentColor', 'x', 0, 16, 1.5)}
+      <path d="M110 120 C130 40 200 150 250 60" fill="none" stroke="${ORANGE}" stroke-width="2.5" stroke-dasharray="6 5"/>
+      ${vec(40, 175, 110, 120, BLUE, 'r₁', -16, 2)}${vec(40, 175, 250, 60, GREEN, 'r₂', -78, 64)}${vec(110, 120, 250, 60, RED, 'Δr', -60, 0)}
+      ${ball(110, 120)}${ball(250, 60)}${T(100, 112, 'A', { size: 12 })}${T(262, 56, 'B', { size: 12 })}`,
+  },
+  'kin-dv': {
+    caption: 'Δv = v₂ − v₁: zaczep oba wektory w jednym punkcie. Δv biegnie od końca v₁ do końca v₂. Średnie przyspieszenie a = Δv/Δt ma kierunek Δv.',
+    box: '0 0 320 200',
+    svg: () => `${vec(80, 165, 240, 165, BLUE, 'v₁', 4, 18)}${vec(80, 165, 80, 25, GREEN, 'v₂', -18, 6)}${vec(240, 165, 80, 25, RED, '', 0, 0)}${T(185, 85, 'Δv', { c: RED, size: 14 })}${ball(80, 165)}`,
+  },
+  'kin-avg': {
+    caption: 'Po półokręgu droga to πR, a przemieszczenie tylko 2R. Dlatego średnia szybkość (droga/czas) jest większa niż wartość prędkości średniej (przemieszczenie/czas).',
+    box: '0 0 320 190',
+    svg: () => `<path d="M60 160 A100 100 0 0 1 260 160" fill="none" stroke="${ORANGE}" stroke-width="3" stroke-dasharray="7 5"/>
+      ${vec(60, 160, 260, 160, RED, '', 0, 0)}${T(160, 180, 'Δr = 2R', { c: RED })}${T(160, 48, 'droga s = πR', { c: ORANGE })}
+      ${dim(160, 160, 160, 62, '', 0, 0)}${T(172, 115, 'R', { size: 12 })}${ball(60, 160)}${ball(260, 160)}${T(48, 150, 'A', { size: 12 })}${T(272, 150, 'B', { size: 12 })}`,
+  },
+  'kin-river': {
+    caption: 'Łódka płynie względem wody prostopadle do brzegu, a nurt ją znosi. Jej prędkość względem brzegu to suma wektorów: v = vł + vn.',
+    box: '0 0 320 210',
+    svg: () => `<rect x="10" y="40" width="300" height="130" fill="#bae6fd" opacity="0.55"/>${ground(40)}${ground(170)}
+      ${[70, 105, 140].map((y) => `<path d="M30 ${y} q12 -6 24 0 t24 0" fill="none" stroke="#38bdf8" stroke-width="2"/>`).join('')}
+      ${vec(70, 168, 70, 62, BLUE, 'v łodzi', -4, -8)}${vec(70, 168, 170, 168, PURPLE, 'v nurtu', -24, 16)}${vec(70, 168, 170, 62, GREEN, 'v', 6, 0)}
+      <line x1="70" y1="62" x2="170" y2="62" stroke="${PURPLE}" stroke-dasharray="4 4"/><line x1="170" y1="168" x2="170" y2="62" stroke="${BLUE}" stroke-dasharray="4 4"/>
+      ${dim(285, 40, 285, 170, 'd', 297, 110)}<path d="M62 176 h16 l-4 8 h-8z" fill="#7c2d12"/>`,
+  },
+  'kin-rain': {
+    caption: 'Względem jadącego samochodu krople mają prędkość v = vk − vs: do pionowego spadania dochodzi ruch „do tyłu”, więc ślady na bocznej szybie są ukośne.',
+    box: '0 0 320 200',
+    svg: () => `${[40, 80, 120].map((x) => `<line x1="${x}" y1="20" x2="${x}" y2="60" stroke="#38bdf8" stroke-width="2"/>`).join('')}
+      <rect x="150" y="120" width="130" height="40" rx="10" fill="#94a3b8"/><path d="M180 120 l20 -28 h50 l18 28z" fill="#cbd5e1"/><circle cx="180" cy="162" r="13" fill="#334155"/><circle cx="252" cy="162" r="13" fill="#334155"/>
+      ${vec(215, 70, 290, 70, PURPLE, 'v auta', -20, -8)}${vec(60, 80, 60, 170, BLUE, 'v kropli', 0, 14)}${vec(150, 60, 60, 150, GREEN, '', 0, 0)}${T(150, 54, 'v względem auta', { c: GREEN, size: 11, a: 'start' })}
+      ${ground(188)}`,
+  },
+  'kin-horizontal': {
+    caption: 'Rzut poziomy: w poziomie ruch jednostajny (x = v₀t), w pionie spadek swobodny (y = gt²/2). Czas lotu zależy tylko od wysokości: t = √(2h/g).',
+    box: '0 0 320 215',
+    svg: () => {
+      const c = 130 / 190 ** 2, xe = 250;
+      return `<rect x="10" y="55" width="50" height="130" fill="#d6d3d1"/>${ground(185)}${curve(60, 55, 0, c, xe)}${ball(60, 55)}
+        ${vec(60, 55, 120, 55, BLUE, 'v₀', 0, -8)}${vec(290, 70, 290, 110, PURPLE, 'g', 10, 0, 2)}${dim(28, 55, 28, 185, '', 0, 0)}${T(20, 124, 'h', { size: 13, w: 800 })}
+        ${dim(60, 200, xe, 200, '', 0, 0)}${T(155, 213, 'z', { size: 13, w: 800 })}
+        ${vec(190, 116, 240, 116, GREEN, 'vₓ', 8, 4)}${vec(190, 116, 190, 163, RED, 'v_y', -16, 0)}${vec(190, 116, 240, 163, PURPLE, 'v', 8, 6)}
+        <line x1="240" y1="116" x2="240" y2="163" stroke="currentColor" stroke-dasharray="3 3" opacity="0.5"/>`;
+    },
+  },
+  'kin-oblique': {
+    caption: 'Rzut ukośny: vₓ = v₀cosα stała, v_y = v₀sinα − gt. W najwyższym punkcie prędkość jest pozioma (= vₓ), a przyspieszenie nadal wynosi g w dół.',
+    box: '0 0 320 220',
+    svg: () => {
+      const p = parabola(30, 180, 160, 45, 180);
+      return `${ground(180)}${p.d}${ball(30, 180)}${vec(30, 180, 90, 110, BLUE, 'v₀', -6, -8)}
+        <path d="M62 180 A32 32 0 0 0 54 159" fill="none" stroke="currentColor" stroke-width="1.5"/>${T(72, 172, 'α', { size: 12 })}
+        ${vec(30, 180, 90, 180, GREEN, '', 0, 0)}${vec(30, 180, 30, 110, RED, '', 0, 0)}${T(64, 194, 'v₀cosα', { c: GREEN, size: 10 })}${T(30, 102, 'v₀sinα', { c: RED, size: 10 })}
+        ${ball(160, 45)}${vec(160, 45, 215, 45, GREEN, 'vₓ', 6, -6)}${vec(160, 55, 160, 90, PURPLE, 'g', 10, 0, 2)}
+        ${dim(160, 45, 160, 180, '', 0, 0)}${T(170, 130, 'H', { size: 13, w: 800 })}${T(160, 214, 'Z', { size: 13, w: 800 })}<line x1="30" y1="202" x2="290" y2="202" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+    },
+  },
+  'kin-oblique-h': {
+    caption: 'Rzut ukośny z wysokości h: ciało ląduje niżej, niż startowało, więc czas lotu liczymy z równania y(t) = h + v₀sinα·t − gt²/2 = 0 (równanie kwadratowe).',
+    box: '0 0 320 210',
+    svg: () => {
+      const p = parabola(45, 95, 115, 50, 188);
+      return `<rect x="15" y="95" width="30" height="93" fill="#d6d3d1"/>${ground(188)}${p.d}${ball(45, 95)}${vec(45, 95, 95, 66, BLUE, 'v₀', -4, -8)}
+        <path d="M75 95 A30 30 0 0 0 71 80" fill="none" stroke="currentColor" stroke-width="1.5"/>${T(83, 92, 'α', { size: 12 })}
+        ${dim(8, 95, 8, 188, '', 0, 0)}${T(6, 145, 'h', { size: 13, w: 800, a: 'end' })}${ball(p.x1, 188)}${dim(45, 202, p.x1, 202, '', 0, 0)}${T((45 + p.x1) / 2, 199, 'z', { size: 13, w: 800 })}`;
+    },
+  },
+  'kin-complementary': {
+    caption: 'Przy tej samej prędkości kąty α i 90° − α dają ten sam zasięg. Pod większym kątem ciało leci wyżej i dłużej. Największy zasięg daje 45°.',
+    box: '0 0 320 200',
+    svg: () => {
+      const lo = parabola(30, 180, 150, 145.4, 180, BLUE, '0'), hi = parabola(30, 180, 150, 76.1, 180, RED, '0'), mid = parabola(30, 180, 168.5, 111, 180, GREEN, '5 4');
+      return `${ground(180)}${lo.d}${hi.d}${mid.d}${T(150, 160, '30°', { c: BLUE })}${T(150, 68, '60°', { c: RED })}${T(250, 112, '45°: najdalej', { c: GREEN, size: 11 })}${ball(30, 180)}${ball(270, 180)}${T(270, 197, 'ten sam zasięg', { size: 10, w: 600 })}`;
+    },
+  },
+  'kin-wall': {
+    caption: 'Czy piłka przeleci nad murem? Liczymy, na jakiej wysokości jest w chwili, gdy x = d: y = x·tgα − g·x² / (2v₀²cos²α).',
+    box: '0 0 320 200',
+    svg: () => {
+      const p = parabola(30, 180, 170, 40, 180);
+      return `${ground(180)}${p.d}${ball(30, 180)}${vec(30, 180, 80, 130, BLUE, 'v₀', -4, -8)}<rect x="200" y="96" width="16" height="84" fill="#a8a29e"/>
+        ${dim(30, 192, 200, 192, '', 0, 0)}${T(115, 189, 'd', { size: 13, w: 800 })}${dim(226, 96, 226, 180, '', 0, 0)}${T(236, 140, 'Hₘ', { size: 12, w: 800, a: 'start' })}`;
+    },
+  },
+  'kin-monkey': {
+    caption: 'Myśliwy celuje prosto w kokos, który odrywa się w chwili strzału. Bez grawitacji pocisk leciałby po prostej; z grawitacją i pocisk, i kokos spadają w tym samym czasie o gt²/2 poniżej tej prostej, więc się spotkają.',
+    box: '0 0 320 200',
+    svg: () => `${ground(185)}<line x1="30" y1="170" x2="270" y2="40" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 4"/>${curve(30, 170, -130 / 240, 60 / 240 ** 2, 270)}
+      <rect x="284" y="30" width="12" height="155" fill="#a16207"/><line x1="290" y1="38" x2="268" y2="36" stroke="#a16207" stroke-width="4"/><circle cx="270" cy="40" r="9" fill="#78350f" opacity="0.4"/><circle cx="270" cy="100" r="9" fill="#78350f"/>
+      ${vec(256, 44, 256, 96, PURPLE, 'gt²/2', -30, -20, 2)}${ball(270, 100, '#334155')}${ball(30, 170)}${T(48, 186 + 12, 'myśliwy', { size: 10, w: 600 })}${T(250, 22, 'kokos', { size: 10, w: 600 })}
+      ${T(150, 80, 'tor bez grawitacji', { size: 10, w: 600, c: '#64748b' })}`,
+  },
+  'kin-curvature': {
+    caption: 'W najwyższym punkcie toru przyspieszenie g jest prostopadłe do prędkości, więc działa w całości jak dośrodkowe: g = vₓ²/r, czyli promień krzywizny r = vₓ²/g.',
+    box: '0 0 320 200',
+    svg: () => {
+      const p = parabola(30, 190, 160, 50, 190);
+      return `${p.d}<circle cx="160" cy="125" r="75" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7"/>
+        ${ball(160, 50)}${vec(160, 50, 225, 50, GREEN, 'vₓ', 6, -4)}${vec(160, 58, 160, 100, PURPLE, 'g', 10, 0, 2.5)}${dim(160, 125, 108, 71, '', 0, 0)}${T(124, 106, 'r', { size: 13, w: 800 })}`;
+    },
+  },
+};
+Object.assign(DIAGRAMS, KIN);
+
 export const hasDiagram = (id) => Boolean(DIAGRAMS[id]);
 
-/** The figure for a lesson, or '' for an unknown id. */
-export function diagramHtml(id) {
+/** The figure for a lesson or a task, or '' for an unknown id. */
+export function diagramHtml(id, { caption = true } = {}) {
   const d = DIAGRAMS[id];
   if (!d) return '';
-  return `<figure class="diagram"><svg viewBox="${d.box}" role="img" aria-label="${d.caption.replace(/"/g, '&quot;')}">${DEFS}${d.svg()}</svg><figcaption>${d.caption}</figcaption></figure>`;
+  return `<figure class="diagram"><svg viewBox="${d.box}" role="img" aria-label="${d.caption.replace(/"/g, '&quot;')}">${DEFS}${d.svg()}</svg>${caption ? `<figcaption>${d.caption}</figcaption>` : ''}</figure>`;
 }

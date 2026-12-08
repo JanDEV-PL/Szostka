@@ -185,7 +185,8 @@ check(await page.$$eval('.energy i.on', (e) => e.length) === 2, 'two right answe
 await page.click('[data-move=shield]');
 check(/🛡️/.test(await page.textContent('.hero-hp span')) && await page.$$eval('.energy i.on', (e) => e.length) === 0, 'the shield costs two energy');
 await page.screenshot({ path: `${OUT}/g05-arena.png` });
-await page.clock.runFor(4000); // the boss's own blow comes
+// The boss's own blow comes (its clock waits while each question is read, so step until it does).
+for (let i = 0; i < 40 && /🛡️/.test(await page.textContent('.hero-hp span')); i++) await page.clock.runFor(500);
 check(await hp('.hero-hp') === 100 && !/🛡️/.test(await page.textContent('.hero-hp span')), 'the shield blocks the boss\'s blow');
 await answerArena(false);
 check(await hp('.hero-hp') === 94, 'a wrong answer lets the boss strike back (6)');

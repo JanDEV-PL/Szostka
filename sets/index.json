@@ -34,5 +34,12 @@
     "hidden": true,
     "tasks": 43,
     "lessons": 5
+  },
+  {
+    "name": "fizyka-lo-rzuty",
+    "subject": "Fizyka",
+    "topic": "LO: Kinematyka 2D – wektory, rzuty ★",
+    "tasks": 68,
+    "lessons": 6
   }
 ]

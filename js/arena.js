@@ -8,6 +8,7 @@ import { esc } from './util.js';
 import { render } from './ui.js';
 import { save } from './store.js';
 import { games, frame, countdown, sfx, tone, quickQuestions, deck, shake, later, ask, starsHtml } from './games.js';
+import { readTime } from './arcade.js';
 
 const HERO_HP = 100;
 const ENERGY_MAX = 5;
@@ -120,13 +121,13 @@ function fight(app, courses, n, done, scope) {
   body.innerHTML = `
     <section class="arena-field">
       <div class="boss-side">
-        <div class="bar boss-hp"><i></i><span></span></div>
+        <div class="bar boss-hp"><b></b><i></i><span></span></div>
         <div class="boss-timer" title="Cios bossa"><i></i></div>
         <div class="boss-stage">${bossSvg(boss)}<div class="arena-fx"></div></div>
         ${boss.habit ? `<p class="boss-habit">${esc(boss.name)} ${HABITS[boss.habit]}</p>` : ''}
       </div>
       <div class="hero-side">
-        <div class="bar hero-hp"><i></i><span></span></div>
+        <div class="bar hero-hp"><b></b><i></i><span></span></div>
         <div class="energy" aria-label="Energia"></div>
         <div class="arena-moves">${Object.entries(MOVES).map(([id, m]) => `<button class="arena-move" data-move="${id}" title="${m.about}"><span>${m.icon}</span><b>${m.name}</b><small>${'⚡'.repeat(m.cost)}</small></button>`).join('')}</div>
       </div>
@@ -150,8 +151,33 @@ function fight(app, courses, n, done, scope) {
     setTimeout(() => el.remove(), 1000);
   };
 
+  /** Restarts a one-shot CSS animation class on an element. */
+  const flash = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  /** Sparks flying out of the boss: little spans, gone when their animation ends. */
+  function sparks(colors, n = 14, spread = 90) {
+    const fx = $('.arena-fx');
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('i');
+      const a = Math.random() * Math.PI * 2, d = spread * (0.4 + Math.random() * 0.6);
+      p.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+      p.style.setProperty('--dy', `${Math.sin(a) * d - 20}px`);
+      p.style.background = colors[i % colors.length];
+      fx.append(p);
+      p.addEventListener('animationend', () => p.remove());
+    }
+  }
+  function slash(crit) {
+    const el = document.createElement('div');
+    el.className = `arena-slash${crit ? ' crit' : ''}`;
+    el.style.rotate = `${-35 + Math.random() * 25}deg`;
+    $('.arena-fx').append(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+
   function paint() {
-    $('.boss-hp i').style.width = `${(f.hp / boss.hp) * 100}%`;
+    $('.boss-hp i').style.width = `${(Math.max(0, f.hp) / boss.hp) * 100}%`;
+    $('.boss-hp b').style.width = `${(Math.max(0, f.hp) / boss.hp) * 100}%`;
+    $('.hero-hp b').style.width = `${(Math.max(0, f.hero) / HERO_HP) * 100}%`;
     $('.boss-hp span').textContent = `${boss.name} ${Math.max(0, Math.ceil(f.hp))}/${boss.hp}`;
     $('.hero-hp i').style.width = `${(f.hero / HERO_HP) * 100}%`;
     $('.hero-hp span').textContent = `Ty ${Math.max(0, Math.ceil(f.hero))}/${HERO_HP}${f.shield ? ' 🛡️' : ''}`;
@@ -171,9 +197,9 @@ function fight(app, courses, n, done, scope) {
       return paint();
     }
     f.hero -= dmg;
-    stageEl.classList.remove('lunge');
-    void stageEl.offsetWidth;
-    stageEl.classList.add('lunge');
+    stageEl.classList.remove('windup');
+    flash(stageEl, 'lunge');
+    flash($('.arena-field'), 'hit-red');
     float(`−${dmg}${text ? ` ${text}` : ''}`, 'pop-hurt', $('.hero-side'));
     shake(screen);
     navigator.vibrate?.(80);
@@ -185,9 +211,12 @@ function fight(app, courses, n, done, scope) {
   function hitBoss(dmg, label) {
     f.hp -= dmg;
     f.dealt += dmg;
-    stageEl.classList.remove('hurt');
-    void stageEl.offsetWidth;
-    stageEl.classList.add('hurt');
+    const crit = Boolean(label);
+    slash(crit);
+    // A tiny freeze on impact, then the knock-back: the hit feels like it landed.
+    flash(stageEl, 'hitstop');
+    later(screen, () => { flash(stageEl, 'hurt'); sparks(crit ? ['#fde047', '#fb923c', '#fff'] : ['#fff', '#c4b5fd', boss.color[0]], crit ? 22 : 12, crit ? 120 : 80); }, 70);
+    if (crit) { flash($('.arena-field'), 'hit-gold'); shake(screen); navigator.vibrate?.(30); }
     float(`−${dmg}${label ? ` ${label}` : ''}`, label ? 'pop-crit' : 'pop-hit');
     paint();
     if (f.hp <= 0) end(true);
@@ -222,6 +251,7 @@ function fight(app, courses, n, done, scope) {
       later(screen, nextQuestion, ok ? 700 : 1600);
     });
     const shownAt = performance.now();
+    f.readUntil = shownAt + readTime(q) * 1000;
     const opts = body.querySelector('.game-options');
     if (boss.habit === 'hide') {
       opts.classList.add('hidden-opts');
@@ -266,6 +296,8 @@ function fight(app, courses, n, done, scope) {
     const stars = won ? (f.hero >= 70 ? 3 : f.hero >= 35 ? 2 : 1) : 0;
     if (won) {
       stageEl.classList.add('defeated');
+      sparks([boss.color[0], boss.color[1], '#fff', '#fde047'], 36, 160);
+      flash($('.arena-field'), 'hit-gold');
       a.stars[n] = Math.max(a.stars[n] ?? 0, stars);
       save();
     }
@@ -283,6 +315,17 @@ function fight(app, courses, n, done, scope) {
     }), won ? 1200 : 900);
   }
 
+  // The boss is alive between blows: it blinks and looks around.
+  const eyes = stageEl.querySelector('.boss-eyes');
+  const pupils = stageEl.querySelectorAll('.pupil');
+  (function idle() {
+    if (!screen.isConnected || f.over) return;
+    const dx = (Math.random() - 0.5) * 8, dy = (Math.random() - 0.5) * 4;
+    pupils.forEach((p) => p.style.translate = `${dx}px ${dy}px`);
+    if (Math.random() < 0.6) flash(eyes, 'blink');
+    later(screen, idle, 900 + Math.random() * 1800);
+  })();
+
   paint();
   countdown(screen).then(() => {
     f.started = true;
@@ -294,8 +337,11 @@ function fight(app, courses, n, done, scope) {
       if (!screen.isConnected || f.over) return;
       const dt = document.hidden ? 0 : Math.min(0.1, (t - last) / 1000);
       last = t;
-      f.clock += dt;
+      // The boss waits while a fresh question is read, so reading is never a race.
+      if (t >= (f.readUntil ?? 0)) f.clock += dt;
       const k = f.clock / boss.every;
+      stageEl.classList.toggle('windup', k > 0.8);
+      $('.boss-timer').classList.toggle('waiting', t < (f.readUntil ?? 0));
       $('.boss-timer i').style.width = `${Math.min(1, k) * 100}%`;
       $('.boss-timer').classList.toggle('soon', k > 0.75);
       if (k >= 1) {
