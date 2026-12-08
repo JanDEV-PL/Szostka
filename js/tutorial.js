@@ -225,7 +225,7 @@ const VIEWS = {
 
   fun: (t) => {
     const cards = [
-      ['pet', '🐾', 'Zwierzaczek', 'Za naukę dostajesz monety. Karmisz, ubierasz i urządzasz mu pokój.'],
+      ['inky', '💧', 'Inky', 'Kropla atramentu kibicuje ci na lekcjach. Przy długiej serii zamienia się w płomień.'],
       ['games', '🎮', 'Gry', 'Meteory, tunel i arena: gry na pytaniach z twoich sprawdzianów.'],
       ['league', '🏆', 'Liga', 'Rywalizuj ze znajomymi albo klasą o XP w tygodniu.'],
       ['streak', '🔥', 'Seria', 'Ucz się codziennie, a seria dni rośnie.'],

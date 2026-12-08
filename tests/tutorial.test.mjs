@@ -71,7 +71,7 @@ await shot('5-memory');
 await next();
 
 // 5. The fun: open two cards.
-await page.click('[data-act="flip:pet"]');
+await page.click('[data-act="flip:inky"]');
 check(await blocked(), 'one card is not enough');
 await page.click('[data-act="flip:games"]');
 await shot('6-fun');

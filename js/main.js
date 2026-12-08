@@ -31,7 +31,7 @@ import { syncSoon } from './classroom.js';
 import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
 import { editorRoutes } from './editor.js';
 import { gameRoutes } from './games.js';
-import { petRoutes } from './pet.js';
+import { inkyRoutes } from './inky.js';
 import { publishReminderData } from './reminders.js';
 import {
   esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural, readTextFile,
@@ -42,7 +42,7 @@ import {
 setRoutes([
   ...journalRoutes,
   ...editorRoutes,
-  ...petRoutes,
+  ...inkyRoutes,
   ...gameRoutes,
   [/^#\/tutorial$/, () => viewTutorial(startDemo)],
   ...helpRoutes,

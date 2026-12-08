@@ -1,8 +1,8 @@
 // Games made of the student's own tasks: Meteory and Tunel (action on a canvas, arcade.js)
 // and Arena (boss fights, arena.js). This file holds what they share: questions from the
 // tasks already met, scoring (right, fast, in a row), sounds, the frame, the result screen
-// with XP (capped a day, so games never outweigh learning) and coins for the pet. The study
-// plan and the memory model are left alone.
+// with XP (capped a day, so games never outweigh learning). The study plan and the memory
+// model are left alone.
 
 import { state, save, logToday, getCourse } from './store.js';
 import { render, go, nav } from './ui.js';
@@ -11,24 +11,18 @@ import { distractors, asChoice, confetti } from './lesson.js';
 import { syncSoon } from './classroom.js';
 import { isActive } from './srs.js';
 import { subjectIcon } from './ui.js';
-import { petSvg, pendingStudy, stageOf, payPet } from './pet.js';
 import { runMeteors, runTunnel, arcadeQuestions, METEOR_STARS, TUNNEL_STARS } from './arcade.js';
 import { runArena, BOSSES } from './arena.js';
 
-/** The pet game needs no tasks: its card is always there. */
-function petCard() {
-  const p = state.pet;
-  const got = pendingStudy(p);
-  return `
-    <a class="pet-card" href="#/pet">
-      <span class="pet-card-art">${p ? petSvg(p, { size: 'small' }) : '🐾'}</span>
+/** Inky, the mascot: always there, on top of the games. */
+const inkyCard = () => `
+    <a class="pet-card inky-card" href="#/inky">
+      <span class="pet-card-art"><img src="assets/inky/idle_first.png" alt="" width="72" height="72"></span>
       <span class="game-text">
-        <b>${p ? esc(p.name) : 'Zwierzaczek'}</b>
-        <span>${p ? 'Rośnie z każdą lekcją. Karmienie, kąpiel, zabawa i stroje.' : 'Zaadoptuj zwierzaczka. Rośnie, kiedy się uczysz!'}</span>
-        ${got?.coins ? `<span class="game-best">📚 Za naukę czeka +${got.coins} 🪙</span>` : p ? `<span class="game-best">Etap ${stageOf(p)}</span>` : ''}
+        <b>Inky</b>
+        <span>Kropla atramentu, która kibicuje ci na lekcjach. Ucz się codziennie, a zapłonie.</span>
       </span>
     </a>`;
-}
 
 export const gameRoutes = [
   [/^#\/games$/, viewGames],
@@ -50,9 +44,6 @@ export function answerPoints(options, ms, streak) {
 const XP_PER_RIGHT = 2;
 const XP_PER_GAME = 30;
 const XP_PER_DAY = 60; // all games together
-
-// Coins for the pet: one per 100 points, at most 40 a game (and a daily cap in pet.js).
-const COINS_PER_GAME = 40;
 
 const GAMES = {
   meteors: {
@@ -191,9 +182,9 @@ function viewGames() {
   render(`
     <header class="appbar"><div class="brand">🎮 Gry</div></header>
     <main class="page games">
-      ${petCard()}
+      ${inkyCard()}
       ${courses.length ? `
-        <p class="muted">Pytania z tego, co już było na lekcjach. Za punkty zwierzaczek dostaje monety. Gry nie zmieniają planu nauki.</p>
+        <p class="muted">Pytania z tego, co już było na lekcjach. Gry nie zmieniają planu nauki.</p>
         <div class="scope-chips" role="radiogroup" aria-label="Z czego grać">
           <button class="chip-btn ${g.scope === 'all' ? 'on' : ''}" data-act="scope:all" role="radio" aria-checked="${g.scope === 'all'}">Wszystko</button>
           ${sorted.map((c) => `<button class="chip-btn ${g.scope === c.id ? 'on' : ''}" data-act="scope:${c.id}" role="radio" aria-checked="${g.scope === c.id}">${subjectIcon(c.subject)} ${esc(c.subject)}: ${esc(c.topic)}</button>`).join('')}
@@ -384,7 +375,6 @@ function finish(mode, scope, result) {
   const record = result.score > 0 && (!old || result.score > old.score);
   if (record || (old && stars > old.stars)) g.best[key] = { score: Math.max(result.score, old?.score ?? 0), stars: Math.max(stars, old?.stars ?? 0) };
   const xpHtml = awardXp(result.right);
-  const coins = payPet(Math.min(COINS_PER_GAME, Math.floor(result.score / 100)));
   const lost = result.won === false;
   (lost ? sfx.lose : sfx.win)();
   render(`
@@ -398,7 +388,6 @@ function finish(mode, scope, result) {
         <p>${record && old ? `Poprzedni rekord: ${old.score} pkt` : old ? `Rekord: ${old.score} pkt` : 'Pierwszy wynik, od razu rekord.'}</p>
         ${result.lines.map((l) => `<p>${l}</p>`).join('')}
         ${xpHtml}
-        ${coins ? `<p class="game-coins">🐾 +${coins} 🪙 dla zwierzaczka</p>` : ''}
       </section>
       ${info.stars ? `<p class="muted small center">Gwiazdki: ${info.stars.map((t, i) => `${'★'.repeat(i + 1)} od ${t}`).join(' · ')} pkt</p>` : ''}
       ${result.mistakes.length ? `
