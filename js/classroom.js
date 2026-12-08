@@ -135,11 +135,12 @@ export const myUid = () => authStore()[state.classroom?.apiKey]?.uid ?? null;
 // ---------------------------------------------------------------------------
 // REST
 
-export async function fb(cfg, path, { method = 'GET', body } = {}) {
+export async function fb(cfg, path, { method = 'GET', body, query = {} } = {}) {
   const a = await token(cfg.db, cfg.apiKey, cfg.auth);
   const url = new URL(cfg.db);
   url.pathname = `/${path}.json`;
   url.searchParams.set('auth', a.idToken);
+  for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   let res;
@@ -418,7 +419,7 @@ export async function banMember(uid) {
 // ---------------------------------------------------------------------------
 // Sets sent to the class
 
-const pushId = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => CODE_ALPHABET[b % 32]).join('');
+export const pushId = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => CODE_ALPHABET[b % 32]).join('');
 
 export async function sendSet(course, data) {
   const c = cls();

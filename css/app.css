@@ -1503,3 +1503,11 @@ h2 { font-weight: 800; }
 .inky-stage { width: min(78vw, 340px); padding: 0; border: 0; background: transparent; box-shadow: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .inky-says { font-size: 1.15rem; font-weight: 800; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .inky-pop { transition: opacity 0.2s; translate: none; scale: none; } }
+
+/* ---- Sending sets: to friends, the public bank ---- */
+.friend-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.bank-terms ul { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 8px; line-height: 1.45; }
+.bank-terms .check { display: flex; gap: 10px; align-items: center; font-weight: 700; margin-bottom: 12px; }
+.bank-terms .check input { width: 22px; height: 22px; flex: none; }
+.bank-search { width: 100%; margin-bottom: 12px; }
+.bank-link span { display: flex; flex-direction: column; text-align: left; }

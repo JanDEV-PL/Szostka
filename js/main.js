@@ -24,6 +24,8 @@ import {
   getPendingImport, setPendingImport, pickFile, filePickLost, ask } from './ui.js';
 import { profileFields, saveProfile, profileRoutes, avatarHtml, lookOf } from './profile.js';
 import { classRoutes, homeClassNews, sendToClassAction } from './class.js';
+import { bankRoutes, homeInboxNews, sendToFriendAction, publishAction } from './bank.js';
+import { builtInDb } from './cloud.js';
 import { syncRoutes } from './sync.js';
 import { leagueRoutes } from './league.js';
 import { VERSION } from './version.js';
@@ -43,6 +45,7 @@ setRoutes([
   ...journalRoutes,
   ...editorRoutes,
   ...inkyRoutes,
+  ...bankRoutes,
   ...gameRoutes,
   [/^#\/tutorial$/, () => viewTutorial(startDemo)],
   ...helpRoutes,
@@ -240,6 +243,7 @@ function viewHome() {
       ${hero}
       ${hasTasks || state.history.length ? homeMemoHtml(plan) : ''}
       <div id="class-news"></div>
+      <div id="inbox-news"></div>
       ${active.length ? `<h2 class="section">Twoje sprawdziany</h2><div class="courses">${active.map((c) => courseCard(c, plan, today)).join('')}</div>` : ''}
       ${chartCourses.length && plan.days.length > 1 ? `
         <h2 class="section">Plan na kolejne dni</h2>
@@ -273,6 +277,7 @@ function viewHome() {
   });
   syncSoon();
   homeClassNews($('#class-news'));
+  homeInboxNews($('#inbox-news'));
   publishReminderData(plan);
 }
 
@@ -436,6 +441,7 @@ async function showReadySets() {
   if (!box || !Array.isArray(sets) || !sets.some((s) => !s.hidden)) return;
   box.innerHTML = `
     <h2 class="section">📚 Albo weź gotowy zestaw</h2>
+    <a class="btn btn-light btn-wide bank-link" href="#/bank">🌍 <span><b>Bank lekcji</b><small class="muted">Zestawy od innych uczniów</small></span></a>
     <p class="muted small">Zadania i lekcje są już napisane. Ustawisz tylko datę i ocenę.</p>
     <ul class="ready-list">
       ${sets.filter((s) => !s.hidden && /^[a-z0-9-]{1,60}$/.test(s.name)).map((s) => `
@@ -967,7 +973,7 @@ function viewCourse(id) {
       </section>
 
       ${active || c.items.some((it) => it.srs) ? `
-        <h2 class="section">Kiedy się uczyłeś i co wraca</h2>
+        <h2 class="section">Twoja nauka i co wraca</h2>
         ${courseMemoryHtml(c, plan)}` : ''}
 
       <h2 class="section">Co umiesz</h2>
@@ -991,12 +997,16 @@ function viewCourse(id) {
         ${c.lessons?.length ? `<a class="btn btn-ghost" href="#/c/${c.id}/lessons">📖 Lekcje (${c.lessons.length})</a>` : ''}
         <a class="btn btn-ghost" href="#/c/${c.id}/tasks">📝 Zadania (${c.items.length})</a>
         ${state.classroom ? `<button class="btn btn-ghost" data-act="toClass">🏆 Wyślij do klasy</button>` : ''}
+        ${state.friends?.auth?.uid ? '<button class="btn btn-ghost" data-act="toFriend">👥 Wyślij znajomemu</button>' : ''}
+        ${builtInDb() && c.items.length ? '<button class="btn btn-ghost" data-act="publish">🌍 Opublikuj w Banku</button>' : ''}
         <button class="btn btn-ghost" data-act="share">🔗 Link do zestawu</button>
         <a class="btn btn-ghost" href="#/c/${c.id}/edit">✏️ Edytuj sprawdzian</a>
       </section>
       <div class="share-box"></div>
     </main>`, {
     toClass: sendToClassAction(c),
+    toFriend: sendToFriendAction(c),
+    publish: publishAction(c),
     share: async () => {
       const box = $('.share-box');
       const url = `${location.origin}${location.pathname}#s=${await encodeShare(setToJson(c))}`;

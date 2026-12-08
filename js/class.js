@@ -420,7 +420,7 @@ export async function homeClassNews(slot) {
     slot.innerHTML = `
       <a class="news" href="#/class">
         <span class="news-icon" aria-hidden="true">📬</span>
-        <span><b>${fresh.length === 1 ? `${esc(fresh[0].by)} wysłał(a) zestaw` : `${fresh.length} ${plural(fresh.length, 'nowy zestaw', 'nowe zestawy', 'nowych zestawów')} od klasy`}</b>
+        <span><b>${fresh.length === 1 ? `Nowy zestaw od: ${esc(fresh[0].by)}` : `${fresh.length} ${plural(fresh.length, 'nowy zestaw', 'nowe zestawy', 'nowych zestawów')} od klasy`}</b>
         <span class="muted small">${esc(fresh.slice(0, 2).map((s) => `${s.subject}: ${s.topic}`).join(', '))}</span></span>
         <span aria-hidden="true">›</span>
       </a>`;
