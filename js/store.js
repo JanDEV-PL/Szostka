@@ -26,7 +26,7 @@ function defaults() {
     friends: null, // the friends league, see friends.js
     memory: { factor: 1, reviews: 0 }, // personal memory speed, see calibrate() in srs.js
     games: { scope: 'all', best: {}, beaten: {}, played: 0, xpDay: null }, // see games.js; best: { 'mode|scope': { score, stars } }
-    pet: null, // the retired pet game (Inky took its place); kept so synced data stays intact
+    pet: null, // the pet game, see pet.js
   };
 }
 

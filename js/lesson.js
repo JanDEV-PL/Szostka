@@ -9,7 +9,7 @@ import { applyReview, taskCost, streak, guessChance } from './srs.js';
 import { state, logToday, save, profileStats, levelInfo, recordSession, lessonsFor } from './store.js';
 import { syncSoon } from './classroom.js';
 import { courseColor } from './charts.js';
-import { mountInky } from './inky.js';
+import { pendingStudy } from './pet.js';
 
 const RETRY_GAP = 3;
 const MAX_RETRIES = 2;
@@ -95,25 +95,11 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
       </header>
       <main class="lesson-body"></main>
       <footer class="lesson-foot"></footer>
-      <div class="inky-pop" aria-hidden="true"></div>
     </div>`;
   const body = root.querySelector('.lesson-body');
   const foot = root.querySelector('.lesson-foot');
   const fill = root.querySelector('.progress-fill');
   const xpEl = root.querySelector('.lesson-xp');
-
-  // Inky pops up now and then: a few right in a row, a flame for a longer streak (it stays
-  // while the streak lasts), and puts the flame out, sadly, when the streak breaks.
-  const pop = root.querySelector('.inky-pop');
-  let inky = null;
-  const hidePop = () => pop.classList.remove('on');
-  const showPop = () => { inky ||= mountInky(pop, { idle: false }); pop.classList.add('on'); return inky; };
-  function inkyReacts(correct) {
-    if (exam) return;
-    if (correct && combo === 3) showPop().play('excited', hidePop);
-    else if (correct && combo === 5) showPop().flame(true);
-    else if (!correct && inky?.burning) inky.flame(false, () => inky.play('wrong', hidePop));
-  }
 
   const onClick = (e) => {
     const act = e.target.closest('[data-l]')?.dataset.l;
@@ -326,7 +312,6 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     xp += gained;
     xpEl.textContent = `${xp} XP`;
     combo = correct ? combo + 1 : 0;
-    inkyReacts(correct);
     if (gained) celebrate(gained);
     logToday({ answers: 1, correct: correct ? 1 : 0, seconds, xp: gained });
 
@@ -479,7 +464,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
       <div class="done">
         <div class="done-burst" aria-hidden="true">${confetti(16)}</div>
         <div class="done-rays" aria-hidden="true"></div>
-        <div class="done-inky"></div>
+        <div class="done-trophy" aria-hidden="true">${levelUp ? '🎖️' : accuracy >= 0.9 ? '🏆' : accuracy >= 0.6 ? '⭐' : '💪'}</div>
         <h2>${levelUp ? `Nowy poziom: ${lvl.level}!` : accuracy >= 0.9 ? 'Perfekcyjnie!' : 'Lekcja ukończona!'}</h2>
         <div class="done-stats">
           <div class="stat stat-xp"><span>XP</span><b>+<span class="count" data-to="${xp}">0</span></b></div>
@@ -491,19 +476,21 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
           <div class="level-bar"><i style="width:${Math.round((levelUp ? 0 : before.progress) * 100)}%" data-to="${Math.round(lvl.progress * 100)}"></i></div>
         </div>
         <p class="done-streak">🔥 ${s} ${s === 1 ? 'dzień' : 'dni'} z rzędu</p>
+        ${petNote()}
       </div>`;
     animateDone(body);
-    // Inky cheers at the end, a flame put out first if one is burning.
-    hidePop();
-    inky?.destroy();
-    const cheer = accuracy >= 0.8 || levelUp ? 'excited' : 'right';
-    const done = mountInky(body.querySelector('.done-inky'), { idle: false, preload: [cheer] });
-    done.play(cheer, () => done.idle());
     foot.className = 'lesson-foot';
     foot.innerHTML = `
       <button class="btn btn-ghost" data-l="home">Wyjdź</button>
       <button class="btn btn-primary" data-l="again">Jeszcze jedna 🔥</button>`;
     foot.querySelector('[data-l="again"]').focus();
+  }
+
+  /** What the pet gets for the learning: it collects it on the next visit. */
+  function petNote() {
+    const got = pendingStudy(state.pet);
+    if (!got?.coins) return '';
+    return `<p class="done-pet">🐾 ${esc(state.pet.name)} czeka na <b>+${got.coins} 🪙</b> i <b>+${got.wisdom}</b> wiedzy. Zajrzyj w Grach!</p>`;
   }
 
   function sound(ok) {

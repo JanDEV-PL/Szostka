@@ -33,7 +33,7 @@ import { syncSoon } from './classroom.js';
 import { journalRoutes, homeMemoHtml, courseMemoryHtml } from './journal.js';
 import { editorRoutes } from './editor.js';
 import { gameRoutes } from './games.js';
-import { inkyRoutes } from './inky.js';
+import { petRoutes } from './pet.js';
 import { publishReminderData } from './reminders.js';
 import {
   esc, $, dayKey, addDays, daysBetween, formatDay, formatMinutes, daysLabel, plural, readTextFile,
@@ -44,7 +44,7 @@ import {
 setRoutes([
   ...journalRoutes,
   ...editorRoutes,
-  ...inkyRoutes,
+  ...petRoutes,
   ...bankRoutes,
   ...gameRoutes,
   [/^#\/tutorial$/, () => viewTutorial(startDemo)],
@@ -1080,6 +1080,8 @@ async function setUpdateFor(c) {
   const rank = new Map(set.tasks.map((t, i) => [sig(t), i]));
   const conceptOrder = (items) => [...new Set(items.filter((it) => rank.has(sig(it))).map((it) => (set.tasks[rank.get(sig(it))].concept || 'Ogólne')))].join('|');
   const reordered = conceptOrder(c.items) !== conceptOrder([...c.items].sort((a, b) => (rank.get(sig(a)) ?? 1e9) - (rank.get(sig(b)) ?? 1e9)));
+  // Became typed maths (or stopped being): graded by js/algebra.js, with the set's answers.
+  const mathed = set.tasks.filter((t) => have.get(sig(t))?.type === 'cloze' && Boolean(t.math) !== Boolean(have.get(sig(t)).math));
   const hinted = set.tasks.filter((t) => have.has(sig(t)) && (have.get(sig(t)).hint ?? '') !== (t.hint ?? ''));
   const moved = set.tasks.filter((t) => have.has(sig(t)) && !same(have.get(sig(t)).concept || 'Ogólne', t.concept || 'Ogólne'));
   const gone = c.items.filter((it) => retired.has(sig(it)));
@@ -1090,7 +1092,7 @@ async function setUpdateFor(c) {
   const rewritten = lessons.filter(mineOf).length;
   const added = lessons.length - rewritten;
   const renamed = !same(entry.topic, c.topic);
-  if (!fresh.length && !fixes.length && !lessons.length && !gone.length && !oldLessons.length && !moved.length && !hinted.length && !reordered && !renamed) return null;
+  if (!fresh.length && !fixes.length && !lessons.length && !gone.length && !oldLessons.length && !moved.length && !hinted.length && !mathed.length && !reordered && !renamed) return null;
   const news = [
     renamed && `nowa nazwa: „${esc(entry.topic)}”`,
     fresh.length && `${fresh.length} ${plural(fresh.length, 'nowe zadanie', 'nowe zadania', 'nowych zadań')}`,
@@ -1099,6 +1101,7 @@ async function setUpdateFor(c) {
     fixes.length && `poprawione odpowiedzi w ${fixes.length} ${plural(fixes.length, 'zadaniu', 'zadaniach', 'zadaniach')}`,
     moved.length && `${moved.length} ${plural(moved.length, 'zadanie przeniesione', 'zadania przeniesione', 'zadań przeniesionych')} do innego zagadnienia`,
     reordered && 'zagadnienia w nowej kolejności',
+    mathed.length && `wpisywanie wzorów w ${mathed.length} ${plural(mathed.length, 'zadaniu', 'zadaniach', 'zadaniach')}`,
     hinted.length && `wytłumaczenia pod „?” w ${hinted.length} ${plural(hinted.length, 'zadaniu', 'zadaniach', 'zadaniach')}`,
     gone.length && `bez ${gone.length} ${plural(gone.length, 'zadania', 'zadań', 'zadań')}, których nie ma już w zestawie`,
     oldLessons.length && `bez ${oldLessons.length} ${plural(oldLessons.length, 'starej lekcji', 'starych lekcji', 'starych lekcji')}`,
@@ -1112,6 +1115,11 @@ async function setUpdateFor(c) {
         for (const a of t.accept) if (!mine.accept.some((b) => same(a, b))) mine.accept.push(a);
       }
       for (const t of moved) have.get(sig(t)).concept = t.concept;
+      for (const t of mathed) {
+        const mine = have.get(sig(t));
+        if (t.math) Object.assign(mine, { math: true, accept: [...t.accept] });
+        else delete mine.math;
+      }
       for (const t of hinted) {
         if (t.hint) have.get(sig(t)).hint = t.hint;
         else delete have.get(sig(t)).hint;

@@ -1,6 +1,6 @@
 // Games made of the student's tasks: Meteory and Tunel on a canvas, played here with keys
 // 1–3 (a place from the left), and Arena, a ladder of bosses. Records, stars, capped XP and
-// XP for the games is capped a day; the study plan and the memory model are not touched.
+// coins for the pet are kept; the study plan and the memory model are not touched.
 import { chromium, phone, welcome, gameKey, answerGame, learn, BASE, OUT } from './lib.mjs';
 
 const errors = [];
@@ -16,6 +16,7 @@ const stats = async (page) => (await page.textContent('.game-stats')).trim();
 const score = async (page) => Number((await stats(page)).replace(/^\D+/, '').replace(/\D.*$/, ''));
 const hearts = async (page) => ((await stats(page)).match(/❤️/g) ?? []).length;
 const stars = (page) => page.$eval('.big-stars .stars', (e) => e.getAttribute('aria-label'));
+const petCoins = (page) => page.evaluate(() => import('./js/store.js').then(({ state }) => state.pet.coins));
 
 /** Canvas games: the question and its answers by place from the left (0–2). */
 async function arcade(page) {
@@ -50,7 +51,12 @@ await page.goto(`${BASE}?g0#/`);
 await page.click('.tabbar a:has-text("Gry")');
 await page.waitForSelector('.game-cards');
 check((await page.$$('.game-card[href]')).length === 0 && /Przeczytaj pierwszą lekcję/.test(await page.textContent('.game-cards')), 'before any lesson the games wait for one');
-check(Boolean(await page.$('.inky-card[href="#/inky"]')), 'Inky sits on top of the games');
+// A pet, to be paid in coins.
+await page.click('.pet-card');
+await page.click('[data-act="kind:dog"]');
+await page.fill('input[name=petname]', 'Burek');
+await page.click('[data-act=adopt]');
+await page.waitForSelector('.pet-room');
 
 await learn(page, 3);
 const fromLearned = await page.evaluate(() => Promise.all([import('./js/games.js'), import('./js/arcade.js'), import('./js/store.js')]).then(([g, a, { state }]) => {
@@ -75,6 +81,7 @@ check((await page.$$('.game-card[href]')).length === 3, 'three games are ready f
 await page.screenshot({ path: `${OUT}/g01-games.png`, fullPage: true });
 
 // Meteory: shoot the meteor with the right answer, a wrong one costs a shield.
+let coinsBefore = await petCoins(page);
 await page.click('.game-meteors');
 await freeze(page); // time moves only when the test says so
 await page.waitForSelector('.countdown');
@@ -106,6 +113,8 @@ check(Number(await page.textContent('.game-score b')) === meteorScore, `meteors:
 check(/Zestrzelone dobre meteory: 3/.test(text), 'the result counts the meteors shot down');
 check((await page.$$('.mistakes li')).length >= 2, 'the wrong and the missed ones are listed with the answer');
 check(await stars(page) === '0 z 3 gwiazdek', `${meteorScore} pkt is below the first star`);
+const paid = Math.floor(meteorScore / 100);
+check(new RegExp(`\\+${paid} 🪙`).test(text) && await petCoins(page) === coinsBefore + paid, `the pet gets a coin per 100 points (${paid})`);
 check(await xpToday(page) === right * 2, `2 XP for each right answer (${right * 2})`);
 await page.screenshot({ path: `${OUT}/g03-meteors-done.png`, fullPage: true });
 let st = await page.evaluate(() => import('./js/store.js').then(({ state }) => JSON.parse(JSON.stringify(state))));
