@@ -269,7 +269,8 @@ export function validateTask(raw) {
       if (!accept.length && raw.answer != null) accept = Array.isArray(raw.answer) ? strList(raw.answer) : [str(raw.answer)];
       const text = q.replace(/_{3,}|\[\s*\.\.\.\s*\]|\.{3,}/, '___');
       if (!text.includes('___') || !accept.length) throw new Error('luka bez „___” lub bez odpowiedzi');
-      return { ...base, q: text, accept };
+      // math: the answer is an expression, graded by value and form (js/algebra.js).
+      return { ...base, q: text, accept, ...(raw.math === true && { math: true }) };
     }
     case 'match': {
       const pairs = (Array.isArray(raw.pairs ?? raw.pary) ? (raw.pairs ?? raw.pary) : [])

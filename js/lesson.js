@@ -3,6 +3,7 @@
 
 import { ask } from './ui.js';
 import { diagramHtml } from './diagrams.js';
+import { gradeExpression } from './algebra.js';
 import { esc, shuffle, normalizeAnswer, stripDiacritics, levenshtein, formatMinutes, dayKey, plural } from './util.js';
 import { applyReview, taskCost, streak, guessChance } from './srs.js';
 import { state, logToday, save, profileStats, levelInfo, recordSession, lessonsFor } from './store.js';
@@ -655,12 +656,22 @@ const EXERCISES = {
       const before = it.q.slice(0, gap);
       const after = it.q.slice(gap + 3);
       return `<p class="ex-kicker">Uzupełnij lukę</p>
-        <p class="cloze">${esc(before)}<input class="cloze-input" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Brakujące słowo" autofocus>${esc(after)}</p>`;
+        <p class="cloze">${esc(before)}<input class="cloze-input${it.math ? ' math-input' : ''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="${it.math ? 'Wyrażenie' : 'Brakujące słowo'}" autofocus>${esc(after)}</p>
+        ${it.math ? `<div class="math-keys" aria-label="Symbole">${MATH_KEYS.map((k) => `<button type="button" class="math-key" data-k="${k}">${k}</button>`).join('')}</div>` : ''}`;
     },
     bind(el, it, api) {
       const input = el.querySelector('input');
       input.size = Math.max(6, ...it.accept.map((a) => a.length + 1));
       input.addEventListener('input', () => api.ready(input.value.trim().length > 0));
+      // Symbols a phone keyboard hides: put at the caret, keyboard stays where it was.
+      el.querySelectorAll('.math-key').forEach((b) => b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const at = input.selectionStart ?? input.value.length;
+        input.value = input.value.slice(0, at) + b.dataset.k + input.value.slice(input.selectionEnd ?? at);
+        input.focus();
+        input.setSelectionRange(at + b.dataset.k.length, at + b.dataset.k.length);
+        input.dispatchEvent(new Event('input'));
+      }));
       input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && input.value.trim()) {
           e.preventDefault();
@@ -672,7 +683,7 @@ const EXERCISES = {
         check() {
           const given = input.value;
           if (!given.trim()) return null;
-          const verdict = gradeTyped(given, it.accept);
+          const verdict = it.math ? gradeExpression(given, it.accept) : gradeTyped(given, it.accept);
           input.disabled = true;
           input.classList.add(verdict.rating > 0 ? 'right' : 'wrong');
           return { ...verdict, typed: given, solution: esc(it.accept[0]) };
@@ -1085,10 +1096,12 @@ export function asChoice(item, type, right, others, n = 4) {
  * to type; every other review of a flashcard asks to pick its answer instead of self-rating.
  * Both count as weaker evidence, by their chance of guessing.
  */
+const MATH_KEYS = ['²', '³', '√', '∛', '(', ')', '−', '/'];
+
 function easierForm({ item, course, attempt }) {
   if (attempt) return null;
   if (knows(item)) return harderForm(item);
-  if (item.type === 'cloze' && !item.srs) {
+  if (item.type === 'cloze' && !item.srs && !item.math) {
     const others = distractors(course, item, (x) => (x.type === 'cloze' ? x.accept[0] : null), item.accept);
     if (others.length >= 2) return asChoice(item, 'cloze-bank', item.accept[0], others);
   }

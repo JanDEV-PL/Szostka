@@ -1675,3 +1675,9 @@ a.play-game { text-decoration: none; }
 .boss-stage.defeated .boss-svg { animation: boss-ko 0.9s cubic-bezier(.5,-0.4,.8,.6) forwards; }
 @keyframes boss-ko { 20% { scale: 1.2 0.8; filter: brightness(3); } to { scale: 0; rotate: 200deg; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .boss-stage .boss-svg, .arena-slash, .arena-fx > i, .arena-field { animation: none !important; } }
+
+/* Typed algebra: a wider field and the symbols a phone keyboard hides. */
+.cloze-input.math-input { min-width: 10ch; max-width: 100%; font-variant-numeric: tabular-nums; }
+.math-keys { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.math-key { min-width: 48px; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 2px solid var(--border); border-bottom-width: 4px; background: var(--surface); color: var(--text); font: inherit; font-size: 1.15rem; font-weight: 800; cursor: pointer; }
+.math-key:active { transform: translateY(2px); border-bottom-width: 2px; }

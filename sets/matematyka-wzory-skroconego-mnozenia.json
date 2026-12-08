@@ -49,30 +49,24 @@
   ],
   "tasks": [
     {
-      "type": "choice",
-      "q": "(x + 5)² = ?",
-      "options": [
-        "x² + 10x + 25",
-        "x² + 25",
-        "x² + 5x + 25",
-        "x² + 10x + 10"
+      "type": "cloze",
+      "q": "(x + 5)² = ___",
+      "accept": [
+        "x² + 10x + 25"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 1,
       "concept": "Kwadrat sumy i różnicy",
       "explain": "(x + 5)² = x² + 2 · x · 5 + 25.",
       "hint": "Nie zapomnij o podwojonym iloczynie 2ab."
     },
     {
-      "type": "choice",
-      "q": "(3a − 2b)² = ?",
-      "options": [
-        "9a² − 12ab + 4b²",
-        "9a² − 4b²",
-        "9a² − 6ab + 4b²",
-        "3a² − 12ab + 2b²"
+      "type": "cloze",
+      "q": "(3a − 2b)² = ___",
+      "accept": [
+        "9a² − 12ab + 4b²"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 2,
       "concept": "Kwadrat sumy i różnicy",
       "explain": "(3a)² − 2 · 3a · 2b + (2b)² = 9a² − 12ab + 4b².",
@@ -84,6 +78,7 @@
       "accept": [
         "28"
       ],
+      "math": true,
       "difficulty": 2,
       "concept": "Kwadrat sumy i różnicy",
       "explain": "2 · 2x · 7 = 28x.",
@@ -95,6 +90,7 @@
       "accept": [
         "16"
       ],
+      "math": true,
       "difficulty": 1,
       "concept": "Kwadrat sumy i różnicy",
       "explain": "(−4)² = 16.",
@@ -106,21 +102,19 @@
       "accept": [
         "10"
       ],
+      "math": true,
       "difficulty": 2,
       "concept": "Kwadrat sumy i różnicy",
       "explain": "(5 − x)² = 25 − 10x + x².",
       "hint": "2 · 5 · x."
     },
     {
-      "type": "choice",
-      "q": "(−a − 3)² = ?",
-      "options": [
-        "a² + 6a + 9",
-        "a² − 6a + 9",
-        "−a² − 6a − 9",
-        "a² − 9"
+      "type": "cloze",
+      "q": "(−a − 3)² = ___",
+      "accept": [
+        "a² + 6a + 9"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Kwadrat sumy i różnicy",
       "explain": "(−a − 3)² = (a + 3)², bo (−1)² = 1.",
@@ -142,6 +136,7 @@
       "accept": [
         "49"
       ],
+      "math": true,
       "difficulty": 2,
       "concept": "Kwadrat sumy i różnicy",
       "explain": "7² = 49.",
@@ -153,6 +148,7 @@
       "accept": [
         "3"
       ],
+      "math": true,
       "difficulty": 2,
       "concept": "Kwadrat sumy i różnicy",
       "explain": "9 = 3², a 6x = 2 · x · 3.",
@@ -168,30 +164,24 @@
       "hint": "Sprawdź na liczbach: (5 − 2)² i (2 − 5)²."
     },
     {
-      "type": "choice",
-      "q": "(x − 6)(x + 6) = ?",
-      "options": [
-        "x² − 36",
-        "x² + 36",
-        "x² − 12x − 36",
-        "x² − 12"
+      "type": "cloze",
+      "q": "(x − 6)(x + 6) = ___",
+      "accept": [
+        "x² − 36"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 1,
       "concept": "Różnica kwadratów",
       "explain": "Różnica kwadratów: x² − 6².",
       "hint": "Wyrazy środkowe się znoszą."
     },
     {
-      "type": "choice",
-      "q": "Rozłóż na czynniki: 16x² − 9",
-      "options": [
-        "(4x − 3)(4x + 3)",
-        "(4x − 3)²",
-        "(16x − 9)(x + 1)",
-        "(8x − 3)(8x + 3)"
+      "type": "cloze",
+      "q": "Rozłóż na czynniki: 16x² − 9 = ___",
+      "accept": [
+        "(4x − 3)(4x + 3)"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 2,
       "concept": "Różnica kwadratów",
       "explain": "16x² − 9 = (4x)² − 3².",
@@ -203,6 +193,7 @@
       "accept": [
         "2499"
       ],
+      "math": true,
       "difficulty": 2,
       "concept": "Różnica kwadratów",
       "explain": "(50 − 1)(50 + 1) = 2500 − 1 = 2499.",
@@ -214,6 +205,7 @@
       "accept": [
         "10609"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Kwadrat sumy i różnicy",
       "explain": "(100 + 3)² = 10000 + 600 + 9 = 10609.",
@@ -229,60 +221,48 @@
       "hint": "Wymnóż prawą stronę."
     },
     {
-      "type": "choice",
-      "q": "x⁴ − 1 rozkłada się na:",
-      "options": [
-        "(x − 1)(x + 1)(x² + 1)",
-        "(x² − 1)²",
-        "(x − 1)⁴",
-        "(x − 1)(x + 1)(x² − 1)"
+      "type": "cloze",
+      "q": "Rozłóż do końca: x⁴ − 1 = ___",
+      "accept": [
+        "(x − 1)(x + 1)(x² + 1)"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Różnica kwadratów",
       "explain": "x⁴ − 1 = (x² − 1)(x² + 1), a x² − 1 = (x − 1)(x + 1).",
       "hint": "Dwa razy różnica kwadratów."
     },
     {
-      "type": "choice",
-      "q": "(x + 2)³ = ?",
-      "options": [
-        "x³ + 6x² + 12x + 8",
-        "x³ + 8",
-        "x³ + 3x² + 3x + 8",
-        "x³ + 6x² + 6x + 8"
+      "type": "cloze",
+      "q": "(x + 2)³ = ___",
+      "accept": [
+        "x³ + 6x² + 12x + 8"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Sześciany",
       "explain": "x³ + 3 · x² · 2 + 3 · x · 4 + 8.",
       "hint": "Współczynniki 1, 3, 3, 1, a potęgi 2 rosną."
     },
     {
-      "type": "choice",
-      "q": "Rozłóż: x³ − 27",
-      "options": [
-        "(x − 3)(x² + 3x + 9)",
-        "(x − 3)³",
-        "(x − 3)(x² − 3x + 9)",
-        "(x − 3)(x² + 6x + 9)"
+      "type": "cloze",
+      "q": "Rozłóż na czynniki: x³ − 27 = ___",
+      "accept": [
+        "(x − 3)(x² + 3x + 9)"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Sześciany",
       "explain": "a³ − b³ = (a − b)(a² + ab + b²), b = 3.",
       "hint": "W drugim nawiasie ab, nie 2ab, i znak +."
     },
     {
-      "type": "choice",
-      "q": "Rozłóż: 8a³ + 1",
-      "options": [
-        "(2a + 1)(4a² − 2a + 1)",
-        "(2a + 1)³",
-        "(2a + 1)(4a² + 2a + 1)",
-        "(8a + 1)(a² − a + 1)"
+      "type": "cloze",
+      "q": "Rozłóż na czynniki: 8a³ + 1 = ___",
+      "accept": [
+        "(2a + 1)(4a² − 2a + 1)"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Sześciany",
       "explain": "a³ + b³ = (a + b)(a² − ab + b²) dla 2a i 1.",
@@ -294,6 +274,7 @@
       "accept": [
         "3"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Sześciany",
       "explain": "3 · x · 1² = 3x, znak +.",
@@ -305,6 +286,7 @@
       "accept": [
         "5"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Zastosowania",
       "explain": "a² + b² = (a + b)² − 2ab = 9 − 4 = 5.",
@@ -316,36 +298,31 @@
       "accept": [
         "1"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Zastosowania",
       "explain": "(a − b)² = (a + b)² − 4ab = 25 − 24 = 1.",
       "hint": "(a − b)² i (a + b)² różnią się o 4ab."
     },
     {
-      "type": "choice",
-      "q": "Uprość: (x + 3)² − (x − 3)²",
-      "options": [
-        "12x",
-        "0",
-        "18",
-        "2x² + 18"
+      "type": "cloze",
+      "q": "Uprość: (x + 3)² − (x − 3)² = ___",
+      "accept": [
+        "12x"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Zastosowania",
       "explain": "(x² + 6x + 9) − (x² − 6x + 9) = 12x.",
       "hint": "Rozpisz oba kwadraty i odejmij, uważaj na nawias."
     },
     {
-      "type": "choice",
-      "q": "Rozwiąż: x² − 10x + 25 = 0",
-      "options": [
-        "x = 5",
-        "x = 5 lub x = −5",
-        "x = 25",
-        "brak rozwiązań"
+      "type": "cloze",
+      "q": "Rozwiąż: x² − 10x + 25 = 0. x = ___",
+      "accept": [
+        "5"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 2,
       "concept": "Zastosowania",
       "explain": "x² − 10x + 25 = (x − 5)² = 0 → x = 5.",
@@ -383,6 +360,7 @@
       "accept": [
         "7"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(x + 1/x)² = x² + 2 + 1/x² → 9 − 2 = 7.",
@@ -394,6 +372,7 @@
       "accept": [
         "18"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(x + 1/x)³ = x³ + 1/x³ + 3(x + 1/x) → 27 = s + 9 → s = 18.",
@@ -405,6 +384,7 @@
       "accept": [
         "47"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "x² + 1/x² = 7, więc x⁴ + 1/x⁴ = 7² − 2 = 47.",
@@ -416,6 +396,7 @@
       "accept": [
         "6"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(x − 1/x)² = x² − 2 + 1/x² → 4 + 2 = 6.",
@@ -427,6 +408,7 @@
       "accept": [
         "52"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "a³ + b³ = (a + b)³ − 3ab(a + b) = 64 − 12 = 52.",
@@ -438,6 +420,7 @@
       "accept": [
         "194"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "a² + b² = 14, a⁴ + b⁴ = (a² + b²)² − 2(ab)² = 196 − 2 = 194.",
@@ -449,6 +432,7 @@
       "accept": [
         "26"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "a³ − b³ = (a − b)³ + 3ab(a − b) = 8 + 18 = 26.",
@@ -460,6 +444,7 @@
       "accept": [
         "-2"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "a³ + b³ = (a + b)³ − 3ab(a + b) = 1 − 3ab = 7 → ab = −2.",
@@ -471,6 +456,7 @@
       "accept": [
         "14"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(a + b + c)² = a² + b² + c² + 2(ab + bc + ca) → 36 − 22 = 14.",
@@ -482,6 +468,7 @@
       "accept": [
         "4000"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(1001 − 999)(1001 + 999) = 2 · 2000 = 4000.",
@@ -493,6 +480,7 @@
       "accept": [
         "1"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "2023 · 2025 = (2024 − 1)(2024 + 1) = 2024² − 1.",
@@ -504,6 +492,7 @@
       "accept": [
         "970299"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(100 − 1)³ = 1 000 000 − 30 000 + 300 − 1 = 970 299.",
@@ -515,6 +504,7 @@
       "accept": [
         "4"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "x² − 6x + 13 = (x − 3)² + 4 ≥ 4, równość dla x = 3.",
@@ -526,6 +516,7 @@
       "accept": [
         "-1"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(a − 2)² + (b + 3)² = 0 → a = 2, b = −3, a + b = −1.",
@@ -537,6 +528,7 @@
       "accept": [
         "14"
       ],
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(7 + 4√3) + (7 − 4√3) = 14.",
@@ -548,111 +540,91 @@
       "accept": [
         "4"
       ],
+      "math": true,
       "difficulty": 2,
       "concept": "Rozszerzenie ★",
       "explain": "Różnica kwadratów: 7 − 3 = 4.",
       "hint": "(a + b)(a − b) = a² − b²."
     },
     {
-      "type": "choice",
-      "q": "★ Usuń niewymierność z mianownika: 1 / (√3 − √2)",
-      "options": [
-        "√3 + √2",
-        "√3 − √2",
-        "(√3 + √2) / 5",
-        "1 / (√3 + √2)"
+      "type": "cloze",
+      "q": "★ Usuń niewymierność z mianownika: 1 / (√3 − √2) = ___",
+      "accept": [
+        "√3 + √2"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "Mnożymy przez √3 + √2: mianownik 3 − 2 = 1.",
       "hint": "Pomnóż licznik i mianownik przez sprzężenie."
     },
     {
-      "type": "choice",
-      "q": "★ Usuń niewymierność: 2 / (√5 − 1)",
-      "options": [
-        "(√5 + 1) / 2",
-        "√5 + 1",
-        "(√5 − 1) / 2",
-        "2(√5 + 1) / 6"
+      "type": "cloze",
+      "q": "★ Usuń niewymierność: 2 / (√5 − 1) = ___",
+      "accept": [
+        "(√5 + 1) / 2"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "2(√5 + 1) / (5 − 1) = (√5 + 1) / 2.",
       "hint": "Sprzężenie: √5 + 1."
     },
     {
-      "type": "choice",
-      "q": "★★★ Usuń niewymierność: 1 / (∛2 − 1)",
-      "options": [
-        "∛4 + ∛2 + 1",
-        "∛2 + 1",
-        "∛4 − ∛2 + 1",
-        "(∛2 + 1) / 3"
+      "type": "cloze",
+      "q": "★★★ Usuń niewymierność: 1 / (∛2 − 1) = ___",
+      "accept": [
+        "∛4 + ∛2 + 1"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "a³ − b³ = (a − b)(a² + ab + b²) dla a = ∛2, b = 1: (∛2 − 1)(∛4 + ∛2 + 1) = 2 − 1 = 1.",
       "hint": "Przy pierwiastku trzeciego stopnia użyj różnicy sześcianów."
     },
     {
-      "type": "choice",
-      "q": "★★ √(7 + 4√3) = ?",
-      "options": [
-        "2 + √3",
-        "√7 + 2",
-        "1 + 2√3",
-        "√3 + √4√3"
+      "type": "cloze",
+      "q": "★★ √(7 + 4√3) = ___",
+      "accept": [
+        "2 + √3"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(2 + √3)² = 4 + 4√3 + 3 = 7 + 4√3.",
       "hint": "Szukaj (a + b√3)² = a² + 3b² + 2ab√3."
     },
     {
-      "type": "choice",
-      "q": "★★ √(11 − 6√2) = ?",
-      "options": [
-        "3 − √2",
-        "√2 − 3",
-        "3√2 − 1",
-        "√11 − √6"
+      "type": "cloze",
+      "q": "★★ √(11 − 6√2) = ___",
+      "accept": [
+        "3 − √2"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "(3 − √2)² = 9 − 6√2 + 2 = 11 − 6√2, a 3 − √2 > 0.",
       "hint": "Szukaj (a − b√2)², pamiętaj, że pierwiastek jest dodatni."
     },
     {
-      "type": "choice",
-      "q": "★★★ Rozłóż: x⁴ + 4",
-      "options": [
-        "(x² + 2x + 2)(x² − 2x + 2)",
-        "(x² + 2)²",
-        "(x + √2)²(x − √2)²",
-        "nie da się rozłożyć"
+      "type": "cloze",
+      "q": "★★★ Rozłóż: x⁴ + 4 = ___",
+      "accept": [
+        "(x² + 2x + 2)(x² − 2x + 2)"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "x⁴ + 4 = x⁴ + 4x² + 4 − 4x² = (x² + 2)² − (2x)², różnica kwadratów.",
       "hint": "Dodaj i odejmij 4x², żeby dostać pełny kwadrat."
     },
     {
-      "type": "choice",
-      "q": "★★ Rozłóż: x⁶ − 1",
-      "options": [
-        "(x − 1)(x + 1)(x² + x + 1)(x² − x + 1)",
-        "(x³ − 1)²",
-        "(x − 1)⁶",
-        "(x² − 1)(x⁴ + 1)"
+      "type": "cloze",
+      "q": "★★ Rozłóż: x⁶ − 1 = ___",
+      "accept": [
+        "(x − 1)(x + 1)(x² + x + 1)(x² − x + 1)"
       ],
-      "answer": 0,
+      "math": true,
       "difficulty": 3,
       "concept": "Rozszerzenie ★",
       "explain": "x⁶ − 1 = (x³ − 1)(x³ + 1), potem różnica i suma sześcianów.",
