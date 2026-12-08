@@ -398,11 +398,12 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     if (verdict.selfGraded) return next();
     const explain = item.explain ? `<p class="fb-explain">${esc(item.explain)}</p>` : '';
     const note = verdict.note ? `<p class="fb-note">${esc(verdict.note)}</p>` : '';
-    foot.className = `lesson-foot fb ${correct ? 'fb-ok' : 'fb-bad'}`;
+    const soft = !correct && verdict.soft;
+    foot.className = `lesson-foot fb ${correct ? 'fb-ok' : soft ? 'fb-soft' : 'fb-bad'}`;
     foot.innerHTML = `
       <div class="fb-text" role="status">
-        <strong>${!correct ? 'Nie tym razem' : rating < 2 ? (verdict.note ? pickOf(ALMOST) : verdict.helped ? 'Dobrze, z podpowiedzią 💡' : 'Dobrze, ale powoli 🐢') : verdict.note ? 'Dobrze!' : pickOf(PRAISE)}</strong>
-        ${!correct && verdict.solution ? `<p>Poprawnie: <b>${verdict.solution}</b></p>` : ''}
+        <strong>${soft ? 'Połączone! Poćwiczmy jeszcze raz 💪' : !correct ? 'Nie tym razem' : rating < 2 ? (verdict.note ? pickOf(ALMOST) : verdict.helped ? 'Dobrze, z podpowiedzią 💡' : 'Dobrze, ale powoli 🐢') : verdict.note ? 'Dobrze!' : pickOf(PRAISE)}</strong>
+        ${!correct && !soft && verdict.solution ? `<p>Poprawnie: <b>${verdict.solution}</b></p>` : ''}
         ${note}${explain}
       </div>
       ${lastMiss ? '<button class="btn btn-ghost btn-wide btn-mine" data-l="mine">Mam dobrze, uznaj moją odpowiedź</button>' : ''}
@@ -962,8 +963,11 @@ const EXERCISES = {
         check() {
           if (matched < it.pairs.length) return null;
           return {
-            rating: mistakes === 0 ? 2 : mistakes === 1 ? 1 : 0,
-            note: mistakes ? `Pomyłki: ${mistakes}` : '',
+            // Every pair ends up joined, so this is never shown as plain wrong: a few slips
+            // make it "hard", guessing through most pairs brings it back like a miss.
+            rating: mistakes === 0 ? 2 : mistakes < it.pairs.length ? 1 : 0,
+            soft: true,
+            note: mistakes ? `Pomyłki: ${mistakes}${mistakes < it.pairs.length ? '' : ' – zadanie wróci jeszcze w tej lekcji'}` : '',
             solution: it.pairs.map(([a, b]) => `${esc(a)} → ${esc(b)}`).join('<br>'),
           };
         },
