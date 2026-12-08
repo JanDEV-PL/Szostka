@@ -479,13 +479,12 @@ function viewAddTasks(id, kind) {
       </section>
       <section class="card-box step-card">
         <h2><span class="step">3</span> Wczytaj odpowiedź czatu</h2>
-        <p class="muted small">📄 Czat dał plik <b>szostka.json</b>? Pobierz go i stuknij <b>Wczytaj z pliku</b> niżej.<br>
-        📋 Dał bloki kodu? Pod każdym jest przycisk <b>Kopiuj</b>: kopiuj i wklejaj je tu po kolei, każdy wczyta się od razu.</p>
-        <textarea class="paste" rows="7" placeholder='Wklej tutaj blok z odpowiedzi czatu (zaczyna się od { "lessons": … albo { "tasks": …)' aria-label="Odpowiedź czatu"></textarea>
+        <p class="muted small">Pod odpowiedzią czatu stuknij ikonę <b>kopiowania</b> (📋, kopiuje całą wiadomość naraz), wróć tutaj i stuknij <b>Wklej odpowiedź czatu</b>. Wszystkie bloki wczytają się same.</p>
+        <button class="btn btn-primary btn-wide" data-act="clip">📋 Wklej odpowiedź czatu</button>
         <div class="parse-result" aria-live="polite"></div>
-        <button class="btn btn-primary btn-wide" data-act="parse">${lessonsOnly ? 'Wczytaj lekcje' : 'Wczytaj zadania'}</button>
-        <button class="btn btn-ghost btn-wide file-btn" data-act="file">📄 Wczytaj z pliku</button>
-        <p class="muted small">Na Androidzie pewniej: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij <b>Udostępnij → Szóstka</b>.</p>
+        <textarea class="paste" rows="4" placeholder='Albo wklej tutaj ręcznie (przytrzymaj pole → Wklej). Może być cała odpowiedź czatu albo jeden blok.' aria-label="Odpowiedź czatu"></textarea>
+        <button class="btn btn-ghost btn-wide" data-act="parse">${lessonsOnly ? 'Wczytaj lekcje' : 'Wczytaj zadania'}</button>
+        <button class="btn btn-ghost btn-wide file-btn" data-act="file">📄 Czat dał plik? Wczytaj z pliku</button>
         <details class="chat-stuck"><summary>Czat przerwał albo napisał „Napisz DALEJ”?</summary>
           <p class="muted small">Wczytaj to, co już jest, a potem skopiuj prośbę o ciąg dalszy, wklej ją w tej samej rozmowie i wczytaj kolejną część.</p>
           <button class="btn btn-ghost btn-wide" data-act="more">📋 Kopiuj „dalej”</button>
@@ -497,6 +496,20 @@ function viewAddTasks(id, kind) {
     copy: async () => toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.'),
     more: async () => toast((await copyText(CONTINUE_PROMPT)) ? 'Skopiowano! Wklej w tej samej rozmowie z czatem.' : 'Nie udało się skopiować. Napisz czatowi: dalej'),
     parse: () => load($('.paste').value),
+    clip: async () => {
+      let text = '';
+      try {
+        text = await navigator.clipboard.readText();
+      } catch {
+        // No permission or an old browser: the manual field still works.
+      }
+      if (!text.trim()) {
+        $('.paste').focus();
+        return showError('Nie mogę odczytać schowka. Przytrzymaj pole niżej i wybierz „Wklej”.');
+      }
+      $('.paste').value = text;
+      load(text);
+    },
     file: async () => {
       const file = await pickFile();
       if (!file) return;

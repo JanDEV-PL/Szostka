@@ -53,8 +53,8 @@ await welcome(page, 'Ola', 5);
 // The prompt asks for parts.
 await newCourse(page, 'Atom');
 const prompt = await page.textContent('.prompt-preview pre');
-check(/podziel ją na bloki/.test(prompt) && /najwyżej 12 zadań/.test(prompt), 'prompt asks for short parts');
-check(/utwórz plik "szostka.json"/.test(prompt) && /NIE skracaj/.test(prompt) && /Napisz DALEJ/.test(prompt) && !/napisz mniej zadań/.test(prompt), 'prompt asks for a file, never a cut set, and to go on after "dalej"');
+check(/Podziel odpowiedź na bloki/.test(prompt) && /najwyżej 12 zadań/.test(prompt), 'prompt asks for short parts');
+check(/NIE twórz plików/.test(prompt) && /NIE skracaj/.test(prompt) && /Napisz DALEJ/.test(prompt) && !/napisz mniej zadań/.test(prompt), 'prompt forbids files, never a cut set, and to go on after "dalej"');
 
 // Parts pasted one by one load at once.
 for (const [i, part] of parts.entries()) {
@@ -147,6 +147,16 @@ for (const [name, body, why] of [
   const msg = await page.textContent('.parse-result .error');
   check(why.test(msg), `${name || 'empty'}: ${msg}`);
 }
+
+await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+// One tap: the whole chat answer, copied with the chat's own copy button, read from the clipboard.
+await newCourse(page, 'Atom ze schowka');
+await page.evaluate((t) => navigator.clipboard.writeText(t), 'Oto zestaw:\n\n' + parts.join('\n\n'));
+await page.click('[data-act=clip]');
+await page.waitForSelector('.parse-ok');
+await page.waitForTimeout(300);
+const fromClip = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.find((x) => x.topic === 'Atom ze schowka'));
+check(fromClip.items.length === 82 && fromClip.lessons.length === 8, 'the whole answer loads from the clipboard in one tap');
 
 console.log('errors', JSON.stringify(errors));
 await b.close();

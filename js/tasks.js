@@ -42,12 +42,11 @@ const EXAMPLE = `{
 /** What a lesson must hold, the same for the first request and for lessons alone. */
 const LESSON_RULES = '"concept" identyczny jak w zadaniach, "title" (krótki, chwytliwy tytuł), "text" (wyjaśnienie CAŁEGO zagadnienia prostymi zdaniami po polsku, zwykle 6–10 zdań w 2–3 akapitach oddzielonych \\n: co to jest, jak to działa i dlaczego, z nazwami, podziałami i liczbami; najważniejsze słowa w **gwiazdkach**), "points" (3–6 krótkich haseł do zapamiętania, w skrócie, a nie te same zdania co w "text"), "example" (konkretny przykład z życia, wzór albo skojarzenie, którego nie ma w "text"). Lekcja ma zawierać wszystko, o co pytają zadania z tego zagadnienia, a zadania mają sprawdzić całą lekcję.';
 
-const FILE_NAME = 'szostka.json';
-/** What the chat sends back: a file if it can make one, else whole blocks; never a cut set. */
+/** What the chat sends back: whole ```json blocks in the message itself (no files to download); never a cut set. */
 const OUTPUT_RULES = (n) => `- Napisz WSZYSTKIE zadania (około ${n}) i wszystkie lekcje. NIE skracaj, nie pomijaj, nie pisz „…”, „itd.”, „i tak dalej” ani „pozostałe analogicznie”, nie pytaj, czy kontynuować.
-- NAJLEPIEJ: jeśli umiesz tworzyć pliki (np. narzędziem do uruchamiania kodu albo jako plik do pobrania), od razu utwórz plik "${FILE_NAME}" z CAŁYM zestawem jako jeden JSON { "lessons": [...], "tasks": [...] } i w odpowiedzi podaj tylko link do pobrania. Nie wypisuj wtedy JSON-a w wiadomości. Sprawdź, że plik jest poprawnym JSON-em.
-- Jeśli NIE umiesz tworzyć plików: uczeń kopiuje odpowiedź na telefonie, więc podziel ją na bloki \`\`\`json: najpierw { "lessons": [...] } (najwyżej ${PART_LESSONS} lekcje w bloku), potem { "tasks": [...] } po najwyżej ${PART_TASKS} zadań. Każdy blok to osobny, kompletny i poprawny JSON. Poza blokami nie pisz żadnego tekstu.
-- Jeśli w jednej wiadomości zabraknie ci miejsca, NIE zmniejszaj liczby zadań: przerwij po ostatnim pełnym zadaniu (blok albo plik ma być zamknięty i poprawny) i napisz tylko „Napisz DALEJ”. Gdy uczeń napisze „dalej”, kontynuuj od następnego zadania tak samo (kolejny plik "szostka-2.json" albo kolejne bloki), bez powtarzania tego, co już było.`;
+- NIE twórz plików ani linków do pobrania i nie uruchamiaj kodu. Wszystko wypisz w samej wiadomości: uczeń skopiuje całą odpowiedź jednym przyciskiem.
+- Podziel odpowiedź na bloki \`\`\`json: najpierw { "lessons": [...] } (najwyżej ${PART_LESSONS} lekcje w bloku), potem { "tasks": [...] } po najwyżej ${PART_TASKS} zadań. Każdy blok to osobny, kompletny i poprawny JSON. Poza blokami nie pisz żadnego tekstu.
+- Jeśli w jednej wiadomości zabraknie ci miejsca, NIE zmniejszaj liczby zadań: przerwij po ostatnim pełnym zadaniu (blok ma być zamknięty i poprawny) i napisz tylko „Napisz DALEJ”. Gdy uczeń napisze „dalej”, kontynuuj od następnego zadania kolejnymi blokami, bez powtarzania tego, co już było.`;
 
 /** Size of one copyable part of a chatbot answer: short enough for a phone's clipboard. */
 const PART_TASKS = 12;
@@ -126,8 +125,8 @@ Napisz do każdego z tych zagadnień jedną lekcję, którą uczeń przeczyta pr
 - Lekcja z jednego zagadnienia nie powtarza tego, co jest w lekcji innego.
 - Wzory zwykłym tekstem (np. H₂O, a² + b²), bez LaTeX-a. Nie wymyślaj faktów.
 - Napisz lekcje do WSZYSTKICH ${concepts.length} zagadnień: nie skracaj i nie pomijaj żadnego.
-- NAJLEPIEJ: jeśli umiesz tworzyć pliki (np. narzędziem do kodu albo jako plik do pobrania), od razu utwórz plik "${FILE_NAME}" z całością jako jeden JSON i podaj tylko link do pobrania.
-- Jeśli nie umiesz tworzyć plików: podziel lekcje na bloki \`\`\`json po najwyżej ${PART_LESSONS}, każdy jako osobny, kompletny JSON w tym samym formacie. Gdy skończy ci się miejsce, przerwij po pełnej lekcji, napisz „Napisz DALEJ” i po słowie „dalej” pisz następne. Poza plikiem albo blokami nie pisz nic.
+- NIE twórz plików ani linków do pobrania: wszystko wypisz w samej wiadomości.
+- Podziel lekcje na bloki \`\`\`json po najwyżej ${PART_LESSONS}, każdy jako osobny, kompletny JSON w tym samym formacie. Gdy skończy ci się miejsce, przerwij po pełnej lekcji, napisz „Napisz DALEJ” i po słowie „dalej” pisz następne. Poza blokami nie pisz nic.
 
 Format:
 { "lessons": [ { "concept": "...", "title": "...", "text": "...", "points": ["...", "..."], "example": "..." } ] }`;
