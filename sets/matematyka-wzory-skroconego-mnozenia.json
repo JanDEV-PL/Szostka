@@ -1,6 +1,6 @@
 {
   "subject": "Matematyka",
-  "topic": "Wzory skróconego mnożenia",
+  "topic": "Wzory skróconego mnożenia (rozszerzenie ★)",
   "lessons": [
     {
       "concept": "Kwadrat sumy i różnicy",
@@ -34,6 +34,17 @@
         "W sumie/różnicy sześcianów w drugim nawiasie jest „niepełny kwadrat”: ab, nie 2ab."
       ],
       "example": "x³ − 8 = (x − 2)(x² + 2x + 4)."
+    },
+    {
+      "concept": "Rozszerzenie ★",
+      "title": "Rozszerzenie ★: triki ze wzorami",
+      "text": "**Symetryczne wyrażenia**: znając a + b i ab, policzysz wszystko:\n**a² + b² = (a + b)² − 2ab**, **a³ + b³ = (a + b)³ − 3ab(a + b)**.\nTo samo dla x + 1/x: **x² + 1/x² = (x + 1/x)² − 2**.\n**(a + b + c)² = a² + b² + c² + 2ab + 2bc + 2ca**.\n**Usuwanie niewymierności**: mnóż przez „sprzężenie”: (√a − √b)(√a + √b) = a − b. Przy pierwiastkach trzeciego stopnia użyj a³ − b³.\n**Pierwiastki zagnieżdżone**: √(7 + 4√3) = 2 + √3, bo (2 + √3)² = 7 + 4√3.\n**Uzupełnianie do kwadratu** daje minimum i rozwiązuje równania typu „suma kwadratów = 0”.",
+      "points": [
+        "Suma kwadratów liczb rzeczywistych = 0 ⇔ każdy jest 0.",
+        "a² + b² ≥ 2ab, bo (a − b)² ≥ 0.",
+        "x⁴ + 4 = (x² + 2)² − (2x)²: różnica kwadratów po dodaniu i odjęciu."
+      ],
+      "example": "a + b = 4, ab = 1: a² + b² = 16 − 2 = 14, a³ + b³ = 64 − 12 = 52."
     }
   ],
   "tasks": [
@@ -365,6 +376,315 @@
       "concept": "Zastosowania",
       "explain": "Podstawowe wzory skróconego mnożenia.",
       "hint": "Kwadraty mają trzy wyrazy, różnica kwadratów dwa."
+    },
+    {
+      "type": "cloze",
+      "q": "★ x + 1/x = 3. Wtedy x² + 1/x² = ___",
+      "accept": [
+        "7"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(x + 1/x)² = x² + 2 + 1/x² → 9 − 2 = 7.",
+      "hint": "Podnieś x + 1/x do kwadratu. Iloczyn x · 1/x = 1."
+    },
+    {
+      "type": "cloze",
+      "q": "★★ x + 1/x = 3. Wtedy x³ + 1/x³ = ___",
+      "accept": [
+        "18"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(x + 1/x)³ = x³ + 1/x³ + 3(x + 1/x) → 27 = s + 9 → s = 18.",
+      "hint": "Rozwiń (x + 1/x)³ i zauważ, że środkowe wyrazy to 3(x + 1/x)."
+    },
+    {
+      "type": "cloze",
+      "q": "★★ x + 1/x = 3. Wtedy x⁴ + 1/x⁴ = ___",
+      "accept": [
+        "47"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "x² + 1/x² = 7, więc x⁴ + 1/x⁴ = 7² − 2 = 47.",
+      "hint": "Najpierw policz x² + 1/x², potem znów podnieś do kwadratu."
+    },
+    {
+      "type": "cloze",
+      "q": "★ x − 1/x = 2. Wtedy x² + 1/x² = ___",
+      "accept": [
+        "6"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(x − 1/x)² = x² − 2 + 1/x² → 4 + 2 = 6.",
+      "hint": "Tu w kwadracie różnicy jest −2."
+    },
+    {
+      "type": "cloze",
+      "q": "★ a + b = 4, ab = 1. Wtedy a³ + b³ = ___",
+      "accept": [
+        "52"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "a³ + b³ = (a + b)³ − 3ab(a + b) = 64 − 12 = 52.",
+      "hint": "Rozwiń (a + b)³ i wyłącz 3ab."
+    },
+    {
+      "type": "cloze",
+      "q": "★★ a + b = 4, ab = 1. Wtedy a⁴ + b⁴ = ___",
+      "accept": [
+        "194"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "a² + b² = 14, a⁴ + b⁴ = (a² + b²)² − 2(ab)² = 196 − 2 = 194.",
+      "hint": "Policz a² + b², potem podnieś do kwadratu."
+    },
+    {
+      "type": "cloze",
+      "q": "★★ a − b = 2, ab = 3. Wtedy a³ − b³ = ___",
+      "accept": [
+        "26"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "a³ − b³ = (a − b)³ + 3ab(a − b) = 8 + 18 = 26.",
+      "hint": "Rozwiń (a − b)³ = a³ − 3a²b + 3ab² − b³."
+    },
+    {
+      "type": "cloze",
+      "q": "★★ a + b = 1 i a³ + b³ = 7. Wtedy ab = ___",
+      "accept": [
+        "-2"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "a³ + b³ = (a + b)³ − 3ab(a + b) = 1 − 3ab = 7 → ab = −2.",
+      "hint": "Wyraź a³ + b³ przez a + b i ab."
+    },
+    {
+      "type": "cloze",
+      "q": "★ a + b + c = 6, ab + bc + ca = 11. Wtedy a² + b² + c² = ___",
+      "accept": [
+        "14"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(a + b + c)² = a² + b² + c² + 2(ab + bc + ca) → 36 − 22 = 14.",
+      "hint": "Rozwiń kwadrat sumy trzech wyrazów."
+    },
+    {
+      "type": "cloze",
+      "q": "★ 1001² − 999² = ___",
+      "accept": [
+        "4000"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(1001 − 999)(1001 + 999) = 2 · 2000 = 4000.",
+      "hint": "Różnica kwadratów."
+    },
+    {
+      "type": "cloze",
+      "q": "★ 2024² − 2023 · 2025 = ___",
+      "accept": [
+        "1"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "2023 · 2025 = (2024 − 1)(2024 + 1) = 2024² − 1.",
+      "hint": "Zapisz 2023 i 2025 przez 2024."
+    },
+    {
+      "type": "cloze",
+      "q": "★★ 99³ = ___",
+      "accept": [
+        "970299"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(100 − 1)³ = 1 000 000 − 30 000 + 300 − 1 = 970 299.",
+      "hint": "(100 − 1)³ ze wzoru na sześcian różnicy."
+    },
+    {
+      "type": "cloze",
+      "q": "★ Najmniejsza wartość wyrażenia x² − 6x + 13 to ___",
+      "accept": [
+        "4"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "x² − 6x + 13 = (x − 3)² + 4 ≥ 4, równość dla x = 3.",
+      "hint": "Uzupełnij do pełnego kwadratu."
+    },
+    {
+      "type": "cloze",
+      "q": "★★ a² + b² − 4a + 6b + 13 = 0 (a, b rzeczywiste). Wtedy a + b = ___",
+      "accept": [
+        "-1"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(a − 2)² + (b + 3)² = 0 → a = 2, b = −3, a + b = −1.",
+      "hint": "Pogrupuj i uzupełnij oba do kwadratu. 13 = 4 + 9."
+    },
+    {
+      "type": "cloze",
+      "q": "★ (2 + √3)² + (2 − √3)² = ___",
+      "accept": [
+        "14"
+      ],
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(7 + 4√3) + (7 − 4√3) = 14.",
+      "hint": "Wyrazy z √3 się zniosą."
+    },
+    {
+      "type": "cloze",
+      "q": "(√7 + √3)(√7 − √3) = ___",
+      "accept": [
+        "4"
+      ],
+      "difficulty": 2,
+      "concept": "Rozszerzenie ★",
+      "explain": "Różnica kwadratów: 7 − 3 = 4.",
+      "hint": "(a + b)(a − b) = a² − b²."
+    },
+    {
+      "type": "choice",
+      "q": "★ Usuń niewymierność z mianownika: 1 / (√3 − √2)",
+      "options": [
+        "√3 + √2",
+        "√3 − √2",
+        "(√3 + √2) / 5",
+        "1 / (√3 + √2)"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "Mnożymy przez √3 + √2: mianownik 3 − 2 = 1.",
+      "hint": "Pomnóż licznik i mianownik przez sprzężenie."
+    },
+    {
+      "type": "choice",
+      "q": "★ Usuń niewymierność: 2 / (√5 − 1)",
+      "options": [
+        "(√5 + 1) / 2",
+        "√5 + 1",
+        "(√5 − 1) / 2",
+        "2(√5 + 1) / 6"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "2(√5 + 1) / (5 − 1) = (√5 + 1) / 2.",
+      "hint": "Sprzężenie: √5 + 1."
+    },
+    {
+      "type": "choice",
+      "q": "★★★ Usuń niewymierność: 1 / (∛2 − 1)",
+      "options": [
+        "∛4 + ∛2 + 1",
+        "∛2 + 1",
+        "∛4 − ∛2 + 1",
+        "(∛2 + 1) / 3"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "a³ − b³ = (a − b)(a² + ab + b²) dla a = ∛2, b = 1: (∛2 − 1)(∛4 + ∛2 + 1) = 2 − 1 = 1.",
+      "hint": "Przy pierwiastku trzeciego stopnia użyj różnicy sześcianów."
+    },
+    {
+      "type": "choice",
+      "q": "★★ √(7 + 4√3) = ?",
+      "options": [
+        "2 + √3",
+        "√7 + 2",
+        "1 + 2√3",
+        "√3 + √4√3"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(2 + √3)² = 4 + 4√3 + 3 = 7 + 4√3.",
+      "hint": "Szukaj (a + b√3)² = a² + 3b² + 2ab√3."
+    },
+    {
+      "type": "choice",
+      "q": "★★ √(11 − 6√2) = ?",
+      "options": [
+        "3 − √2",
+        "√2 − 3",
+        "3√2 − 1",
+        "√11 − √6"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "(3 − √2)² = 9 − 6√2 + 2 = 11 − 6√2, a 3 − √2 > 0.",
+      "hint": "Szukaj (a − b√2)², pamiętaj, że pierwiastek jest dodatni."
+    },
+    {
+      "type": "choice",
+      "q": "★★★ Rozłóż: x⁴ + 4",
+      "options": [
+        "(x² + 2x + 2)(x² − 2x + 2)",
+        "(x² + 2)²",
+        "(x + √2)²(x − √2)²",
+        "nie da się rozłożyć"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "x⁴ + 4 = x⁴ + 4x² + 4 − 4x² = (x² + 2)² − (2x)², różnica kwadratów.",
+      "hint": "Dodaj i odejmij 4x², żeby dostać pełny kwadrat."
+    },
+    {
+      "type": "choice",
+      "q": "★★ Rozłóż: x⁶ − 1",
+      "options": [
+        "(x − 1)(x + 1)(x² + x + 1)(x² − x + 1)",
+        "(x³ − 1)²",
+        "(x − 1)⁶",
+        "(x² − 1)(x⁴ + 1)"
+      ],
+      "answer": 0,
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "x⁶ − 1 = (x³ − 1)(x³ + 1), potem różnica i suma sześcianów.",
+      "hint": "Zacznij od różnicy kwadratów: x⁶ = (x³)²."
+    },
+    {
+      "type": "truefalse",
+      "q": "★ Dla wszystkich liczb rzeczywistych a, b zachodzi a² + b² ≥ 2ab.",
+      "answer": true,
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "a² + b² − 2ab = (a − b)² ≥ 0.",
+      "hint": "Przenieś 2ab na lewo i zwiń do kwadratu."
+    },
+    {
+      "type": "truefalse",
+      "q": "★★ Dla a, b > 0 zachodzi a³ + b³ ≥ ab(a + b).",
+      "answer": true,
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "a³ + b³ − ab(a + b) = (a + b)(a² − 2ab + b²) = (a + b)(a − b)² ≥ 0.",
+      "hint": "Rozłóż a³ + b³ i wyłącz (a + b)."
+    },
+    {
+      "type": "error",
+      "q": "a³ + b³ = (a + b)(a² + 2ab + b²)",
+      "wrong": "+ 2ab +",
+      "fix": "− ab +",
+      "difficulty": 3,
+      "concept": "Rozszerzenie ★",
+      "explain": "a³ + b³ = (a + b)(a² − ab + b²): „niepełny kwadrat” z minusem.",
+      "hint": "Wymnóż i sprawdź, czy wyrazy środkowe się znoszą."
     }
   ]
 }

@@ -45,8 +45,11 @@
   {
     "name": "matematyka-wzory-skroconego-mnozenia",
     "subject": "Matematyka",
-    "topic": "Wzory skróconego mnożenia",
-    "tasks": 25,
-    "lessons": 3
+    "topic": "Wzory skróconego mnożenia (rozszerzenie ★)",
+    "tasks": 51,
+    "lessons": 4,
+    "aliases": [
+      "Wzory skróconego mnożenia"
+    ]
   }
 ]
