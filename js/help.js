@@ -12,8 +12,8 @@ const TOPICS = {
       ['Dodaj sprawdzian', 'Na ekranie głównym stuknij <b>Dodaj sprawdzian</b>. Wpisz <b>Przedmiot</b>, <b>Temat / zakres</b> (dokładnie, np. „Dział 2: cząsteczkowa budowa materii”), <b>datę</b> i ocenę, na którą celujesz. Stuknij <b>Dalej</b>.', 'form'],
       ['Skopiuj polecenie', 'Stuknij <b>📋 Kopiuj polecenie</b>. Jest już dopasowane do tematu i oceny: czat wie, ile zadań napisać i jakich.', 'copy'],
       ['Wyślij je do czatu z notatkami', 'Stuknij <b>ChatGPT</b>, <b>Claude</b> albo <b>Gemini</b>. Wklej polecenie, a w miejscu <b>[WKLEJ TUTAJ…]</b> wpisz notatki albo dołącz zdjęcia zeszytu lub podręcznika (spinacz 📎). Wyślij.', 'chat'],
-      ['Skopiuj całą odpowiedź', 'Czat napisze bloki kodu. Nie kopiuj ich po kolei: pod całą wiadomością stuknij ikonę <b>kopiowania</b> 📋, skopiuje wszystko naraz.', 'file'],
-      ['Wczytaj w Szóstce', 'Wróć do Szóstki i stuknij <b>📋 Wklej odpowiedź czatu</b>. Wszystkie bloki wczytają się same. Telefon może zapytać o dostęp do schowka: zezwól.', 'load'],
+      ['Skopiuj część', 'Czat wyśle wszystko w kilku krótkich częściach, bo długa wiadomość nie mieści się w schowku. Pod częścią stuknij ikonę <b>kopiowania</b> 📋.', 'file'],
+      ['Wczytaj i poproś o dalej', 'W Szóstce stuknij <b>📋 Wklej odpowiedź czatu</b>. Szóstka pokaże „Część 1 z 6” i sama skopiuje „dalej”: wklej je w czacie, wyślij i powtarzaj do ostatniej części. Telefon może zapytać o dostęp do schowka: zezwól.', 'load'],
       ['Ucz się!', 'Zobaczysz <b>✅ Dodano … zadań</b>. Stuknij <b>Gotowe, przejdź do sprawdzianu</b>, a potem <b>▶ Ucz się</b>. Plan na każdy dzień ułoży się sam.', 'go'],
     ],
     tips: [

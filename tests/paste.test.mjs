@@ -53,8 +53,8 @@ await welcome(page, 'Ola', 5);
 // The prompt asks for parts.
 await newCourse(page, 'Atom');
 const prompt = await page.textContent('.prompt-preview pre');
-check(/Podziel odpowiedź na bloki/.test(prompt) && /najwyżej 12 zadań/.test(prompt), 'prompt asks for short parts');
-check(/NIE twórz plików/.test(prompt) && /NIE skracaj/.test(prompt) && /Napisz DALEJ/.test(prompt) && !/napisz mniej zadań/.test(prompt), 'prompt forbids files, never a cut set, and to go on after "dalej"');
+check(/najwyżej 4,/.test(prompt) && /zadania po najwyżej 12/.test(prompt), 'prompt asks for short parts');
+check(/NIE twórz plików/.test(prompt) && /KILKU KRÓTKICH WIADOMOŚCIACH/.test(prompt) && /"parts": N/.test(prompt) && /NIE skracaj/.test(prompt) && /Napisz DALEJ/.test(prompt) && !/napisz mniej zadań/.test(prompt), 'prompt forbids files, never a cut set, and to go on after "dalej"');
 
 // Parts pasted one by one load at once.
 for (const [i, part] of parts.entries()) {
@@ -157,6 +157,27 @@ await page.waitForSelector('.parse-ok');
 await page.waitForTimeout(300);
 const fromClip = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.find((x) => x.topic === 'Atom ze schowka'));
 check(fromClip.items.length === 82 && fromClip.lessons.length === 8, 'the whole answer loads from the clipboard in one tap');
+
+// The answer as separate short messages, numbered: the app counts them and copies "dalej".
+await newCourse(page, 'Atom w częściach');
+const numbered = [
+  { part: 1, parts: 3, lessons: set.lessons.slice(0, 4) },
+  { part: 2, parts: 3, tasks: set.tasks.slice(0, 12) },
+  { part: 3, parts: 3, tasks: set.tasks.slice(12, 24) },
+].map((p) => block(p) + (p.part < 3 ? '\n\nNapisz DALEJ' : '\n\nKONIEC'));
+const tapPaste = async (text) => {
+  await page.evaluate((t) => navigator.clipboard.writeText(t), text);
+  await page.click('[data-act=clip]');
+  await page.waitForTimeout(400);
+  return page.textContent('.parse-result');
+};
+check(/Część 1 z 3/.test(await tapPaste(numbered[0])), 'part 1 of 3 is counted');
+check(/^Dalej\./.test(await page.evaluate(() => navigator.clipboard.readText())), '"dalej" waits in the clipboard for the chat');
+check(/Brakuje części: 2/.test(await tapPaste(numbered[2])), 'a skipped part is named');
+check(/Wszystkie 3 części wczytane/.test(await tapPaste(numbered[1])), 'all parts in, the set is done');
+await page.waitForTimeout(300);
+const inParts = await page.evaluate(() => JSON.parse(localStorage.getItem('szostka.state.v1')).courses.find((x) => x.topic === 'Atom w częściach'));
+check(inParts.items.length === 24 && inParts.lessons.length === 4, 'every part landed in the set');
 
 console.log('errors', JSON.stringify(errors));
 await b.close();

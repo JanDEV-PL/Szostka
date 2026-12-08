@@ -43,10 +43,17 @@ const EXAMPLE = `{
 const LESSON_RULES = '"concept" identyczny jak w zadaniach, "title" (krótki, chwytliwy tytuł), "text" (wyjaśnienie CAŁEGO zagadnienia prostymi zdaniami po polsku, zwykle 6–10 zdań w 2–3 akapitach oddzielonych \\n: co to jest, jak to działa i dlaczego, z nazwami, podziałami i liczbami; najważniejsze słowa w **gwiazdkach**), "points" (3–6 krótkich haseł do zapamiętania, w skrócie, a nie te same zdania co w "text"), "example" (konkretny przykład z życia, wzór albo skojarzenie, którego nie ma w "text"). Lekcja ma zawierać wszystko, o co pytają zadania z tego zagadnienia, a zadania mają sprawdzić całą lekcję.';
 
 /** What the chat sends back: whole ```json blocks in the message itself (no files to download); never a cut set. */
-const OUTPUT_RULES = (n) => `- Napisz WSZYSTKIE zadania (około ${n}) i wszystkie lekcje. NIE skracaj, nie pomijaj, nie pisz „…”, „itd.”, „i tak dalej” ani „pozostałe analogicznie”, nie pytaj, czy kontynuować.
-- NIE twórz plików ani linków do pobrania i nie uruchamiaj kodu. Wszystko wypisz w samej wiadomości: uczeń skopiuje całą odpowiedź jednym przyciskiem.
-- Podziel odpowiedź na bloki \`\`\`json: najpierw { "lessons": [...] } (najwyżej ${PART_LESSONS} lekcje w bloku), potem { "tasks": [...] } po najwyżej ${PART_TASKS} zadań. Każdy blok to osobny, kompletny i poprawny JSON. Poza blokami nie pisz żadnego tekstu.
-- Jeśli w jednej wiadomości zabraknie ci miejsca, NIE zmniejszaj liczby zadań: przerwij po ostatnim pełnym zadaniu (blok ma być zamknięty i poprawny) i napisz tylko „Napisz DALEJ”. Gdy uczeń napisze „dalej”, kontynuuj od następnego zadania kolejnymi blokami, bez powtarzania tego, co już było.`;
+const OUTPUT_RULES = (n) => `- Napisz WSZYSTKIE zadania (około ${n}) i wszystkie lekcje. NIE skracaj, nie pomijaj, nie pisz „…”, „itd.”, „i tak dalej” ani „pozostałe analogicznie”, nie pytaj o nic.
+${PARTS_RULES('najpierw lekcje po najwyżej ' + PART_LESSONS + ', potem zadania po najwyżej ' + PART_TASKS, '{ "part": 1, "parts": N, "lessons": [...] } albo { "part": 2, "parts": N, "tasks": [...] }')}`;
+
+/**
+ * The answer comes in short messages, one ```json block each, sent one at a time: a phone's
+ * clipboard cannot hold a long answer, and no file has to be downloaded.
+ */
+const PARTS_RULES = (split, shape) => `- NIE twórz plików ani linków do pobrania i nie uruchamiaj kodu.
+- Uczeń kopiuje odpowiedzi na telefonie, a schowek nie mieści długich wiadomości. Dlatego wysyłaj całość w KILKU KRÓTKICH WIADOMOŚCIACH: ${split} w jednej wiadomości. Najpierw policz, ile będzie części (N).
+- Każda wiadomość to dokładnie jeden kompletny, poprawny blok \`\`\`json: ${shape}. Pod blokiem napisz tylko „Napisz DALEJ” (a pod ostatnią częścią „KONIEC”), nic więcej.
+- Po każdej części zatrzymaj się. Gdy uczeń napisze „dalej”, wyślij następną część, bez powtarzania tego, co już było. Nie zmniejszaj liczby zadań, żeby było mniej części.`;
 
 /** Size of one copyable part of a chatbot answer: short enough for a phone's clipboard. */
 const PART_TASKS = 12;
@@ -125,11 +132,10 @@ Napisz do każdego z tych zagadnień jedną lekcję, którą uczeń przeczyta pr
 - Lekcja z jednego zagadnienia nie powtarza tego, co jest w lekcji innego.
 - Wzory zwykłym tekstem (np. H₂O, a² + b²), bez LaTeX-a. Nie wymyślaj faktów.
 - Napisz lekcje do WSZYSTKICH ${concepts.length} zagadnień: nie skracaj i nie pomijaj żadnego.
-- NIE twórz plików ani linków do pobrania: wszystko wypisz w samej wiadomości.
-- Podziel lekcje na bloki \`\`\`json po najwyżej ${PART_LESSONS}, każdy jako osobny, kompletny JSON w tym samym formacie. Gdy skończy ci się miejsce, przerwij po pełnej lekcji, napisz „Napisz DALEJ” i po słowie „dalej” pisz następne. Poza blokami nie pisz nic.
+${PARTS_RULES('najwyżej ' + PART_LESSONS + ' lekcje', '{ "part": 1, "parts": N, "lessons": [...] }')}
 
-Format:
-{ "lessons": [ { "concept": "...", "title": "...", "text": "...", "points": ["...", "..."], "example": "..." } ] }`;
+Format jednej części:
+{ "part": 1, "parts": N, "lessons": [ { "concept": "...", "title": "...", "text": "...", "points": ["...", "..."], "example": "..." } ] }`;
 }
 
 // ---------------------------------------------------------------------------
@@ -348,7 +354,8 @@ export function parseTasks(text) {
       out.tasks.push(...r.tasks);
       out.lessons.push(...r.lessons);
       out.errors.push(...r.errors.map((e) => `część ${n + 1}, ${e}`));
-      for (const [k, v] of Object.entries(r.meta)) if (v && !out.meta[k]) out.meta[k] = v;
+      for (const [k, v] of Object.entries(r.meta)) if (v && (!out.meta[k] || (k === 'part' && v > out.meta[k]))) out.meta[k] = v;
+      if (r.meta.part) (out.meta.partsSeen ??= []).push(r.meta.part);
       out.truncated ||= r.truncated;
     } catch (err) {
       firstError ??= err;
@@ -387,6 +394,9 @@ function topLevelValues(text) {
   return out;
 }
 
+/** "3", 3 or "3/8" as 3; anything else as 0. */
+const partNo = (v) => Math.min(Math.max(parseInt(v, 10) || 0, 0), 99);
+
 /** [{ lessons }, { tasks }, …]: a list of parts rather than a list of tasks. */
 const isPartList = (data) => Array.isArray(data) && data.length > 0
   && data.every((x) => x && typeof x === 'object' && !Array.isArray(x) && !x.type && (Array.isArray(x.tasks) || Array.isArray(x.lessons)));
@@ -422,6 +432,8 @@ function parseOne(text) {
     subject: str(data.subject),
     topic: str(data.topic),
     testDate: /^\d{4}-\d{2}-\d{2}$/.test(str(data.testDate)) ? str(data.testDate) : '',
+    part: partNo(data.part),
+    parts: partNo(data.parts),
   };
   return { tasks, lessons, errors, meta, truncated: Boolean(data.truncated) };
 }

@@ -448,7 +448,7 @@ async function showReadySets() {
 // Adding tasks: prompt -> chatbot -> paste back
 
 /** What to tell a chat that stopped half way. */
-const CONTINUE_PROMPT = 'Dalej. Kontynuuj dokładnie od następnego zadania, w tym samym formacie (kolejny plik albo kolejne bloki ```json), bez powtarzania tego, co już było i bez skracania. Gdy skończysz wszystko, napisz KONIEC.';
+const CONTINUE_PROMPT = 'Dalej. Wyślij następną część w tym samym formacie (jeden blok ```json z "part" i "parts"), bez powtarzania tego, co już było i bez skracania.';
 
 function viewAddTasks(id, kind) {
   const c = getCourse(id);
@@ -479,7 +479,7 @@ function viewAddTasks(id, kind) {
       </section>
       <section class="card-box step-card">
         <h2><span class="step">3</span> Wczytaj odpowiedź czatu</h2>
-        <p class="muted small">Pod odpowiedzią czatu stuknij ikonę <b>kopiowania</b> (📋, kopiuje całą wiadomość naraz), wróć tutaj i stuknij <b>Wklej odpowiedź czatu</b>. Wszystkie bloki wczytają się same.</p>
+        <p class="muted small">Czat wyśle wszystko w kilku krótkich częściach, żeby zmieściły się w schowku. Pod każdą stuknij ikonę <b>kopiowania</b> 📋, wróć tu i stuknij <b>Wklej odpowiedź czatu</b>. Szóstka od razu skopiuje „dalej”: wklej je w czacie i powtarzaj, aż wszystkie części będą wczytane.</p>
         <button class="btn btn-primary btn-wide" data-act="clip">📋 Wklej odpowiedź czatu</button>
         <div class="parse-result" aria-live="polite"></div>
         <textarea class="paste" rows="4" placeholder='Albo wklej tutaj ręcznie (przytrzymaj pole → Wklej). Może być cała odpowiedź czatu albo jeden blok.' aria-label="Odpowiedź czatu"></textarea>
@@ -526,18 +526,20 @@ function viewAddTasks(id, kind) {
   $('.paste').addEventListener('paste', () => setTimeout(() => load($('.paste').value), 0));
 
   let partsLoaded = 0;
+  let partsTotal = 0;
+  const partsSeen = new Set();
   function showError(message) {
     $('.parse-result').innerHTML = `<p class="error">${esc(message)}</p>${partsLoaded ? doneButton() : ''}`;
     reveal();
   }
   // After a file picker or a paste the result may be off screen.
   const reveal = () => $('.parse-result').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  const doneButton = () => `<button class="btn btn-primary btn-wide" data-act="done">Gotowe, przejdź do sprawdzianu →</button>`;
+  const doneButton = (main = true) => `<button class="btn ${main ? 'btn-primary' : 'btn-ghost'} btn-wide" data-act="done">${main ? 'Gotowe, przejdź do sprawdzianu →' : 'Wystarczy, przejdź do sprawdzianu'}</button>`;
 
   function load(text) {
     if (!text.trim()) return;
     try {
-      const { tasks, lessons, errors, truncated } = parseTasks(text);
+      const { tasks, lessons, errors, truncated, meta } = parseTasks(text);
       if (!tasks.length && !lessons.length) throw new Error(`Nic tu nie jest poprawne. ${errors.slice(0, 3).join('; ')}`);
       const added = addItems(c.id, tasks);
       const learned = lessons.length ? addLessons(c.id, lessons) : 0;
@@ -549,6 +551,23 @@ function viewAddTasks(id, kind) {
       const course = getCourse(c.id);
       const total = `${course.items.length} ${plural(course.items.length, 'zadanie', 'zadania', 'zadań')}, ${(course.lessons || []).length} ${plural((course.lessons || []).length, 'lekcja', 'lekcje', 'lekcji')}`;
       $('.paste').value = '';
+      for (const p of meta.partsSeen ?? (meta.part ? [meta.part] : [])) partsSeen.add(p);
+      if (meta.parts) partsTotal = meta.parts;
+      const missing = Array.from({ length: partsTotal }, (_, i) => i + 1).filter((p) => !partsSeen.has(p));
+      // An answer without part numbers (an old prompt, a file) is treated as whole.
+      const finished = !partsTotal || !missing.length;
+      let progress;
+      if (!partsTotal) {
+        progress = '<p class="muted small">Jest jeszcze coś w czacie? Skopiuj to i wklej tak samo.</p>';
+      } else if (finished) {
+        progress = `<p><b>🎉 Wszystkie ${partsTotal} części wczytane.</b></p>`;
+      } else if (missing[0] > meta.part) {
+        progress = `<p><b>Część ${meta.part} z ${partsTotal}.</b> „Dalej” jest już w schowku: wklej je w czacie, wyślij, skopiuj nową odpowiedź i stuknij <b>Wklej odpowiedź czatu</b>.</p>
+          <button class="btn btn-ghost btn-wide" data-act="more">📋 Kopiuj „dalej” jeszcze raz</button>`;
+        copyText(CONTINUE_PROMPT);
+      } else {
+        progress = `<p><b>Brakuje części: ${missing.join(', ')}.</b> Napisz czatowi: „wyślij jeszcze raz część ${missing[0]}” i wczytaj ją tak samo.</p>`;
+      }
       // From now on "done" is the main way forward.
       $('[data-act=parse]').classList.replace('btn-primary', 'btn-ghost');
       $('.parse-result').innerHTML = `
@@ -556,9 +575,9 @@ function viewAddTasks(id, kind) {
           <p><b>✅ Dodano ${got.join(' i ') || 'nic nowego (to już było)'}</b>${errors.length ? `, pominięto ${errors.length} ${plural(errors.length, 'błędne', 'błędne', 'błędnych')}` : ''}.</p>
           <p class="muted small">Razem w sprawdzianie: ${total}.${truncated ? ' Ta część była ucięta: poproś czat, żeby ją dokończył.' : ''}</p>
           ${truncated ? '<button class="btn btn-ghost btn-wide" data-act="more">📋 Kopiuj prośbę o dokończenie</button>' : ''}
-          <p class="muted small">Jest kolejny blok? Skopiuj go i wklej wyżej.</p>
+          ${progress}
         </div>
-        ${doneButton()}`;
+        ${doneButton(finished)}`;
       reveal();
     } catch (err) {
       showError(err.message);
@@ -570,7 +589,7 @@ function viewAddTasks(id, kind) {
     pendingShared = null;
     load(text);
   } else if (filePickLost()) {
-    showError('Android zamknął Szóstkę, kiedy wybierałeś plik, więc plik nie dotarł. Zrób tak: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij Udostępnij i wybierz Szóstkę. Możesz też kopiować i wklejać bloki z czatu po kolei.');
+    showError('Android zamknął Szóstkę w trakcie wybierania pliku, więc plik nie dotarł. Zrób tak: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij Udostępnij i wybierz Szóstkę. Możesz też kopiować i wklejać bloki z czatu po kolei.');
   }
 }
 

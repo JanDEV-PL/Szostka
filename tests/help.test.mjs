@@ -35,7 +35,7 @@ const prompt = await page.textContent('.prompt-preview pre');
 check(/NIE twórz plików/.test(prompt) && /NIE skracaj/.test(prompt) && !/napisz mniej zadań/.test(prompt), 'the prompt asks for blocks in the message and a whole set');
 await page.click('.chat-stuck summary');
 await page.click('[data-act=more]');
-check(/^Dalej\. Kontynuuj/.test(await page.evaluate(() => navigator.clipboard.readText())), '"dalej" is copied for the chat');
+check(/^Dalej\. Wyślij następną część/.test(await page.evaluate(() => navigator.clipboard.readText())), '"dalej" is copied for the chat');
 console.log('errors', JSON.stringify(errors));
 await b.close();
 if (errors.length) process.exit(1);
