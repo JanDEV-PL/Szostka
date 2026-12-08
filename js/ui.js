@@ -117,10 +117,15 @@ export function go(hash, { replace = false } = {}) {
 }
 
 /** Replaces the page and its action handlers (data-act="name:arg" / data-form="name"). */
+let shownHash = null;
 export function render(html, acts = {}) {
   hideTip();
   app.innerHTML = html;
   actions = acts;
+  // A new screen slides in; a re-render of the same screen (after an action) stays still.
+  const hash = location.hash.split('?')[0];
+  if (hash !== shownHash) app.querySelector('.page')?.classList.add('enter');
+  shownHash = hash;
 }
 
 /** Adds handlers to the current page (for content rendered after the fact). */

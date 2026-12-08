@@ -54,6 +54,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
   const firstResult = new Map(); // item.id -> correct on first attempt
   let doneCount = 0;
   let xp = 0;
+  let combo = 0; // right answers in a row, for the streak badge
   let pos = 0;
   let current = null; // { entry, ex, started }
   let phase = 'answer'; // 'answer' | 'feedback'
@@ -309,6 +310,8 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     const gained = correct ? (first ? 10 : 5) : 0;
     xp += gained;
     xpEl.textContent = `${xp} XP`;
+    combo = correct ? combo + 1 : 0;
+    if (gained) celebrate(gained);
     logToday({ answers: 1, correct: correct ? 1 : 0, seconds, xp: gained });
 
     if (first && !correct && !exam) {
@@ -411,6 +414,23 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     foot.querySelector('[data-l="next"]').focus({ preventScroll: true });
   }
 
+  /** "+10" rising from the XP counter, and a badge for 3, 5, 10… right answers in a row. */
+  function celebrate(gained) {
+    xpEl.classList.remove('bump');
+    void xpEl.offsetWidth; // restart the animation
+    xpEl.classList.add('bump');
+    const plus = document.createElement('span');
+    plus.className = 'xp-float';
+    plus.textContent = `+${gained}`;
+    xpEl.append(plus);
+    setTimeout(() => plus.remove(), 1000);
+    if (combo >= 3 && (combo <= 5 || combo % 5 === 0)) {
+      root.querySelector('.combo-badge')?.remove();
+      root.insertAdjacentHTML('beforeend', `<div class="combo-badge" aria-hidden="true">🔥 ${combo} z rzędu!</div>`);
+      setTimeout(() => root.querySelector('.combo-badge')?.remove(), 1600);
+    }
+  }
+
   function next() {
     lastMiss = null;
     pos++;
@@ -442,6 +462,7 @@ export function runLesson(root, entries, { onExit, onAgain, theoryFirst = false,
     body.innerHTML = `
       <div class="done">
         <div class="done-burst" aria-hidden="true">${confetti(16)}</div>
+        <div class="done-rays" aria-hidden="true"></div>
         <div class="done-trophy" aria-hidden="true">${levelUp ? '🎖️' : accuracy >= 0.9 ? '🏆' : accuracy >= 0.6 ? '⭐' : '💪'}</div>
         <h2>${levelUp ? `Nowy poziom: ${lvl.level}!` : accuracy >= 0.9 ? 'Perfekcyjnie!' : 'Lekcja ukończona!'}</h2>
         <div class="done-stats">

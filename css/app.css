@@ -1567,7 +1567,7 @@ a.play-game { text-decoration: none; }
 
 /* ---- Illustrations ---- */
 .art { display: block; width: 100%; height: 100%; }
-.hero-art { position: absolute; right: -6px; bottom: -4px; width: 150px; height: 98px; opacity: 0.9; pointer-events: none; z-index: 0; }
+.hero-art { position: absolute; right: -6px; bottom: -4px; width: 130px; height: 85px; opacity: 0.6; pointer-events: none; z-index: 0; }
 .hero-card > *:not(.hero-art) { position: relative; z-index: 1; }
 @media (max-width: 380px) { .hero-art { width: 110px; opacity: 0.55; } }
 .course { position: relative; overflow: hidden; }
@@ -1589,3 +1589,56 @@ a.play-game { text-decoration: none; }
 .fb-soft strong { color: #b45309; font-size: 1.25rem; }
 .fb-soft .btn-primary { --b: #f59e0b; --bb: #b45309; }
 .tile.paired[disabled] { opacity: 0.85; }
+
+/* ---- Motion: screens, rewards, home ---- */
+.page.enter > * { animation: page-in 0.38s cubic-bezier(.2,.8,.3,1) backwards; }
+.page.enter > :nth-child(2) { animation-delay: 0.05s; }
+.page.enter > :nth-child(3) { animation-delay: 0.1s; }
+.page.enter > :nth-child(4) { animation-delay: 0.15s; }
+.page.enter > :nth-child(n+5) { animation-delay: 0.2s; }
+@keyframes page-in { from { opacity: 0; transform: translateY(14px); } }
+
+.lesson-xp { position: relative; display: inline-block; }
+.lesson-xp.bump { animation: xp-bump 0.45s cubic-bezier(.3,1.8,.5,1); }
+@keyframes xp-bump { 40% { transform: scale(1.35); color: #f59e0b; } }
+.xp-float { position: absolute; right: 0; top: 0; font-weight: 900; color: #f59e0b; pointer-events: none; animation: xp-float 0.95s ease-out forwards; }
+@keyframes xp-float { from { opacity: 0; transform: translateY(6px) scale(0.6); } 25% { opacity: 1; transform: translateY(-6px) scale(1.15); } to { opacity: 0; transform: translateY(-34px); } }
+.combo-badge { position: fixed; left: 50%; top: 72px; z-index: 30; padding: 8px 18px; border-radius: 999px; font-weight: 900; color: #fff;
+  background: linear-gradient(135deg, #f97316, #ef4444); box-shadow: 0 8px 24px rgb(239 68 68 / 0.35); pointer-events: none; animation: combo 1.6s ease-out forwards; }
+@keyframes combo { 0% { opacity: 0; transform: translate(-50%, -20px) scale(0.5); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.12); } 25% { transform: translate(-50%, 0) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -12px); } }
+
+.option.right, .tile.right:not(.paired) { animation: right-pop 0.4s cubic-bezier(.3,1.7,.5,1); }
+@keyframes right-pop { 40% { transform: scale(1.04); } }
+.lesson-foot.fb { animation: fb-up 0.28s cubic-bezier(.2,.9,.3,1.2); }
+@keyframes fb-up { from { transform: translateY(100%); } }
+.fb-ok strong { display: inline-block; animation: right-pop 0.45s 0.1s cubic-bezier(.3,1.7,.5,1) backwards; }
+
+.done-rays { position: absolute; left: 50%; top: 10px; width: 260px; height: 260px; margin-left: -130px; border-radius: 50%; pointer-events: none; z-index: -1;
+  background: repeating-conic-gradient(from 0deg, rgb(250 204 21 / 0.28) 0deg 12deg, transparent 12deg 30deg);
+  mask: radial-gradient(circle, #000 25%, transparent 70%); -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%);
+  animation: rays-spin 14s linear infinite, page-in 0.6s ease-out backwards; }
+@keyframes rays-spin { to { rotate: 360deg; } }
+.done { isolation: isolate; }
+
+.hero-art .art path[fill="#facc15"] { transform-box: fill-box; transform-origin: 0 0; animation: lamp 3.5s ease-in-out infinite; }
+.hero-art .art path[stroke="#fde68a"] { animation: glow 3.5s ease-in-out infinite; }
+.hero-art .art path[stroke="#4ade80"] { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4s ease-in-out infinite; }
+.hero-art .art circle { animation: twinkle 2.6s ease-in-out infinite; }
+.hero-art .art circle:nth-of-type(2) { animation-delay: 0.9s; }
+.hero-art .art circle:nth-of-type(3) { animation-delay: 1.7s; }
+@keyframes lamp { 50% { rotate: -4deg; } }
+@keyframes glow { 50% { opacity: 0.7; } }
+@keyframes sway { 50% { rotate: 5deg; } }
+.course-art .art, .course-hero-art .art { animation: drift 7s ease-in-out infinite; }
+@keyframes drift { 50% { translate: 0 -5px; rotate: 4deg; } }
+.empty-art .art { animation: bob 3s ease-in-out infinite; }
+.node-current, .node.next { animation: node-pulse 2s ease-in-out infinite; }
+@keyframes node-pulse { 50% { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 60%, transparent)); } }
+.tabbar a.on span { display: inline-block; animation: tab-hop 0.4s cubic-bezier(.3,1.8,.5,1); }
+@keyframes tab-hop { 40% { transform: translateY(-4px) scale(1.15); } }
+.btn:active:not([disabled]) { transform: translateY(2px) scale(0.98); }
+
+@media (prefers-reduced-motion: reduce) {
+  .page.enter > *, .lesson-xp.bump, .xp-float, .combo-badge, .done-rays, .hero-art .art *, .course-art .art, .course-hero-art .art, .empty-art .art,
+  .node-current, .node.next, .tabbar a.on span, .lesson-foot.fb, .option.right, .tile.right { animation: none !important; }
+}

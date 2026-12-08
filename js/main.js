@@ -644,12 +644,13 @@ function conceptPath(course) {
 function pathView(course, color) {
   const nodes = conceptPath(course);
   const offsets = [0, 42, 64, 42, 0, -42, -64, -42];
+  const next = nodes.findIndex((n) => !n.seen || n.recall < 0.85); // gently pulses: "this one next"
   return `<div class="path" style="--cc:${color}">${nodes.map((n, i) => {
     const pct = Math.round(n.recall * 100);
     const state = !n.seen ? 'new' : n.recall >= 0.85 ? 'gold' : 'progress';
     const icon = state === 'gold' ? '👑' : state === 'new' ? (lessonsFor(course, n.name).length ? '📖' : '★') : `${pct}%`;
     return `
-      <a class="node node-${state}" href="#/learn/${course.id}/k${i}" style="--x:${offsets[i % offsets.length]}px;--p:${pct}"
+      <a class="node node-${state}${i === next ? ' next' : ''}" href="#/learn/${course.id}/k${i}" style="--x:${offsets[i % offsets.length]}px;--p:${pct}"
          data-tip="${esc(`${n.name}: ${n.n} ${plural(n.n, 'zadanie', 'zadania', 'zadań')}, pamięć na sprawdzianie ok. ${pct}%`)}">
         <span class="node-btn">${icon}</span>
         <span class="node-label">${esc(n.name)}</span>
