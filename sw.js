@@ -1,6 +1,6 @@
 // Offline support (app shell cached, network first so updates land quickly)
 // and study reminders that work while the app is closed.
-const CACHE = 'szostka-v77'; // keep the number equal to VERSION in js/version.js
+const CACHE = 'szostka-v78'; // keep the number equal to VERSION in js/version.js
 const DATA_CACHE = 'szostka-data'; // written by js/reminders.js, survives app updates
 const DATA_URL = './reminder.json';
 const SHARE_URL = './shared.json'; // a file or text shared to the app, picked up by #/shared

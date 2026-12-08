@@ -56,8 +56,11 @@ const personHtml = (p, me) => `
 
 /**
  * Opens someone's profile in a sheet. me: my own row ({ weekXp, … }); friendsOf(id), when given,
- * loads the people they play with: { people } or { denied: true }.
+ * loads the people they play with: { people } or { denied: true }. id is their friends-league
+ * id: `fid` on a group row (null when they play no friends league there), else their own id.
  */
+const fidOf = (who) => (who.fid === undefined ? who.id : who.fid);
+
 export function showPerson(p, me, { friendsOf } = {}) {
   document.querySelector('.person-sheet')?.remove();
   const stats = profileStats();
@@ -74,7 +77,7 @@ export function showPerson(p, me, { friendsOf } = {}) {
     body.innerHTML = `
       ${trail.length ? '<button class="btn btn-ghost btn-sm person-back" data-p="back">← Wróć</button>' : ''}
       ${personHtml(who, mine)}
-      ${friendsOf && !who.me ? `<button class="btn btn-ghost btn-wide" data-p="friends">👥 Znajomi: ${esc(who.name)}</button><div class="person-friends"></div>` : ''}
+      ${friendsOf && !who.me && fidOf(who) ? `<button class="btn btn-ghost btn-wide" data-p="friends">👥 Znajomi: ${esc(who.name)}</button><div class="person-friends"></div>` : ''}
       <button class="btn btn-primary btn-wide" data-p="close">Zamknij</button>`;
     sheet.scrollTop = 0;
   };
@@ -88,14 +91,14 @@ export function showPerson(p, me, { friendsOf } = {}) {
     box.innerHTML = '<p class="muted small center">Wczytuję…</p>';
     let res;
     try {
-      res = await friendsOf(current.id);
+      res = await friendsOf(fidOf(current));
     } catch {
       res = { error: true };
     }
     if (!sheet.isConnected) return;
     btn.hidden = true;
     if (res.denied) {
-      box.innerHTML = '<p class="muted small">Ta lista jest jeszcze zamknięta: osoba, która założyła bazę ligi, musi opublikować nowe reguły (Znajomi → Więcej → Kopiuj reguły).</p>';
+      box.innerHTML = `<p class="muted small">Lista pojawi się, gdy ${esc(current.name)} otworzy nową wersję Szóstki. Jeśli dalej jej nie ma, osoba od bazy ligi musi opublikować nowe reguły (Znajomi → Więcej → Kopiuj reguły).</p>`;
       return;
     }
     if (res.error) {

@@ -41,7 +41,7 @@ function newKey() {
 }
 
 const explain = (err) => (err.kind === 'denied'
-  ? 'Baza nie pozwala na synchronizację. W Firebase otwórz Realtime Database → Reguły, wklej nowe reguły (przycisk „Kopiuj reguły” przy zakładaniu klasy albo plik firebase/database.rules.json) i kliknij Opublikuj.'
+  ? 'Baza nie pozwala na synchronizację. W Firebase otwórz Realtime Database → Reguły, wklej nowe reguły (przycisk „Kopiuj reguły” przy zakładaniu grupy albo plik firebase/database.rules.json) i kliknij Opublikuj.'
   : err.message);
 
 let busy = null;
@@ -210,7 +210,7 @@ function viewSync() {
 }
 
 function viewSetup() {
-  const cls = state.classroom;
+  const cls = state.groups[0];
   const builtIn = builtInDb();
   render(`
     ${topbar('🔄 Synchronizacja', '#/settings')}
@@ -222,9 +222,9 @@ function viewSetup() {
       <form class="form card-box" data-form="enable">
         ${!cls && builtIn ? `
           <input type="hidden" name="db" value="${esc(builtIn.db)}"><input type="hidden" name="key" value="${esc(builtIn.apiKey)}">` : cls ? `
-          <p>Synchronizacja użyje bazy twojej klasy „${esc(cls.name ?? cls.code)}”. Nikt z klasy nie zobaczy twoich danych.</p>
+          <p>Synchronizacja użyje bazy twojej grupy „${esc(cls.name ?? cls.code)}”. Nikt z grupy nie zobaczy twoich danych.</p>
           <input type="hidden" name="db" value="${esc(cls.db)}"><input type="hidden" name="key" value="${esc(cls.apiKey)}">` : `
-          <p class="muted small">Potrzebna jest baza Firebase, ta sama co do klasy (instrukcja w zakładce Klasa → Załóż klasę). Wklej jej kod:</p>
+          <p class="muted small">Potrzebna jest baza Firebase, ta sama co do grupy (instrukcja w zakładce Grupy → Załóż grupę). Wklej jej kod:</p>
           <label>Kod firebaseConfig albo adres bazy
             <textarea name="config" rows="3" data-change="paste" autocomplete="off" spellcheck="false" placeholder="const firebaseConfig = { apiKey: &quot;AIza…&quot;, … }"></textarea>
           </label>

@@ -1,6 +1,7 @@
 // Persistent app state. Everything lives in localStorage; there is no server.
 
 import { uid, dayKey, addDays, weekdayIdx } from './util.js';
+import { groupsOf } from './merge.js';
 
 const KEY = 'szostka.state.v1';
 const OLD_KEYS = ['kujon.state.v1']; // the app's previous name; data moves over on first start
@@ -22,7 +23,7 @@ function defaults() {
     courses: [],
     log: {}, // dayKey -> { xp, answers, correct, seconds, sessions }
     history: [], // finished lessons, oldest first: see recordSession()
-    classroom: null, // { db, code, name, seenSets: [], importedSets: { setId: courseId } }
+    groups: [], // [{ db, apiKey, code, name, seenSets: [], importedSets: { setId: courseId }, … }], see classroom.js
     friends: null, // the friends league, see friends.js
     memory: { factor: 1, reviews: 0 }, // personal memory speed, see calibrate() in srs.js
     games: { scope: 'all', best: {}, beaten: {}, played: 0, xpDay: null }, // see games.js; best: { 'mode|scope': { score, stars } }
@@ -58,12 +59,14 @@ function migrate(data) {
       reminder: { ...base.settings.reminder, ...(data.settings?.reminder || {}) },
     },
     history: Array.isArray(data.history) ? data.history : [],
+    groups: groupsOf(data),
     profile: { ...base.profile, ...(data.profile || {}) },
     memory: { ...base.memory, ...(data.memory || {}) },
     games: { ...base.games, ...(data.games || {}) },
     // Before drafts (schema 2) a cancelled new test stayed on the list, empty.
     courses: (data.courses || []).filter((c) => (data.schema ?? 1) >= 2 || c.items?.length || c.lessons?.length),
     schema: SCHEMA,
+    classroom: undefined, // moved into groups
   };
 }
 

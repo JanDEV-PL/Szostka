@@ -227,7 +227,7 @@ const VIEWS = {
     const cards = [
       ['pet', '🐾', 'Zwierzaczek', 'Za naukę dostajesz monety. Karmisz, ubierasz i urządzasz mu pokój.'],
       ['games', '🎮', 'Gry', 'Meteory, tunel i arena: gry na pytaniach z twoich sprawdzianów.'],
-      ['league', '🏆', 'Liga', 'Rywalizuj ze znajomymi albo klasą o XP w tygodniu.'],
+      ['league', '🏆', 'Liga', 'Rywalizuj ze znajomymi albo w grupach o XP w tygodniu.'],
       ['streak', '🔥', 'Seria', 'Ucz się codziennie, a seria dni rośnie.'],
     ];
     return `

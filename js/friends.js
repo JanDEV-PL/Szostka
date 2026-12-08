@@ -150,14 +150,24 @@ async function push(retry = true) {
   try {
     await fb(c, `players/${me(c)}`, { method: 'PUT', body: record });
     c.synced = { xp, weekXp, week: stats.week, at: Date.now() };
-    // The card friends of my friends see (no code: that one stays for friends).
+    // The card anyone can see, with who my friends are (no code: that one stays for friends).
     const { code, lastWeek, lastWeekXp, ...card } = record;
-    fb(c, `pub/${me(c)}`, { method: 'PUT', body: card }).catch(() => {}); // older rules: no cards yet
+    publishCard(c, card);
     c.last = last;
     save();
   } catch (err) {
     if (err.kind !== 'denied' || !retry) throw err;
     await push(false); // refused: a write from the other device came in between
+  }
+}
+
+async function publishCard(c, card) {
+  const put = (body) => fb(c, `pub/${me(c)}`, { method: 'PUT', body });
+  try {
+    const ids = Object.keys((await fb(c, `friends/${me(c)}`)) ?? {}).slice(0, MAX_FRIENDS);
+    await put(ids.length ? { ...card, friends: Object.fromEntries(ids.map((id) => [id, true])) } : card);
+  } catch {
+    await put(card).catch(() => {}); // older rules: no friend list on the card (or no cards at all)
   }
 }
 
@@ -277,18 +287,26 @@ export async function fetchLeague() {
  * The people a friend plays with, as their public cards: { people } or { denied } while the
  * database has rules from before friends could see each other's lists.
  */
-export async function fetchFriendsOf(uid) {
-  const c = cfg();
-  let list;
-  try {
-    list = (await fb(c, `friends/${uid}`)) ?? {};
-  } catch (err) {
-    if (err.kind === 'denied') return { denied: true };
-    throw err;
+/**
+ * The friends of anyone: from their public card, or (cards from before the list) from the
+ * friends list itself, which only their friends may read. via: a group on the same database,
+ * for people opened from a group when I play no friends league.
+ */
+export async function fetchFriendsOf(uid, via = cfg()) {
+  const c = via;
+  let list = await fb(c, `pub/${uid}/friends`).catch(() => null);
+  if (!list) {
+    try {
+      list = (await fb(c, `friends/${uid}`)) ?? {};
+    } catch (err) {
+      if (err.kind === 'denied') return { denied: true };
+      throw err;
+    }
   }
   const week = weekId();
+  const mine = state.friends?.auth?.uid;
   const people = await Promise.all(Object.keys(list).slice(0, MAX_FRIENDS).map(async (id) => {
-    if (id === me(c)) return { id, me: true, name: state.profile.name, avatar: state.profile.avatar, ...lookOf(), tier: c.tier, level: profileStats().level, weekXp: c.synced?.week === week ? c.synced.weekXp : 0, streak: profileStats().streak };
+    if (id === mine) return { id, me: true, name: state.profile.name, avatar: state.profile.avatar, ...lookOf(), tier: state.friends.tier, level: profileStats().level, weekXp: state.friends.synced?.week === week ? state.friends.synced.weekXp : 0, streak: profileStats().streak };
     const p = await fb(c, `pub/${id}`).catch(() => null);
     if (!p || typeof p.name !== 'string') return null;
     const card = clean(id, p);

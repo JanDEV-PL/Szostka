@@ -198,10 +198,10 @@ r = await rows(A);
 check(r.find((x) => x.name === 'Ola').tier === '1', 'Janek sees Ola\'s silver badge');
 
 // The class tab still works from the switch.
-await A.click('.league-tabs >> text=Klasa');
-await A.waitForSelector('text=Załóż klasę');
+await A.click('.league-tabs >> text=Grupy');
+await A.waitForSelector('text=Załóż grupę');
 await A.click('.tabbar >> text=Liga');
-await A.waitForSelector('.league-tabs a.on:has-text("Klasa")');
+await A.waitForSelector('.league-tabs a.on:has-text("Grupy")');
 check(true, 'the Liga tab remembers the last switch');
 
 console.log('errors', JSON.stringify(errors));

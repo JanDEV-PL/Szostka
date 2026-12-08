@@ -1,10 +1,12 @@
-// Class views: create/join a class, leaderboard, sets shared with the class.
+// Group views (a group is what the database calls a class): the list of my groups, creating and
+// joining one, each group's league and the sets shared in it. One can be in many groups.
 
 import { state, save } from './store.js';
 import {
   normalizeDbUrl, normalizeApiKey, readFirebaseConfig, createClass, joinClass, leaveClass, classInfo, parseInvite, inviteLink,
-  syncMe, fetchClassLeague, fetchSets, sendSet, deleteSet, banMember, markSetsSeen, markImported, loadRules,
+  syncMe, fetchClassLeague, fetchSets, sendSet, deleteSet, banMember, markSetsSeen, markImported, loadRules, groups, groupBy,
 } from './classroom.js';
+import { fetchFriendsOf } from './friends.js';
 import { encodeShare, decodeShare, parseTasks, setToJson } from './tasks.js';
 import { render, addActions, go, nav, topbar, toast, spinner, subjectIcon, setPendingImport, ask } from './ui.js';
 import { profileFields, saveProfile } from './profile.js';
@@ -12,53 +14,82 @@ import { leagueTabs, leagueHeadHtml, leagueListHtml, resultHtml } from './league
 import { showPerson } from './person.js';
 import { friendsArt } from './art.js';
 import { builtInDb } from './cloud.js';
-import { clampTier } from './tiers.js';
+import { clampTier, TIERS } from './tiers.js';
 import { esc, $, copyText, formatDay, plural } from './util.js';
 
 export const classRoutes = [
-  [/^#\/class$/, viewClass],
+  [/^#\/class$/, viewGroups],
   [/^#\/class\/setup$/, viewSetup],
+  [/^#\/class\/([A-Z0-9]{6})$/, viewClass],
   [/^#\/join\/([\w-]+)$/, viewJoin],
 ];
 
 // ---------------------------------------------------------------------------
-// Class tab
+// The groups tab: all my groups
 
-async function viewClass() {
-  const c = state.classroom;
-  if (!c) return viewNoClass();
-  if (c.banned) return viewBanned();
+const unseenIn = (g) => (newsCache.get(g.code) ?? []).filter((s) => !s.mine && !(g.seenSets || []).includes(s.id)).length;
+
+function viewGroups() {
+  const list = groups();
+  if (!list.length) return viewNoClass();
   render(`
-    <header class="appbar"><div class="brand">🏆 ${esc(c.name)}</div>
-      <button class="btn btn-ghost btn-sm" data-act="invite">＋ Zaproś</button>
+    <header class="appbar"><div class="brand">🏫 Grupy</div>
+      <a class="btn btn-ghost btn-sm" href="#/class/setup">＋ Nowa</a>
     </header>
     <main class="page">
       ${leagueTabs('class')}
+      <div class="group-list">${list.map((g) => `
+        <a class="card-box group-row" href="#/class/${esc(g.code)}">
+          <span class="group-icon" aria-hidden="true">${g.banned ? '⛔' : '🏫'}</span>
+          <span class="group-main"><b>${esc(g.name)}</b>
+            <span class="muted small">${g.banned ? 'Usunięto cię z tej grupy' : `Liga ${esc(TIERS[clampTier(g.tier)].name)}${g.owner ? ' · zakładasz ją ty' : ''}`}</span></span>
+          ${unseenIn(g) ? `<span class="badge">${unseenIn(g)}</span>` : ''}
+          <span aria-hidden="true">›</span>
+        </a>`).join('')}</div>
+      <section class="card-box">
+        <p class="muted small">Możesz być w wielu grupach naraz: klasa, kółko, korepetycje. Masz link do innej grupy? Po prostu go otwórz.</p>
+        <a class="btn btn-ghost btn-wide" href="#/class/setup">＋ Załóż nową grupę</a>
+      </section>
+    </main>
+    ${nav('class')}`);
+}
+
+// ---------------------------------------------------------------------------
+// One group
+
+async function viewClass(code) {
+  const c = groupBy(code);
+  if (!c) return go('#/class', { replace: true });
+  if (c.banned) return viewBanned(c);
+  render(`
+    ${topbar(`🏫 ${esc(c.name)}`, '#/class')}
+    <main class="page">
+      <div class="row-links group-tools"><button class="btn btn-ghost btn-sm" data-act="invite">＋ Zaproś</button></div>
       <div class="invite-box"></div>
-      <div class="class-result">${resultHtml(c.leagueResult, { act: 'seenResult', alone: 'Liga rusza, gdy dołączy klasa.' })}</div>
+      <div class="class-result">${resultHtml(c.leagueResult, { act: 'seenResult', alone: 'Liga rusza, gdy ktoś dołączy.' })}</div>
       <div class="board">${spinner('Ładuję ligę…')}</div>
-      <h2 class="section">Zestawy od klasy</h2>
+      <h2 class="section">Zestawy w grupie</h2>
       <div class="sets">${spinner()}</div>
       <details class="class-more">
         <summary>Więcej</summary>
-        <p class="muted small">Kod klasy: <b>${esc(c.code)}</b></p>
+        <p class="muted small">Kod grupy: <b>${esc(c.code)}</b></p>
         ${c.owner ? '<button class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły bazy</button><p class="muted small">Po aktualizacji Szóstki wklej je w Firebase → Realtime Database → Reguły i kliknij „Opublikuj”.</p>' : ''}
-        <button class="btn btn-danger btn-wide" data-act="leave">Opuść klasę</button>
+        <button class="btn btn-danger btn-wide" data-act="leave">Opuść grupę</button>
       </details>
     </main>
     ${nav('class')}`, {
-    invite: () => showInvite(),
+    invite: () => showInvite(c),
     seenResult: () => {
       c.leagueResult.seen = true;
       save();
       $('.class-result').innerHTML = '';
     },
     leave: async () => {
-      if (!(await ask(`Opuścić klasę „${c.name}”? Znikniesz z ligi klasy.`, { yes: 'Tak, wychodzę', danger: true }))) return;
-      await leaveClass();
+      if (!(await ask(`Opuścić grupę „${c.name}”? Znikniesz z jej ligi. Inne grupy zostają.`, { yes: 'Tak, wychodzę', danger: true }))) return;
+      await leaveClass(c);
       go('#/class');
     },
-    importSet: (id) => importClassSet(id),
+    importSet: (id) => importClassSet(c, id),
     copyRules: async () => {
       try {
         toast((await copyText(await loadRules())) ? 'Reguły skopiowane. Wklej je w Firebase → Realtime Database → Reguły.' : 'Nie udało się skopiować.');
@@ -68,26 +99,27 @@ async function viewClass() {
     },
     person: (id) => {
       const p = board?.find((x) => x.id === id);
-      if (p) showPerson(p, board.find((x) => x.me));
+      // Their friends, when they play the friends league on the same database.
+      if (p) showPerson(p, board.find((x) => x.me), { friendsOf: (fid) => fetchFriendsOf(fid, c) });
     },
     ban: async (uid) => {
       const m = board?.find((x) => x.id === uid);
-      if (!m || !(await ask(`Usunąć ${m.name} z klasy i zablokować? Ta osoba zniknie z ligi i nie będzie mogła wrócić.`, { yes: 'Tak, usuń', danger: true }))) return;
+      if (!m || !(await ask(`Usunąć ${m.name} z grupy i zablokować? Ta osoba zniknie z ligi i nie będzie mogła wrócić.`, { yes: 'Tak, usuń', danger: true }))) return;
       try {
-        await banMember(uid);
-        board = await fetchClassLeague().catch(() => board.filter((x) => x.id !== uid));
+        await banMember(c, uid);
+        board = await fetchClassLeague(c).catch(() => board.filter((x) => x.id !== uid));
         loadBoard();
-        toast(`${m.name} usunięty(-a) z klasy.`);
+        toast(`Usunięto z grupy: ${m.name}.`);
       } catch (err) {
         toast(err.message);
       }
     },
     delSet: async (id) => {
-      if (!(await ask('Usunąć ten zestaw z klasy? Osoby, które już go dodały, zachowają swoje kopie.', { yes: 'Tak, usuń', danger: true }))) return;
+      if (!(await ask('Usunąć ten zestaw z grupy? Osoby, które już go dodały, zachowają swoje kopie.', { yes: 'Tak, usuń', danger: true }))) return;
       try {
-        await deleteSet(id);
-        cachedSets = cachedSets.filter((x) => x.id !== id);
-        $('.sets').innerHTML = setsHtml(cachedSets);
+        await deleteSet(c, id);
+        newsCache.set(c.code, (newsCache.get(c.code) ?? []).filter((x) => x.id !== id));
+        $('.sets').innerHTML = setsHtml(c, newsCache.get(c.code));
       } catch (err) {
         toast(err.message);
       }
@@ -96,61 +128,61 @@ async function viewClass() {
 
   let board = null;
   const loadBoard = () => {
-    if (board) $('.board').innerHTML = boardHtml(board);
+    if (board && $('.board')) $('.board').innerHTML = boardHtml(c, board);
   };
   try {
-    await syncMe().catch((err) => console.warn('sync', err.message));
-    board = await fetchClassLeague();
+    await syncMe(c).catch((err) => console.warn('sync', err.message));
+    board = await fetchClassLeague(c);
     const res = $('.class-result');
-    if (res && !res.innerHTML.trim()) res.innerHTML = resultHtml(c.leagueResult, { act: 'seenResult', alone: 'Liga rusza, gdy dołączy klasa.' });
-    if (state.classroom?.banned) return viewBanned();
+    if (res && !res.innerHTML.trim()) res.innerHTML = resultHtml(c.leagueResult, { act: 'seenResult', alone: 'Liga rusza, gdy ktoś dołączy.' });
+    if (c.banned) return viewBanned(c);
     loadBoard();
   } catch (err) {
     $('.board') && ($('.board').innerHTML = `<p class="error">${esc(err.message)}</p>`);
   }
   try {
-    const sets = await fetchSets();
-    cachedSets = sets;
+    const sets = await fetchSets(c);
+    newsCache.set(c.code, sets);
     const el = $('.sets');
-    if (el) el.innerHTML = setsHtml(sets);
-    markSetsSeen(sets.map((s) => s.id));
+    if (el) el.innerHTML = setsHtml(c, sets);
+    markSetsSeen(c, sets.map((s) => s.id));
   } catch (err) {
     $('.sets') && ($('.sets').innerHTML = `<p class="error">${esc(err.message)}</p>`);
   }
 }
 
 /** The class league: my tier, the week's standings, owner's tools. */
-function boardHtml(people) {
-  const c = state.classroom;
-  const head = leagueHeadHtml(clampTier(c.tier), '👥 Grasz z całą klasą, z każdej ligi');
+function boardHtml(c, people) {
+  const head = leagueHeadHtml(clampTier(c.tier), '👥 Grasz z całą grupą, z każdej ligi');
   const rulesNote = c.leagueOff
     ? (c.owner
-      ? '<p class="warn">⚠️ Baza klasy ma stare reguły, więc ligi (awanse i spadki) jeszcze nie działają. Otwórz <b>Więcej → Kopiuj reguły bazy</b> i opublikuj je w Firebase.</p>'
-      : '<p class="muted small">Awanse i spadki ruszą, gdy założyciel klasy zaktualizuje reguły bazy.</p>')
+      ? '<p class="warn">⚠️ Baza grupy ma stare reguły, więc ligi (awanse i spadki) jeszcze nie działają. Otwórz <b>Więcej → Kopiuj reguły bazy</b> i opublikuj je w Firebase.</p>'
+      : '<p class="muted small">Awanse i spadki ruszą, gdy założyciel grupy zaktualizuje reguły bazy.</p>')
     : '';
   if (people.length < 2) {
     return `${head}
       <section class="card-box empty-board">
         <div class="empty-art">${friendsArt()}</div>
         <p><b>Na razie nikogo tu nie ma oprócz ciebie.</b></p>
-        <p class="muted">Wyślij klasie link zaproszenia, żeby zacząć ligę.</p>
-        <button class="btn btn-primary" data-act="invite">Zaproś klasę</button>
+        <p class="muted">Wyślij link zaproszenia, żeby zacząć ligę.</p>
+        <button class="btn btn-primary" data-act="invite">Zaproś</button>
       </section>`;
   }
   return `${head}${rulesNote}${leagueListHtml(people, {
-    who: 'cała klasa',
+    who: 'cała grupa',
     online: true,
-    extra: (m) => (c.owner && !m.me ? `<button class="icon-btn r-ban" data-act="ban:${esc(m.id)}" aria-label="Usuń ${esc(m.name)} z klasy" title="Usuń z klasy">⛔</button>` : ''),
+    extra: (m) => (c.owner && !m.me ? `<button class="icon-btn r-ban" data-act="ban:${esc(m.id)}" aria-label="Usuń ${esc(m.name)} z grupy" title="Usuń z grupy">⛔</button>` : ''),
   })}`;
 }
 
-let cachedSets = [];
+/** Sets of each group as last fetched, by group code. */
+const newsCache = new Map();
 
-function setsHtml(sets) {
+function setsHtml(c, sets) {
   if (!sets.length) {
-    return `<section class="card-box"><p class="muted">Jeszcze nikt nic nie wysłał. Na stronie swojego sprawdzianu kliknij „🏆 Wyślij do klasy”, a wszyscy dostaną te same zadania.</p></section>`;
+    return `<section class="card-box"><p class="muted">Jeszcze nikt nic nie wysłał. Na stronie swojego sprawdzianu kliknij „🏫 Wyślij do grupy”, a wszyscy dostaną te same zadania.</p></section>`;
   }
-  const imported = state.classroom.importedSets || {};
+  const imported = c.importedSets || {};
   return sets.map((s) => `
     <section class="card-box set-card">
       <span class="course-icon">${subjectIcon(s.subject || '')}</span>
@@ -162,30 +194,30 @@ function setsHtml(sets) {
         ${imported[s.id] && state.courses.some((c) => c.id === imported[s.id])
           ? `<a class="btn btn-sm btn-ghost" href="#/c/${esc(imported[s.id])}">Otwórz</a>`
           : `<button class="btn btn-sm btn-primary" data-act="importSet:${esc(s.id)}">Dodaj</button>`}
-        ${s.mine || state.classroom.owner ? `<button class="icon-btn" data-act="delSet:${esc(s.id)}" aria-label="Usuń zestaw" title="Usuń zestaw">🗑</button>` : ''}
+        ${s.mine || c.owner ? `<button class="icon-btn" data-act="delSet:${esc(s.id)}" aria-label="Usuń zestaw" title="Usuń zestaw">🗑</button>` : ''}
       </div>
     </section>`).join('');
 }
 
-async function importClassSet(id) {
-  const set = cachedSets.find((s) => s.id === id);
+async function importClassSet(c, id) {
+  const set = (newsCache.get(c.code) ?? []).find((s) => s.id === id);
   if (!set) return;
   try {
     const parsed = parseTasks(await decodeShare(set.data));
-    setPendingImport({ ...parsed, from: set.by, onImported: (course) => markImported(id, course.id) });
+    setPendingImport({ ...parsed, from: set.by, back: `#/class/${c.code}`, onImported: (course) => markImported(c, id, course.id) });
     go('#/import');
   } catch (err) {
     toast(`Nie udało się otworzyć zestawu: ${err.message}`);
   }
 }
 
-function showInvite() {
-  const url = inviteLink();
+function showInvite(c) {
+  const url = inviteLink(c);
   const box = $('.invite-box');
   box.innerHTML = `
     <section class="card-box invite">
-      <h2>Zaproś klasę</h2>
-      <p class="muted small">Wyślij ten link na grupę klasy. Kto go otworzy, dołączy do rankingu i będzie dostawać wysłane zestawy.</p>
+      <h2>Zaproś do grupy</h2>
+      <p class="muted small">Wyślij ten link, np. na czat klasy. Kto go otworzy, dołączy do rankingu i będzie dostawać wysłane zestawy.</p>
       <input class="share-url" readonly value="${esc(url)}" aria-label="Link zaproszenia">
       <div class="row-links">
         <button class="btn btn-primary" data-act="copyInvite">Kopiuj link</button>
@@ -193,8 +225,8 @@ function showInvite() {
       </div>
     </section>`;
   addActions({
-    copyInvite: async () => toast((await copyText(url)) ? 'Link skopiowany! Wklej go na grupę klasy.' : 'Skopiuj link ręcznie.'),
-    shareInvite: () => navigator.share({ title: 'Szóstka: dołącz do klasy', text: `Dołącz do klasy „${state.classroom.name}” w Szóstce i ucz się na sprawdziany:`, url }).catch(() => {}),
+    copyInvite: async () => toast((await copyText(url)) ? 'Link skopiowany! Wklej go na czat.' : 'Skopiuj link ręcznie.'),
+    shareInvite: () => navigator.share({ title: 'Szóstka: dołącz do grupy', text: `Dołącz do grupy „${c.name}” w Szóstce i ucz się na sprawdziany:`, url }).catch(() => {}),
   });
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -204,25 +236,25 @@ function showInvite() {
 
 function viewNoClass() {
   render(`
-    <header class="appbar"><div class="brand">🏆 Klasa</div></header>
+    <header class="appbar"><div class="brand">🏫 Grupy</div></header>
     <main class="page">
       ${leagueTabs('class')}
       <section class="hero-card">
         <h2>Uczcie się razem</h2>
         <ul class="perks">
-          <li>🏆 Ranking klasy: kto zdobył najwięcej XP w tym tygodniu.</li>
+          <li>🏆 Liga grupy: kto zdobył najwięcej XP w tym tygodniu.</li>
           <li>📬 Jeden zestaw zadań dla wszystkich, wysłany jednym kliknięciem.</li>
           <li>🔥 Widać, kto trzyma serię.</li>
         </ul>
       </section>
       <section class="card-box">
-        <h2>Masz link od kogoś z klasy?</h2>
+        <h2>Masz link do grupy?</h2>
         <p class="muted">Po prostu go otwórz, a Szóstka sama zapyta, czy dołączyć.</p>
       </section>
       <section class="card-box">
-        <h2>Zakładasz klasę?</h2>
+        <h2>Zakładasz grupę?</h2>
         <p class="muted">Robi to jedna osoba, raz. Potrzebna jest baza Firebase od Google: około 5 minut. Pozostali tylko klikają link.</p>
-        <a class="btn btn-primary btn-wide" href="#/class/setup">Załóż klasę</a>
+        <a class="btn btn-primary btn-wide" href="#/class/setup">Załóż grupę</a>
       </section>
     </main>
     ${nav('class')}`);
@@ -232,16 +264,16 @@ function viewSetup() {
   const builtIn = builtInDb();
   const req = builtIn ? '' : 'required';
   render(`
-    ${topbar('Załóż klasę', '#/class')}
+    ${topbar('Załóż grupę', '#/class')}
     <main class="page">
       ${builtIn ? `
       <form class="form card-box" data-form="create">
-        <h2>Twoja klasa</h2>
+        <h2>Nowa grupa</h2>
         <p class="muted">Wpisz nazwę i gotowe. Potem wyślesz reszcie link.</p>
-        <label>Nazwa klasy<input name="name" required maxlength="40" placeholder="np. 7b"></label>
+        <label>Nazwa grupy<input name="name" required maxlength="40" placeholder="np. 7b albo Kółko chemiczne"></label>
         ${state.profile.name ? '' : profileFields()}
         <div class="form-result" aria-live="polite"></div>
-        <button class="btn btn-primary btn-wide">Utwórz klasę</button>
+        <button class="btn btn-primary btn-wide">Utwórz grupę</button>
         <details class="own-db">
           <summary>Własna baza Firebase (dla zaawansowanych)</summary>` : ''}
       <section class="card-box guide">
@@ -270,10 +302,10 @@ function viewSetup() {
           <input name="key" ${req} autocomplete="off" spellcheck="false" placeholder="AIzaSy…">
         </label>
         ${builtIn ? '<p class="muted small">Zostaw puste, żeby użyć wbudowanej bazy Szóstki.</p></details>' : `
-        <label>Nazwa klasy<input name="name" required maxlength="40" placeholder="np. 7b"></label>
+        <label>Nazwa grupy<input name="name" required maxlength="40" placeholder="np. 7b albo Kółko chemiczne"></label>
         ${state.profile.name ? '' : profileFields()}
         <div class="form-result" aria-live="polite"></div>
-        <button class="btn btn-primary btn-wide">Utwórz klasę</button>`}
+        <button class="btn btn-primary btn-wide">Utwórz grupę</button>`}
       </form>
     </main>`, {
     pasteConfig: (value) => {
@@ -303,9 +335,9 @@ function viewSetup() {
         if (fd.has('avatar')) saveProfile(fd);
         btn.disabled = true;
         out.innerHTML = spinner('Łączę z bazą…');
-        await createClass(db, apiKey, String(fd.get('name')));
-        toast('Klasa gotowa! Teraz zaproś resztę.');
-        go('#/class');
+        const group = await createClass(db, apiKey, String(fd.get('name')));
+        toast('Grupa gotowa! Teraz zaproś resztę.');
+        go(`#/class/${group.code}`);
         setTimeout(() => document.querySelector('[data-act="invite"]')?.click(), 400);
       } catch (err) {
         out.innerHTML = `<p class="error">${esc(err.message)}</p>`;
@@ -315,20 +347,19 @@ function viewSetup() {
   });
 }
 
-function viewBanned() {
+function viewBanned(c) {
   render(`
-    <header class="appbar"><div class="brand">🏆 Klasa</div></header>
+    ${topbar(`🏫 ${esc(c.name)}`, '#/class')}
     <main class="page">
-      ${leagueTabs('class')}
       <section class="card-box">
-        <h2>Nie jesteś już w tej klasie</h2>
-        <p class="muted">Założyciel klasy usunął cię z rankingu. Twoje sprawdziany i postępy zostają na telefonie, a nauka działa normalnie.</p>
+        <h2>Nie jesteś już w tej grupie</h2>
+        <p class="muted">Założyciel grupy usunął cię z ligi. Twoje sprawdziany i postępy zostają na telefonie, a nauka działa normalnie.</p>
         <button class="btn btn-ghost btn-wide" data-act="forget">OK</button>
       </section>
     </main>
     ${nav('class')}`, {
     forget: () => {
-      state.classroom = null;
+      state.groups = groups().filter((g) => g.code !== c.code);
       save();
       go('#/class');
     },
@@ -346,7 +377,7 @@ async function viewJoin(token) {
     toast(err.message);
     return go('#/');
   }
-  if (state.classroom?.code === invite.code) return go('#/class');
+  if (groupBy(invite.code) && !groupBy(invite.code).banned) return go(`#/class/${invite.code}`);
   render(`<main class="page">${spinner('Sprawdzam zaproszenie…')}</main>`);
   let info;
   try {
@@ -356,17 +387,15 @@ async function viewJoin(token) {
       ${topbar('Zaproszenie')}
       <main class="page"><section class="card-box"><p class="error">${esc(err.message)}</p><a class="btn btn-ghost" href="#/">Wróć</a></section></main>`);
   }
-  const switching = state.classroom && state.classroom.code !== invite.code;
   render(`
     <main class="page welcome">
       <div class="welcome-hero">
-        <div class="welcome-logo" aria-hidden="true">🏆</div>
-        <h1>Dołącz do klasy<br>„${esc(info.name)}”</h1>
-        <p>Będziesz w rankingu klasy i dostaniesz zestawy zadań, które ktoś wyśle.</p>
+        <div class="welcome-logo" aria-hidden="true">🏫</div>
+        <h1>Dołącz do grupy<br>„${esc(info.name)}”</h1>
+        <p>Będziesz w lidze grupy i dostaniesz zestawy zadań, które ktoś wyśle.${groups().length ? ' Twoje inne grupy zostają.' : ''}</p>
       </div>
       <form class="form card-box" data-form="join">
         ${profileFields()}
-        ${switching ? `<p class="warn">Należysz już do klasy „${esc(state.classroom.name)}”. Dołączenie tutaj zastąpi ją.</p>` : ''}
         <div class="form-result" aria-live="polite"></div>
         <button class="btn btn-primary btn-wide btn-big">Dołącz</button>
       </form>
@@ -376,10 +405,9 @@ async function viewJoin(token) {
       saveProfile(fd);
       form.querySelector('button').disabled = true;
       try {
-        if (switching) await leaveClass();
         await joinClass(invite, info.name);
-        toast(`Witaj w klasie ${info.name}! 🎉`);
-        go('#/class');
+        toast(`Witaj w grupie ${info.name}! 🎉`);
+        go(`#/class/${invite.code}`);
       } catch (err) {
         $('.form-result').innerHTML = `<p class="error">${esc(err.message)}</p>`;
         form.querySelector('button').disabled = false;
@@ -391,13 +419,16 @@ async function viewJoin(token) {
 // ---------------------------------------------------------------------------
 // Hooks used by other views
 
-/** "Send to class" button handler for a course page. */
+/** "Send to group" button on a course page: straight to the only group, or pick one. */
 export const sendToClassAction = (course) => async (_, btn) => {
-  if (!(await ask(`Wysłać „${course.subject}: ${course.topic}” (${course.items.length} zadań) całej klasie? Każdy dostanie te same zadania, ale bez twoich postępów.`, { title: 'Wysłać klasie?', yes: 'Wyślij' }))) return;
+  const list = groups().filter((g) => !g.banned);
+  const c = list.length === 1 ? list[0] : await pickGroup(list);
+  if (!c) return;
+  if (!(await ask(`Wysłać „${course.subject}: ${course.topic}” (${course.items.length} zadań) grupie „${c.name}”? Każdy dostanie te same zadania, ale bez twoich postępów.`, { title: 'Wysłać grupie?', yes: 'Wyślij' }))) return;
   btn.disabled = true;
   try {
-    await sendSet(course, await encodeShare(setToJson(course)));
-    toast('Wysłano! Klasa zobaczy zestaw w zakładce Klasa.');
+    await sendSet(c, course, await encodeShare(setToJson(course)));
+    toast(`Wysłano! „${c.name}” zobaczy zestaw w zakładce Grupy.`);
   } catch (err) {
     toast(err.message);
   } finally {
@@ -405,22 +436,45 @@ export const sendToClassAction = (course) => async (_, btn) => {
   }
 };
 
+/** A sheet with my groups; resolves with the one tapped, or null. */
+function pickGroup(list) {
+  return new Promise((resolve) => {
+    document.body.insertAdjacentHTML('beforeend', `
+      <dialog class="sheet group-pick" aria-label="Wybierz grupę">
+        <h2>Do której grupy?</h2>
+        <div class="friend-pick">${list.map((g, i) => `<button class="btn btn-ghost" data-i="${i}">🏫 ${esc(g.name)}</button>`).join('')}</div>
+        <button class="btn btn-wide" data-i="-1">Anuluj</button>
+      </dialog>`);
+    const sheet = document.querySelector('.group-pick');
+    let pick = null;
+    sheet.addEventListener('click', (e) => {
+      const i = e.target.closest('[data-i]')?.dataset.i;
+      if (i === undefined && e.target !== sheet) return;
+      pick = list[Number(i)] ?? null;
+      sheet.close();
+    });
+    sheet.addEventListener('close', () => { sheet.remove(); resolve(pick); });
+    sheet.showModal();
+  });
+}
+
 let lastNewsCheck = 0;
-/** Fills the home screen slot with "new set from the class" banners. */
+/** Fills the home screen slot with "new set in a group" banners. */
 export async function homeClassNews(slot) {
-  if (!state.classroom || !slot) return;
+  const list = groups().filter((g) => !g.banned);
+  if (!list.length || !slot) return;
   try {
     if (Date.now() - lastNewsCheck > 60_000) {
-      cachedSets = await fetchSets();
+      await Promise.all(list.map(async (g) => newsCache.set(g.code, await fetchSets(g).catch(() => newsCache.get(g.code) ?? []))));
       lastNewsCheck = Date.now();
     }
-    const seen = new Set(state.classroom.seenSets || []);
-    const fresh = cachedSets.filter((s) => !seen.has(s.id) && !s.mine);
+    const fresh = list.flatMap((g) => (newsCache.get(g.code) ?? []).filter((s) => !s.mine && !(g.seenSets || []).includes(s.id)).map((s) => ({ ...s, group: g })));
     if (!fresh.length || !slot.isConnected) return;
+    const one = new Set(fresh.map((s) => s.group.code)).size === 1;
     slot.innerHTML = `
-      <a class="news" href="#/class">
+      <a class="news" href="${one ? `#/class/${esc(fresh[0].group.code)}` : '#/class'}">
         <span class="news-icon" aria-hidden="true">📬</span>
-        <span><b>${fresh.length === 1 ? `Nowy zestaw od: ${esc(fresh[0].by)}` : `${fresh.length} ${plural(fresh.length, 'nowy zestaw', 'nowe zestawy', 'nowych zestawów')} od klasy`}</b>
+        <span><b>${fresh.length === 1 ? `Nowy zestaw od: ${esc(fresh[0].by)}` : `${fresh.length} ${plural(fresh.length, 'nowy zestaw', 'nowe zestawy', 'nowych zestawów')} w ${one ? `„${esc(fresh[0].group.name)}”` : 'grupach'}`}</b>
         <span class="muted small">${esc(fresh.slice(0, 2).map((s) => `${s.subject}: ${s.topic}`).join(', '))}</span></span>
         <span aria-hidden="true">›</span>
       </a>`;

@@ -6,7 +6,7 @@ const item = (id, last = 0) => ({ id, type: 'flashcard', q: id, answer: 'a', srs
 const course = (id, items) => ({ id, subject: 'S', topic: id, items, lessons: [{ id: `${id}L`, concept: 'k', title: 't', read: null }] });
 
 const pc = syncable({
-  schema: 2, classroom: { code: 'X' }, sync: { key: 'k' }, fbAuth: {},
+  schema: 2, groups: [{ code: 'X' }], sync: { key: 'k' }, fbAuth: {},
   profile: { id: 'pc', name: 'Ola', avatar: '🦊' },
   settings: { sound: true, reminder: { time: '17:00', notify: true } },
   courses: [course('a', [item('a1'), item('a2')]), course('b', [item('b1')])],
@@ -16,10 +16,11 @@ const pc = syncable({
   games: { best: { 'sprint|all': { score: 50 } }, played: 1 },
 });
 check(!('sync' in pc) && !pc.profile.id && pc.settings.reminder.notify === undefined, 'device-only fields stay home');
-check(pc.classroom.code === 'X', 'the class travels to the other device');
+check(pc.groups[0].code === 'X', 'the group travels to the other device');
 const auth = syncable({ fbAuth: { k: { uid: 'u1', refreshToken: 'r', idToken: 'secret', expiresAt: 1 } } }).fbAuth.k;
 check(auth.uid === 'u1' && auth.refreshToken === 'r' && !auth.idToken, 'and its sign-in, without the short-lived token');
-check(mergeData(syncable({ classroom: null, fbAuth: {} }), syncable({ classroom: { code: 'X' }, fbAuth: { k: { uid: 'u1', refreshToken: 'r' } } }), null).classroom.code === 'X', 'a computer without a class gets the phone\'s');
+check(mergeData(syncable({ groups: [], fbAuth: {} }), syncable({ classroom: { code: 'X' }, fbAuth: { k: { uid: 'u1', refreshToken: 'r' } } }), null).groups[0].code === 'X', 'a computer without a group gets the phone\'s (from before groups too)');
+check(mergeData(syncable({ groups: [{ code: 'A' }] }), syncable({ groups: [{ code: 'B' }] }), null).groups.map((g) => g.code).join() === 'A,B', 'groups joined on each device: both kept');
 
 // The phone joins with its own pet and a test of its own: nothing is lost, the account's pet wins.
 const phone0 = syncable({ profile: { id: 'ph', name: '', avatar: '🐼' }, courses: [course('c', [item('c1')])], log: {}, history: [], pet: { name: 'Inny', updated: 999 }, games: { best: { 'sprint|all': { score: 80 } } } });

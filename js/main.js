@@ -996,7 +996,7 @@ function viewCourse(id) {
         <a class="btn btn-ghost" href="#/c/${c.id}/add">➕ Więcej zadań</a>
         ${c.lessons?.length ? `<a class="btn btn-ghost" href="#/c/${c.id}/lessons">📖 Lekcje (${c.lessons.length})</a>` : ''}
         <a class="btn btn-ghost" href="#/c/${c.id}/tasks">📝 Zadania (${c.items.length})</a>
-        ${state.classroom ? `<button class="btn btn-ghost" data-act="toClass">🏆 Wyślij do klasy</button>` : ''}
+        ${state.groups.some((g) => !g.banned) ? `<button class="btn btn-ghost" data-act="toClass">🏫 Wyślij do grupy</button>` : ''}
         ${state.friends?.auth?.uid ? '<button class="btn btn-ghost" data-act="toFriend">👥 Wyślij znajomemu</button>' : ''}
         ${builtInDb() && c.items.length ? '<button class="btn btn-ghost" data-act="publish">🌍 Opublikuj w Banku</button>' : ''}
         <button class="btn btn-ghost" data-act="share">🔗 Link do zestawu</button>
@@ -1182,10 +1182,10 @@ const startupUpdate = new Promise((done) => setTimeout(() => done(updateReadySet
 function viewImport() {
   const pending = getPendingImport();
   if (!pending) return go('#/');
-  const { tasks, lessons = [], meta, from, onImported } = pending;
+  const { tasks, lessons = [], meta, from, back, onImported } = pending;
   const testDate = meta.testDate && meta.testDate > dayKey() ? meta.testDate : addDays(dayKey(), 7);
   render(`
-    ${topbar(from ? `Zestaw od: ${esc(from)}` : 'Zestaw z linku', from ? '#/class' : '#/')}
+    ${topbar(from ? `Zestaw od: ${esc(from)}` : 'Zestaw z linku', back ?? (from ? '#/class' : '#/'))}
     <main class="page">
       <form class="form card-box" data-form="import">
         <p>Ten zestaw ma <b>${tasks.length} ${plural(tasks.length, 'zadanie', 'zadania', 'zadań')}</b>${lessons.length ? ` i <b>${lessons.length} ${plural(lessons.length, 'lekcję', 'lekcje', 'lekcji')}</b>` : ''}. Sprawdź dane i ustaw swój cel.</p>
@@ -1395,7 +1395,7 @@ function viewSettings() {
       <section class="card-box small">
         <p><b>Android (Chrome):</b> menu ⋮ → „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”.</p>
         <p><b>iPhone (Safari):</b> przycisk Udostępnij → „Do ekranu początkowego”.</p>
-        <p class="muted">Po instalacji Szóstka działa też bez internetu (ranking klasy potrzebuje internetu).</p>
+        <p class="muted">Po instalacji Szóstka działa też bez internetu (ligi i grupy potrzebują internetu).</p>
       </section>
       <p class="muted small app-version">Szóstka · wersja ${VERSION}</p>
     </main>

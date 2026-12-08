@@ -134,6 +134,18 @@ const newer = (l, r) => {
   return hash(r) > hash(l) ? r : l;
 };
 
+/** Groups as a list: before there were groups, one could be in a single class (`classroom`). */
+export function groupsOf(data) {
+  const list = Array.isArray(data.groups) ? data.groups : [];
+  const old = data.classroom;
+  return old?.code && !list.some((g) => g.code === old.code) ? [...list, old] : list;
+}
+const withGroups = (data) => {
+  if (!('classroom' in data)) return data;
+  const { classroom, ...rest } = data;
+  return { ...rest, groups: groupsOf(data) };
+};
+
 /** Both devices changed a whole group (settings, the pet…): how to settle it. */
 const GROUP_PICK = {
   // Both devices joined on their own: the same pick on both (smaller uid, smaller class code).
@@ -142,10 +154,14 @@ const GROUP_PICK = {
     for (const [k, a] of Object.entries(r ?? {})) if (!out[k] || String(a?.uid) < String(out[k]?.uid)) out[k] = a;
     return out;
   },
-  classroom: (l, r) => {
-    if (!l || !r) return l ?? r;
-    if (l.code !== r.code) return r.code < l.code ? r : l;
-    return (r.synced?.at ?? 0) > (l.synced?.at ?? 0) ? r : l;
+  // Groups joined on either device: all of them; one in both, as last synced.
+  groups: (l, r) => {
+    const out = new Map((l ?? []).map((g) => [g.code, g]));
+    for (const g of r ?? []) {
+      const mine = out.get(g.code);
+      if (!mine || (g.synced?.at ?? 0) > (mine.synced?.at ?? 0)) out.set(g.code, g);
+    }
+    return [...out.values()];
   },
   // One league: the one joined first (the other device hands its friends over), and the
   // newer week result, seen when seen on either device.
@@ -170,7 +186,9 @@ const GROUP_PICK = {
  * Merges this device's data with the shared copy. base: from baseOf() at the last sync, or
  * null when this device joins: then the shared copy's settings, profile and pet win.
  */
-export function mergeData(local, remote, base) {
+export function mergeData(localIn, remoteIn, base) {
+  const local = withGroups(localIn);
+  const remote = withGroups(remoteIn);
   const out = {};
   for (const k of new Set([...Object.keys(local), ...Object.keys(remote)])) {
     const l = local[k];
@@ -181,7 +199,7 @@ export function mergeData(local, remote, base) {
     else if (!(k in remote)) out[k] = l;
     else if (!(k in local)) out[k] = r;
     else if (hash(l) === hash(r)) out[k] = l;
-    else if (!base || !(k in (base.groups ?? {}))) out[k] = k === 'games' || (['friends', 'fbAuth', 'classroom'].includes(k) && l && r) ? GROUP_PICK[k](l, r) : r ?? l;
+    else if (!base || !(k in (base.groups ?? {}))) out[k] = k === 'games' || (['friends', 'fbAuth', 'groups'].includes(k) && l && r) ? GROUP_PICK[k](l, r) : r ?? l;
     else if (hash(l) === base.groups?.[k]) out[k] = r;
     else if (hash(r) === base.groups?.[k]) out[k] = l;
     else out[k] = (GROUP_PICK[k] ?? newer)(l, r);

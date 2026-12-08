@@ -129,8 +129,8 @@ async function token(db, apiKey, own) {
   return own ?? a;
 }
 
-/** This device's id in the current class (its Firebase uid). */
-export const myUid = () => authStore()[state.classroom?.apiKey]?.uid ?? null;
+/** This device's id in a group (its Firebase uid in that group's project). */
+export const myUid = (g) => authStore()[g?.apiKey]?.uid ?? null;
 
 // ---------------------------------------------------------------------------
 // REST
@@ -157,8 +157,11 @@ export async function fb(cfg, path, { method = 'GET', body, query = {} } = {}) {
   return res.json();
 }
 
-const cls = () => state.classroom;
-const base = (c = cls()) => `classes/${c.code}`;
+// Groups (the database calls them classes): one person can be in any number of them. Each one
+// keeps its own XP base, sync and league state, so joining one never touches the others.
+export const groups = () => (state.groups ||= []);
+export const groupBy = (code) => groups().find((g) => g.code === code) ?? null;
+const base = (c) => `classes/${c.code}`;
 
 // ---------------------------------------------------------------------------
 // Invite links
@@ -166,8 +169,7 @@ const base = (c = cls()) => `classes/${c.code}`;
 export const b64 = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 export const unb64 = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
 
-export const inviteLink = () => {
-  const c = cls();
+export const inviteLink = (c) => {
   return `${location.origin}${location.pathname}#k=${b64(`${c.db}|${c.apiKey}|${c.code}`)}`;
 };
 
@@ -214,7 +216,7 @@ export async function createClass(dbInput, keyInput, name) {
     if (err.kind === 'denied') throw new ClassError('Baza odmówiła zapisu. Sprawdź, czy reguły z instrukcji są opublikowane.', 'setup');
     throw err;
   }
-  await joinClass(cfg, name.trim());
+  return joinClass(cfg, name.trim());
 }
 
 const myUidFor = (apiKey) => authStore()[apiKey]?.uid;
@@ -226,7 +228,7 @@ export async function joinClass(cfg, name) {
   if (await fb(cfg, `${base(cfg)}/banned/${myUidFor(cfg.apiKey)}`)) {
     throw new ClassError('Zostałeś usunięty z tej klasy przez jej założyciela.', 'banned');
   }
-  state.classroom = {
+  const group = {
     ...cfg,
     name: name || info.name,
     owner: info.owner === myUidFor(cfg.apiKey),
@@ -235,13 +237,14 @@ export async function joinClass(cfg, name) {
     seenSets: [],
     importedSets: {},
   };
+  state.groups = [...groups().filter((g) => g.code !== cfg.code), group];
   save();
-  await syncMe();
+  await syncMe(group);
+  return group;
 }
 
-export async function leaveClass() {
-  const c = cls();
-  state.classroom = null;
+export async function leaveClass(c) {
+  state.groups = groups().filter((g) => g.code !== c.code);
   save();
   try {
     await fb(c, `${base(c)}/members/${myUidFor(c.apiKey)}`, { method: 'DELETE' });
@@ -259,9 +262,9 @@ export const onScores = (fn) => scoreListeners.push(fn);
 /** Pushes this student's stats soon. Safe to call often; failures are silent. */
 export function syncSoon() {
   for (const fn of scoreListeners) fn();
-  if (!cls()) return;
+  if (!groups().length) return;
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => syncMe().catch((err) => console.warn('sync', err.message)), 800);
+  syncTimer = setTimeout(() => groups().forEach((g) => syncMe(g).catch((err) => console.warn('sync', err.message))), 800);
 }
 
 /** The limits the rules put on XP (see firebase/database.rules.json). */
@@ -275,13 +278,12 @@ export function allowedXp(synced) {
   return Math.min(XP_MAX_STEP, Math.floor(elapsed * XP_PER_SECOND) + XP_BURST - 1);
 }
 
-export async function syncMe(retry = true) {
-  const c = cls();
+export async function syncMe(c, retry = true) {
   if (!c || !state.profile.name || c.banned) return;
   const stats = profileStats();
   // A new week: settle the one that ended (places in the class, the move up or down).
   if (c.synced && c.synced.week !== stats.week && c.leagueResult?.week !== c.synced.week) {
-    await settleClassWeek(c.synced).catch((err) => console.warn('class league', err.message));
+    await settleClassWeek(c, c.synced).catch((err) => console.warn('class league', err.message));
   }
   const earned = Math.max(0, stats.xp - c.base);
   const prev = c.synced;
@@ -302,8 +304,10 @@ export async function syncMe(retry = true) {
   const prevWeek = prev && prev.week !== stats.week ? { week: prev.week, xp: prev.weekXp } : null;
   const last = prevWeek ?? c.last ?? null;
   // The league's fields: left out for a day when the database still has rules from before.
-  const league = c.leagueOff === dayKey() ? {} : { tier: clampTier(c.tier), ...(last ? { lastWeek: last.week, lastWeekXp: last.xp } : {}) };
-  const put = (body) => fb(c, `${base(c)}/members/${myUid()}`, { method: 'PUT', body });
+  // The friends-league id, so classmates can see who my friends are (same database only).
+  const fid = state.friends?.db === c.db ? state.friends.auth?.uid : null;
+  const league = c.leagueOff === dayKey() ? {} : { tier: clampTier(c.tier), ...(last ? { lastWeek: last.week, lastWeekXp: last.xp } : {}), ...(fid && { fid }) };
+  const put = (body) => fb(c, `${base(c)}/members/${myUid(c)}`, { method: 'PUT', body });
   try {
     try {
       await put({ ...record, ...league });
@@ -321,14 +325,13 @@ export async function syncMe(retry = true) {
   } catch (err) {
     if (err.kind !== 'denied') throw err;
     await recover(c);
-    if (retry && !c.banned) await syncMe(false);
+    if (retry && !c.banned) await syncMe(c, false);
   }
 }
 
 /** The week in `prev` ended: my place in the class, and my new tier. */
-async function settleClassWeek(prev) {
-  const c = cls();
-  const members = await fetchBoard(); // offline: throws, and the week is settled next time
+async function settleClassWeek(c, prev) {
+  const members = await fetchBoard(c); // offline: throws, and the week is settled next time
   const people = [{ id: 'me', week: prev.week, weekXp: prev.weekXp }, ...members.filter((m) => !m.me).map((m) => m.raw)];
   c.leagueResult = settle(people, prev.week, clampTier(c.tier));
   c.tier = c.leagueResult.tier;
@@ -336,10 +339,9 @@ async function settleClassWeek(prev) {
 }
 
 /** Class members in this week's league: places, moves and tiers, best first. */
-export async function fetchClassLeague() {
-  const c = cls();
+export async function fetchClassLeague(c) {
   const week = profileStats().week;
-  const members = await fetchBoard();
+  const members = await fetchBoard(c);
   const people = members.map((m) => ({
     ...m, ...m.raw, id: m.id,
     // Mine as this device knows it, which can be ahead of the last write.
@@ -350,7 +352,7 @@ export async function fetchClassLeague() {
 
 /** A write was refused: find out why (ban, removal, out-of-sync counters) and fix our state. */
 async function recover(c) {
-  const uid = myUid();
+  const uid = myUid(c);
   if (await fb(c, `${base(c)}/banned/${uid}`)) {
     c.banned = true;
     save();
@@ -372,23 +374,22 @@ async function recover(c) {
   save();
 }
 
-export async function fetchBoard() {
-  const c = cls();
+export async function fetchBoard(c) {
   const [members, banned, info] = await Promise.all([
     fb(c, `${base(c)}/members`),
     fb(c, `${base(c)}/banned`),
     fb(c, `${base(c)}/info`),
   ]);
   if (info) {
-    c.owner = info.owner === myUid();
+    c.owner = info.owner === myUid(c);
     c.name = info.name;
   }
-  if (banned?.[myUid()] && !c.banned) {
+  if (banned?.[myUid(c)] && !c.banned) {
     c.banned = true;
     save();
   }
   const week = profileStats().week;
-  const me = myUid();
+  const me = myUid(c);
   return Object.entries(members || {})
     .filter(([id, m]) => m && typeof m.name === 'string' && !banned?.[id])
     .map(([id, m]) => ({
@@ -404,14 +405,14 @@ export async function fetchBoard() {
       level: Number(m.level) || 1,
       updated: Number(m.updated) || 0,
       tier: clampTier(m.tier),
+      fid: typeof m.fid === 'string' ? m.fid : null,
       // What the record says, for the league's week by week standings.
       raw: { id, week: m.week, weekXp: Number(m.weekXp) || 0, lastWeek: m.lastWeek, lastWeekXp: Number(m.lastWeekXp) || 0 },
     }));
 }
 
 /** Owner only: removes a member from the ranking and blocks them from rejoining. */
-export async function banMember(uid) {
-  const c = cls();
+export async function banMember(c, uid) {
   await fb(c, `${base(c)}/banned/${uid}`, { method: 'PUT', body: true });
   await fb(c, `${base(c)}/members/${uid}`, { method: 'DELETE' });
 }
@@ -421,33 +422,31 @@ export async function banMember(uid) {
 
 export const pushId = () => Date.now().toString(36) + Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => CODE_ALPHABET[b % 32]).join('');
 
-export async function sendSet(course, data) {
-  const c = cls();
+export async function sendSet(c, course, data) {
   if (data.length > 200_000) throw new ClassError('Ten zestaw jest za duży, żeby wysłać go klasie. Wyślij go linkiem.');
-  await syncMe(); // the rules check the sender's name against their member record
+  await syncMe(c); // the rules check the sender's name against their member record
   const set = {
     subject: course.subject.slice(0, 40),
     topic: course.topic.slice(0, 80),
     testDate: course.testDate,
     count: Math.min(500, course.items.length),
-    uid: myUid(),
+    uid: myUid(c),
     by: state.profile.name.slice(0, 24),
     avatar: state.profile.avatar,
     createdAt: TS,
     data,
   };
   try {
-    await fb(c, base(c), { method: 'PATCH', body: { [`sets/${pushId()}`]: set, [`limits/${myUid()}`]: TS } });
+    await fb(c, base(c), { method: 'PATCH', body: { [`sets/${pushId()}`]: set, [`limits/${myUid(c)}`]: TS } });
   } catch (err) {
     if (err.kind === 'denied') throw new ClassError('Można wysłać jeden zestaw na minutę. Spróbuj za chwilę.');
     throw err;
   }
 }
 
-export async function fetchSets() {
-  const c = cls();
+export async function fetchSets(c) {
   const sets = (await fb(c, `${base(c)}/sets`)) || {};
-  const me = myUid();
+  const me = myUid(c);
   return Object.entries(sets)
     .filter(([, s]) => s && typeof s.data === 'string' && typeof s.subject === 'string')
     .map(([id, s]) => ({ ...s, id, mine: s.uid === me, createdAt: Number(s.createdAt) || 0 }))
@@ -455,20 +454,18 @@ export async function fetchSets() {
     .slice(0, 40);
 }
 
-export async function deleteSet(id) {
-  const c = cls();
+export async function deleteSet(c, id) {
   await fb(c, `${base(c)}/sets/${id}`, { method: 'DELETE' });
 }
 
-export function markSetsSeen(ids) {
-  const c = cls();
+export function markSetsSeen(c, ids) {
   c.seenSets = [...new Set([...(c.seenSets || []), ...ids])].slice(-200);
   save();
 }
 
-export function markImported(setId, courseId) {
-  cls().importedSets[setId] = courseId;
-  markSetsSeen([setId]);
+export function markImported(c, setId, courseId) {
+  c.importedSets[setId] = courseId;
+  markSetsSeen(c, [setId]);
 }
 
 /** The rules shown in the setup guide come from the same file Firebase gets. */

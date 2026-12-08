@@ -120,6 +120,11 @@
         "motto": {
           ".validate": "newData.isString() && newData.val().length <= 40"
         },
+        "friends": {
+          "$fid": {
+            ".validate": "newData.val() === true && root.child('friends').child($uid).child($fid).exists()"
+          }
+        },
         "updated": {
           ".validate": "newData.val() === now"
         },
@@ -195,6 +200,9 @@
             },
             "lastWeekXp": {
               ".validate": "newData.isNumber() && (data.parent().exists() && newData.parent().child('week').val() !== data.parent().child('week').val() ? newData.val() === data.parent().child('weekXp').val() : newData.val() === data.val())"
+            },
+            "fid": {
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 40"
             },
             "tier": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4 && (data.exists() ? newData.val() === data.val() || (newData.parent().child('week').val() !== data.parent().child('week').val() && newData.val() - data.val() >= -1 && newData.val() - data.val() <= 1) : newData.val() === 0 || (newData.val() === 1 && data.parent().exists() && newData.parent().child('week').val() !== data.parent().child('week').val()))"

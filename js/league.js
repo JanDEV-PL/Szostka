@@ -15,7 +15,7 @@ import { friendsArt } from './art.js';
 import { builtInDb } from './cloud.js';
 
 export const leagueRoutes = [
-  [/^#\/league$/, () => go((state.leagueTab ?? (state.classroom ? 'class' : 'friends')) === 'class' ? '#/class' : '#/friends', { replace: true })],
+  [/^#\/league$/, () => go((state.leagueTab ?? (state.groups.length ? 'class' : 'friends')) === 'class' ? '#/class' : '#/friends', { replace: true })],
   [/^#\/friends$/, viewFriends],
   [/^#\/friends\/setup$/, viewSetup],
   [/^#\/friend\/([\w-]+)$/, viewInvite],
@@ -27,7 +27,7 @@ export function leagueTabs(active) {
   return `
     <nav class="league-tabs" aria-label="Rankingi">
       <a href="#/friends" class="${active === 'friends' ? 'on' : ''}">👥 Znajomi</a>
-      <a href="#/class" class="${active === 'class' ? 'on' : ''}">🏫 Klasa</a>
+      <a href="#/class" class="${active === 'class' ? 'on' : ''}">🏫 Grupy</a>
     </nav>`;
 }
 
@@ -220,7 +220,7 @@ export function leagueListHtml(people, { extra = () => '', who = 'ty i twoi znaj
           <span class="rank">${live && p.place <= 3 ? `<span class="rank-medal" title="${p.place}. miejsce">${['🥇', '🥈', '🥉'][p.place - 1]}</span>` : p.place}</span>
           <span class="r-avatar">${avatarHtml(p)}<span class="r-tier">${tierHtml(p.tier)}</span>${online && p.updated && Date.now() - p.updated < 5 * 60_000 ? '<i class="online" title="Uczy się teraz"></i>' : ''}</span>
           <span class="r-main">
-            <b>${esc(p.name)}${p.me ? ' (ty)' : ''}${p.owner ? ' <span title="Założyciel klasy">👑</span>' : ''}</b>
+            <b>${esc(p.name)}${p.me ? ' (ty)' : ''}${p.owner ? ' <span title="Założyciel grupy">👑</span>' : ''}</b>
             ${p.motto ? `<span class="r-motto">„${esc(p.motto)}”</span>` : ''}
             <span class="muted small">Poziom ${p.level}${p.streak ? ` · 🔥 ${p.streak}` : ''}</span>
             <span class="r-bar"><i style="width:${Math.round((p.weekXp / top) * 100)}%"></i></span>
@@ -247,14 +247,14 @@ function leagueHtml(people) {
   return `${header}${leagueListHtml(people, {
     extra: (p) => (p.me ? '' : `<button class="icon-btn r-ban" data-act="unfriend:${esc(p.id)}" aria-label="Usuń ${esc(p.name)} ze znajomych" title="Usuń ze znajomych">✕</button>`),
   })}
-    ${people.length < 6 ? '<p class="muted small center">Im więcej osób, tym ciekawsza liga. W klasie (zakładka 🏫 Klasa) gra cała klasa.</p>' : ''}`;
+    ${people.length < 6 ? '<p class="muted small center">Im więcej osób, tym ciekawsza liga. W grupie (zakładka 🏫 Grupy) gra cała grupa.</p>' : ''}`;
 }
 
 // ---------------------------------------------------------------------------
 // Not in the league yet
 
 function viewStart() {
-  const known = [state.classroom, state.sync].find((c) => c?.db && c?.apiKey) ?? builtInDb();
+  const known = [state.groups[0], state.sync].find((c) => c?.db && c?.apiKey) ?? builtInDb();
   render(`
     <header class="appbar"><div class="brand">👥 Znajomi</div></header>
     <main class="page friends">
@@ -273,7 +273,7 @@ function viewStart() {
       </section>
       <form class="form card-box" data-form="start">
         <h2>Zaczynasz pierwszy(-a)?</h2>
-        ${known === state.classroom || known === state.sync ? `<p class="muted">Liga użyje tej samej bazy co ${known === state.classroom ? 'twoja klasa' : 'synchronizacja'}.</p>` : known ? '<p class="muted">Jedno kliknięcie i możesz zapraszać znajomych.</p>' : '<p class="muted">Potrzebna jest baza Firebase od Google (jak dla klasy). Pozostali tylko klikają twój link.</p>'}
+        ${known === state.groups[0] || known === state.sync ? `<p class="muted">Liga użyje tej samej bazy co ${known === state.groups[0] ? 'twoja grupa' : 'synchronizacja'}.</p>` : known ? '<p class="muted">Jedno kliknięcie i możesz zapraszać znajomych.</p>' : '<p class="muted">Potrzebna jest baza Firebase od Google (jak dla grupy). Pozostali tylko klikają twój link.</p>'}
         ${state.profile.name ? '' : profileFields()}
         <div class="form-result" aria-live="polite"></div>
         ${known ? '<button class="btn btn-primary btn-wide">Dołącz do ligi</button>' : '<a class="btn btn-primary btn-wide" href="#/friends/setup">Połącz z bazą</a>'}
@@ -309,7 +309,7 @@ function viewSetup() {
     <main class="page">
       <section class="card-box guide">
         <h2>Baza Firebase</h2>
-        <p class="muted">Tak samo jak dla klasy: utwórz projekt na <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>, włącz logowanie <b>Anonimowe</b>, utwórz <b>Realtime Database</b> (Europa, tryb zablokowany) i wklej w karcie <b>Reguły</b> reguły z przycisku niżej. Dokładne kroki są w zakładce Klasa → Załóż klasę.</p>
+        <p class="muted">Tak samo jak dla grupy: utwórz projekt na <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a>, włącz logowanie <b>Anonimowe</b>, utwórz <b>Realtime Database</b> (Europa, tryb zablokowany) i wklej w karcie <b>Reguły</b> reguły z przycisku niżej. Dokładne kroki są w zakładce Grupy → Załóż grupę.</p>
         <button class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły</button>
       </section>
       <form class="form card-box" data-form="setup">

@@ -51,7 +51,7 @@ const TOPICS = {
     lead: 'Zrobiłeś dobry zestaw? Podziel się nim.',
     steps: [
       ['Link do zestawu', 'Na stronie sprawdzianu stuknij <b>🔗 Link do zestawu</b> i wyślij link. Kto go otworzy, dostanie te same zadania i lekcje, ze swoimi postępami.', 'link'],
-      ['Do klasy', 'Jeśli jesteś w klasie, stuknij <b>🏆 Wyślij do klasy</b>: zestaw zobaczy każdy z klasy.', 'class'],
+      ['Do grupy', 'Jeśli jesteś w grupie, stuknij <b>🏫 Wyślij do grupy</b>: zestaw zobaczy każdy z grupy.', 'class'],
     ],
   },
   sync: {
@@ -59,18 +59,18 @@ const TOPICS = {
     title: 'Komputer i telefon',
     lead: 'Te same sprawdziany i postępy na dwóch urządzeniach.',
     steps: [
-      ['Włącz na pierwszym urządzeniu', '<b>Ustawienia → 🔄 Synchronizacja z innym urządzeniem → Włącz synchronizację</b>. Potrzebna jest baza Firebase, ta sama co do klasy. Jeśli jesteś w klasie, użyje jej bazy sama.', 'form'],
+      ['Włącz na pierwszym urządzeniu', '<b>Ustawienia → 🔄 Synchronizacja z innym urządzeniem → Włącz synchronizację</b>. Potrzebna jest baza Firebase, ta sama co do grup. Jeśli jesteś w grupie, użyje jej bazy sama.', 'form'],
       ['Otwórz link na drugim', 'Wyślij sobie pokazany link (np. mailem) i otwórz go na drugim urządzeniu. Stuknij <b>Połącz</b>.', 'link'],
       ['Gotowe', 'Synchronizacja dzieje się sama: przy otwarciu aplikacji i po każdej lekcji. Na obu urządzeniach odśwież aplikację po aktualizacji.', 'go'],
     ],
   },
   league: {
     icon: '🏆',
-    title: 'Klasa i liga znajomych',
+    title: 'Grupy i liga znajomych',
     lead: 'Rywalizacja o XP w tygodniu. Zakładka <b>🏆 Liga</b>.',
     steps: [
-      ['Masz link?', 'Po prostu go otwórz: Szóstka sama zapyta, czy dołączyć do klasy albo dodać znajomego.', 'link'],
-      ['Zakładasz pierwszy(-a)?', 'Potrzebna jest darmowa baza Firebase od Google. Instrukcja jest w aplikacji: <b>Liga → Klasa → Załóż klasę</b> albo <b>Liga → Znajomi → Połącz z bazą</b>. Pozostali tylko klikają twój link.', 'class'],
+      ['Masz link?', 'Po prostu go otwórz: Szóstka sama zapyta, czy dołączyć do grupy albo dodać znajomego. W grupach możesz być w kilku naraz.', 'link'],
+      ['Zakładasz pierwszy(-a)?', 'Potrzebna jest darmowa baza Firebase od Google. Instrukcja jest w aplikacji: <b>Liga → Grupy → Załóż grupę</b> albo <b>Liga → Znajomi → Połącz z bazą</b>. Pozostali tylko klikają twój link.', 'class'],
       ['Ligi', 'Co tydzień najlepsza trzecia część awansuje, najsłabsza spada. Pięć lig: od Brązowej do Mistrzowskiej.', 'go'],
     ],
   },
@@ -87,7 +87,7 @@ const ART = {
   list: '<div class="ha-form"><i></i><i></i><i></i></div>',
   book: '<div class="ha-file"><span>📖</span><b>Lekcja</b></div>',
   link: '<div class="ha-btn ghost">🔗 Link</div>',
-  class: '<div class="ha-btn ghost">🏆 Klasa</div>',
+  class: '<div class="ha-btn ghost">🏫 Grupy</div>',
 };
 
 export const helpRoutes = [
