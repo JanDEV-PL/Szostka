@@ -1609,8 +1609,10 @@ a.play-game { text-decoration: none; }
 
 .option.right, .tile.right:not(.paired) { animation: right-pop 0.4s cubic-bezier(.3,1.7,.5,1); }
 @keyframes right-pop { 40% { transform: scale(1.04); } }
-.lesson-foot.fb { animation: fb-up 0.28s cubic-bezier(.2,.9,.3,1.2); }
-@keyframes fb-up { from { transform: translateY(100%); } }
+.lesson-foot.fb { animation: fb-up 0.45s cubic-bezier(.2,1.35,.4,1); box-shadow: 0 -8px 24px rgb(0 0 0 / 0.08); }
+.lesson-foot.fb > * { animation: fb-in 0.3s 0.15s ease-out backwards; }
+@keyframes fb-up { from { transform: translateY(110%); } }
+@keyframes fb-in { from { opacity: 0; transform: translateY(8px); } }
 .fb-ok strong { display: inline-block; animation: right-pop 0.45s 0.1s cubic-bezier(.3,1.7,.5,1) backwards; }
 
 .done-rays { position: absolute; left: 50%; top: 10px; width: 260px; height: 260px; margin-left: -130px; border-radius: 50%; pointer-events: none; z-index: -1;
@@ -1640,5 +1642,5 @@ a.play-game { text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .page.enter > *, .lesson-xp.bump, .xp-float, .combo-badge, .done-rays, .hero-art .art *, .course-art .art, .course-hero-art .art, .empty-art .art,
-  .node-current, .node.next, .tabbar a.on span, .lesson-foot.fb, .option.right, .tile.right { animation: none !important; }
+  .node-current, .node.next, .tabbar a.on span, .lesson-foot.fb, .lesson-foot.fb > *, .option.right, .tile.right { animation: none !important; }
 }
