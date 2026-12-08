@@ -10,6 +10,10 @@ export const OUT = process.env.OUT || new URL('./out/', import.meta.url).pathnam
 export async function phone(browser, errors, tag, opts = {}) {
   const ctx = await browser.newContext({ ...devices['Pixel 7'], deviceScaleFactor: 1, ...opts });
   const page = await ctx.newPage();
+  // Tests run against the emulator, never the app's real database: without a built-in one
+  // by default (builtin.test.mjs routes its own config over this). On the context, so the
+  // service worker's fetches are covered too.
+  await ctx.route('**/js/cloud.js', (r) => r.fulfill({ contentType: 'text/javascript', body: "export const builtInDb = () => null;" }));
   page.on('pageerror', (e) => errors.push(`${tag}: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && !m.text().includes('Failed to load resource') && errors.push(`${tag}: ${m.text()}`));
   return page;

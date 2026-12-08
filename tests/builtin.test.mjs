@@ -7,7 +7,7 @@ const DB = process.env.DB || 'http://127.0.0.1:9000/?ns=demo-kujon-default-rtdb'
 const errors = [];
 const check = (ok, msg) => { if (!ok) throw new Error(`FAIL: ${msg}`); console.log('ok:', msg); };
 const cloud = fs.readFileSync(new URL('../js/cloud.js', import.meta.url), 'utf8')
-  .replace("db: ''", `db: '${DB}'`).replace("apiKey: ''", "apiKey: 'emulator-key'");
+  .replace(/db: '[^']*'/, `db: '${DB}'`).replace(/apiKey: '[^']*'/, "apiKey: 'emulator-key'");
 
 const b = await chromium.launch();
 const A = await phone(b, errors, 'A');

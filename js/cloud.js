@@ -4,8 +4,8 @@
 // Leave them empty to ship without a built-in database: then every screen asks for one.
 
 const BUILT_IN = {
-  db: '',
-  apiKey: '',
+  db: 'https://szostka1e-default-rtdb.europe-west1.firebasedatabase.app',
+  apiKey: 'AIzaSyAazstV-f8aoZXwgeieKto3-b3mDcfk2o0',
 };
 
 /** The built-in database as { db, apiKey }, or null when the app ships without one. */
