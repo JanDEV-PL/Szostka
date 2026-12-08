@@ -69,8 +69,9 @@ setRoutes([
   ...profileRoutes,
 ], async (hash) => {
   // A new test stays a draft while its add-tasks page or its form is open; leaving
-  // any other way cancels it, so it never lands on the list empty.
-  dropDrafts(hash.match(/^#\/c\/([\w-]+)\/(add|edit)$/)?.[1]);
+  // any other way cancels it, so it never lands on the list empty. A share from the chat
+  // comes back through #/shared, so the test being filled stays then too.
+  dropDrafts(hash.match(/^#\/c\/([\w-]+)\/(add|add-lessons|edit)$/)?.[1] ?? (hash === '#/shared' ? currentImport()?.courseId : undefined));
   if (hash.startsWith('#s=')) {
     try {
       setPendingImport(parseTasks(await decodeShare(hash.slice(3))));
@@ -450,10 +451,28 @@ async function showReadySets() {
 /** What to tell a chat that stopped half way. */
 const CONTINUE_PROMPT = 'Dalej. Wyślij następną część w tym samym formacie (jeden blok ```json z "part" i "parts"), bez powtarzania tego, co już było i bez skracania.';
 
+/**
+ * The import going on right now, kept across leaving the app: parts shared from a chat
+ * ("Udostępnij → Szóstka") land straight in it, and the part count survives the trip.
+ */
+const IMPORT_KEY = 'szostka.importing';
+const IMPORT_TTL = 3 * 3600e3;
+function currentImport() {
+  try {
+    const imp = JSON.parse(localStorage.getItem(IMPORT_KEY));
+    return imp && Date.now() - imp.at < IMPORT_TTL && getCourse(imp.courseId) ? imp : null;
+  } catch {
+    return null;
+  }
+}
+const saveImport = (imp) => localStorage.setItem(IMPORT_KEY, JSON.stringify({ ...imp, at: Date.now() }));
+
 function viewAddTasks(id, kind) {
   const c = getCourse(id);
   if (!c) return go('#/');
   const lessonsOnly = kind === 'lessons';
+  const resumed = currentImport()?.courseId === id ? currentImport() : null;
+  saveImport({ courseId: id, kind, partsTotal: resumed?.partsTotal ?? 0, partsSeen: resumed?.partsSeen ?? [] });
   const prompt = lessonsOnly ? buildLessonsPrompt(c) : buildPrompt(c);
   render(`
     ${topbar(`${subjectIcon(c.subject)} ${esc(c.subject)}: ${lessonsOnly ? 'lekcje' : c.items.length ? 'więcej zadań' : 'zadania'}`, c.draft ? `#/c/${c.id}/edit` : `#/c/${c.id}`)}
@@ -480,6 +499,7 @@ function viewAddTasks(id, kind) {
       <section class="card-box step-card">
         <h2><span class="step">3</span> Wczytaj odpowiedź czatu</h2>
         <p class="muted small">Czat wyśle wszystko w kilku krótkich częściach, żeby zmieściły się w schowku. Pod każdą stuknij ikonę <b>kopiowania</b> 📋, wróć tu i stuknij <b>Wklej odpowiedź czatu</b>. Szóstka od razu skopiuje „dalej”: wklej je w czacie i powtarzaj, aż wszystkie części będą wczytane.</p>
+        <p class="muted small share-tip">📲 Bez schowka (Android, zainstalowana Szóstka): przytrzymaj odpowiedź czatu albo stuknij <b>Udostępnij</b> pod nią i wybierz <b>Szóstka</b>. Część wczyta się tutaj sama.</p>
         <button class="btn btn-primary btn-wide" data-act="clip">📋 Wklej odpowiedź czatu</button>
         <div class="parse-result" aria-live="polite"></div>
         <textarea class="paste" rows="4" placeholder='Albo wklej tutaj ręcznie (przytrzymaj pole → Wklej). Może być cała odpowiedź czatu albo jeden blok.' aria-label="Odpowiedź czatu"></textarea>
@@ -493,7 +513,13 @@ function viewAddTasks(id, kind) {
         <a class="muted small help-link" href="#/help/course">📘 Instrukcja krok po kroku</a>
       </section>
     </main>`, {
-    copy: async () => toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.'),
+    copy: async () => {
+      // A new prompt starts a new count of parts.
+      partsTotal = 0;
+      partsSeen.clear();
+      saveImport({ courseId: id, kind, partsTotal: 0, partsSeen: [] });
+      toast((await copyText(prompt)) ? 'Skopiowano! Teraz wklej je do czatu.' : 'Nie udało się skopiować, zaznacz tekst ręcznie.');
+    },
     more: async () => toast((await copyText(CONTINUE_PROMPT)) ? 'Skopiowano! Wklej w tej samej rozmowie z czatem.' : 'Nie udało się skopiować. Napisz czatowi: dalej'),
     parse: () => load($('.paste').value),
     clip: async () => {
@@ -526,8 +552,8 @@ function viewAddTasks(id, kind) {
   $('.paste').addEventListener('paste', () => setTimeout(() => load($('.paste').value), 0));
 
   let partsLoaded = 0;
-  let partsTotal = 0;
-  const partsSeen = new Set();
+  let partsTotal = resumed?.partsTotal ?? 0;
+  const partsSeen = new Set(resumed?.partsSeen ?? []);
   function showError(message) {
     $('.parse-result').innerHTML = `<p class="error">${esc(message)}</p>${partsLoaded ? doneButton() : ''}`;
     reveal();
@@ -556,15 +582,20 @@ function viewAddTasks(id, kind) {
       const missing = Array.from({ length: partsTotal }, (_, i) => i + 1).filter((p) => !partsSeen.has(p));
       // An answer without part numbers (an old prompt, a file) is treated as whole.
       const finished = !partsTotal || !missing.length;
+      saveImport({ courseId: c.id, kind, partsTotal: finished ? 0 : partsTotal, partsSeen: finished ? [] : [...partsSeen] });
       let progress;
       if (!partsTotal) {
         progress = '<p class="muted small">Jest jeszcze coś w czacie? Skopiuj to i wklej tak samo.</p>';
       } else if (finished) {
         progress = `<p><b>🎉 Wszystkie ${partsTotal} części wczytane.</b></p>`;
       } else if (missing[0] > meta.part) {
-        progress = `<p><b>Część ${meta.part} z ${partsTotal}.</b> „Dalej” jest już w schowku: wklej je w czacie, wyślij, skopiuj nową odpowiedź i stuknij <b>Wklej odpowiedź czatu</b>.</p>
-          <button class="btn btn-ghost btn-wide" data-act="more">📋 Kopiuj „dalej” jeszcze raz</button>`;
-        copyText(CONTINUE_PROMPT);
+        progress = `<p><b>Część ${meta.part} z ${partsTotal}.</b> <span class="dalej-note">„Dalej” jest już w schowku: wklej je w czacie, wyślij i wczytaj następną część.</span></p>
+          <button class="btn btn-ghost btn-wide" data-act="more">📋 Kopiuj „dalej”</button>`;
+        // After a share there was no tap here, so the browser may refuse the clipboard.
+        copyText(CONTINUE_PROMPT).then((ok) => {
+          const note = $('.dalej-note');
+          if (!ok && note) note.textContent = 'Stuknij niżej, wklej „dalej” w czacie, wyślij i wczytaj następną część.';
+        });
       } else {
         progress = `<p><b>Brakuje części: ${missing.join(', ')}.</b> Napisz czatowi: „wyślij jeszcze raz część ${missing[0]}” i wczytaj ją tak samo.</p>`;
       }
@@ -630,6 +661,12 @@ async function viewShared() {
     parsed.tasks.length ? `${parsed.tasks.length} ${plural(parsed.tasks.length, 'zadanie', 'zadania', 'zadań')}` : '',
     parsed.lessons.length ? `${parsed.lessons.length} ${plural(parsed.lessons.length, 'lekcja', 'lekcje', 'lekcji')}` : '',
   ].filter(Boolean).join(' i ');
+  // The next part of an import in progress goes straight back to it.
+  const imp = currentImport();
+  if (imp && parsed.meta?.part) {
+    pendingShared = { text: shared.text, courseId: imp.courseId };
+    return go(`#/c/${imp.courseId}/${imp.kind === 'lessons' ? 'add-lessons' : 'add'}`, { replace: true });
+  }
   const courses = [...state.courses].sort((a, b) => Number(isActive(b)) - Number(isActive(a)));
   render(`
     ${topbar('📥 Odebrany plik', '#/')}
