@@ -1,10 +1,10 @@
-# Szóstka
+# Inkready
 
 Aplikacja webowa (PWA) do nauki na sprawdzian w stylu Duolingo. Działa w przeglądarce, bez własnego serwera i bez kont. Po instalacji na ekranie głównym działa też offline.
 
 1. Uczeń podaje imię i wybiera awatar, potem dodaje sprawdzian: przedmiot, temat, datę, docelową ocenę i priorytet.
 2. Aplikacja generuje polecenie dla czatu AI (ChatGPT / Claude / Gemini). Uczeń wkleja je razem z notatkami.
-3. Odpowiedź czatu (JSON) wkleja się z powrotem, a Szóstka układa codzienne lekcje.
+3. Odpowiedź czatu (JSON) wkleja się z powrotem, a Inkready układa codzienne lekcje.
 
 Do wypróbowania jest gotowy zestaw z biologii („Wypróbuj na przykładzie”).
 
@@ -34,7 +34,7 @@ Nowa osoba po wpisaniu imienia przechodzi interaktywny samouczek (2 min, można 
 - **Edycja zadań:** poprawianie każdego zadania (pytanie, odpowiedzi, wyjaśnienie, zagadnienie, trudność), pisanie własnych i łączenie zagadnień.
   Gdy zmienia się poprawna odpowiedź, postęp tego zadania zaczyna się od nowa.
 - Udostępnianie zestawu linkiem: zadania są zakodowane w adresie.
-- Długą odpowiedź czatu trudno skopiować na telefonie, więc polecenie prosi o krótkie bloki (lekcje po 4, zadania po 12). Każdy wklejony blok wczytuje się od razu, a powtórzony nie dubluje zadań. Można też wczytać odpowiedź z pliku, a na Androidzie (zainstalowana aplikacja) udostępnić plik z menedżera plików: Udostępnij → Szóstka. To działa nawet wtedy, gdy Android zamyka aplikację przy otwartym oknie wyboru plików.
+- Długą odpowiedź czatu trudno skopiować na telefonie, więc polecenie prosi o krótkie bloki (lekcje po 4, zadania po 12). Każdy wklejony blok wczytuje się od razu, a powtórzony nie dubluje zadań. Można też wczytać odpowiedź z pliku, a na Androidzie (zainstalowana aplikacja) udostępnić plik z menedżera plików: Udostępnij → Inkready. To działa nawet wtedy, gdy Android zamyka aplikację przy otwartym oknie wyboru plików.
 - Gotowe zestawy z folderu `sets/` (wpisane do `sets/index.json`) są do wybrania w aplikacji: Dodaj sprawdzian → „Albo weź gotowy zestaw”. Otwiera je też krótki link `…/Szostka/#z=<nazwa-pliku-bez-.json>`, np. `#z=chemia-atom`.
 - **Synchronizacja komputer ↔ telefon** (Ustawienia → Synchronizacja): na tej samej bazie Firebase co klasa. Jedno urządzenie ją włącza i daje link, drugie go otwiera. Dane łączą się trójstronnie (merge.js): zadania przećwiczone na obu urządzeniach, testy dodane i usunięte na każdym z nich, a liczniki dnia się sumują. Synchronizacja dzieje się sama przy otwarciu aplikacji, po powrocie do niej i po lekcji, nigdy w trakcie lekcji ani gry. Dane leżą pod tajnym kluczem z linku (`sync/<klucz>`). Po aktualizacji trzeba opublikować nowe reguły z `firebase/database.rules.json`.
 - **Profil** (Postępy → Edytuj profil): imię, 40 awatarów, kolor tła, ramka zdobywana poziomem albo serią (srebrna, złota, ognista, tęczowa, kosmiczna) i motto do 40 znaków. Znajomi widzą je w lidze, a wygląd jedzie z synchronizacją.
@@ -53,7 +53,7 @@ Zakładanie bazy (ok. 5 minut, bez karty płatniczej; plan Spark nie ma rozlicze
 3. Kompilacja → Realtime Database → Utwórz bazę danych → lokalizacja Europa → tryb **zablokowany**.
 4. Karta „Reguły”: wklej zawartość `firebase/database.rules.json` (albo w aplikacji: Klasa → Załóż klasę → „Kopiuj reguły”) i opublikuj.
 5. Ustawienia projektu → „Klucz internetowego interfejsu API” (zaczyna się od `AIza`).
-6. W Szóstce: Klasa → Załóż klasę → adres bazy z karty „Dane” + klucz API + nazwa klasy → wyślij link zaproszenia na grupę.
+6. W Inkready: Klasa → Załóż klasę → adres bazy z karty „Dane” + klucz API + nazwa klasy → wyślij link zaproszenia na grupę.
 
 Opcjonalnie: w Google Cloud Console → Dane logowania ogranicz klucz API do strony `https://<login>.github.io/*`.
 
@@ -110,4 +110,4 @@ Czcionka Nunito: SIL Open Font License (`fonts/OFL.txt`).
 
 ## Zastrzeżenie
 
-Szóstka jest udostępniana „tak jak jest”, bez żadnych gwarancji. Autor nie bierze odpowiedzialności za działanie aplikacji, poprawność treści i zadań (także tych wygenerowanych przez czat AI), wyniki w nauce ani za dane zapisane w aplikacji lub w bazie Firebase. Korzystasz na własną odpowiedzialność.
+Inkready jest udostępniane „tak jak jest”, bez żadnych gwarancji. Autor nie bierze odpowiedzialności za działanie aplikacji, poprawność treści i zadań (także tych wygenerowanych przez czat AI), wyniki w nauce ani za dane zapisane w aplikacji lub w bazie Firebase. Korzystasz na własną odpowiedzialność.

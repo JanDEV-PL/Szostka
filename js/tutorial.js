@@ -147,7 +147,7 @@ const VIEWS = {
   hello: () => `
     <div class="tut-big">🎓</div>
     <h2>Cześć${state.profile.name ? `, ${esc(state.profile.name)}` : ''}!</h2>
-    <p>W 2 minuty pokażę ci, jak Szóstka pomaga dostać lepszą ocenę, ucząc się po kilka minut dziennie.</p>
+    <p>W 2 minuty pokażę ci, jak Inkready pomaga dostać lepszą ocenę, ucząc się po kilka minut dziennie.</p>
     <p class="muted small">Wszystko tutaj jest na niby, klikaj śmiało.</p>`,
 
   test: (t) => `

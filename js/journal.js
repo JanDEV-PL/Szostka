@@ -219,7 +219,7 @@ function viewReminders() {
 
       <h2 class="section">1. Kalendarz w telefonie <span class="tag">najpewniejsze</span></h2>
       <section class="card-box">
-        <p class="small">Kalendarz przypomni ci zawsze, nawet gdy Szóstka jest zamknięta.</p>
+        <p class="small">Kalendarz przypomni ci zawsze, nawet gdy Inkready jest zamknięte.</p>
         ${gcal ? `
           <a class="btn btn-primary btn-wide" href="${esc(gcal)}" target="_blank" rel="noopener" data-act="gcal">📅 Dodaj do Kalendarza Google</a>
           <p class="muted small">Jedno powtarzające się wydarzenie o ${esc(r.time)} w dni, kiedy masz czas na naukę, aż do ostatniego sprawdzianu. Powiadomienie ustawi Kalendarz Google.</p>
@@ -233,17 +233,17 @@ function viewReminders() {
       <section class="card-box">
         ${support === 'none' ? `
           <p class="small">${isIos && !installed
-            ? 'Na iPhonie powiadomienia działają po dodaniu Szóstki do ekranu początkowego (Udostępnij → „Do ekranu początkowego”). Otwórz ją stamtąd i wróć tutaj.'
+            ? 'Na iPhonie powiadomienia działają po dodaniu Inkready do ekranu początkowego (Udostępnij → „Do ekranu początkowego”). Otwórz ją stamtąd i wróć tutaj.'
             : 'Ta przeglądarka nie pokazuje powiadomień ze stron. Użyj kalendarza powyżej.'}</p>`
         : r.notify && support === 'granted' ? `
           <p class="small">✅ Włączone. Jeśli o ${esc(r.time)} plan na dziś nie będzie zrobiony, dostaniesz powiadomienie. Dostaniesz też przypomnienie dzień przed sprawdzianem.</p>
           <button class="btn btn-ghost btn-wide" data-act="test">Wyślij próbne powiadomienie</button>
           <button class="btn btn-ghost btn-wide" data-act="notifyOff">Wyłącz powiadomienia</button>`
         : `
-          <p class="small">Szóstka sprawdzi o ${esc(r.time)}, czy plan na dziś jest zrobiony, i jeśli nie, przypomni ci o nim.</p>
+          <p class="small">Inkready sprawdzi o ${esc(r.time)}, czy plan na dziś jest zrobiony, i jeśli nie, przypomni ci o nim.</p>
           <button class="btn btn-primary btn-wide" data-act="notifyOn">🔔 Włącz powiadomienia</button>
           ${support === 'denied' ? '<p class="error small">Powiadomienia są zablokowane w przeglądarce. Odblokujesz je w ustawieniach strony (ikona kłódki obok adresu).</p>' : ''}`}
-        <p class="muted small">${installed ? '' : 'Najlepiej działa po zainstalowaniu Szóstki na telefonie. '}Gdy aplikacja jest zamknięta, Android sam decyduje, jak często ją budzić, więc powiadomienie może się trochę spóźnić. Dlatego kalendarz jest pewniejszy.</p>
+        <p class="muted small">${installed ? '' : 'Najlepiej działa po zainstalowaniu Inkready na telefonie. '}Gdy aplikacja jest zamknięta, Android sam decyduje, jak często ją budzić, więc powiadomienie może się trochę spóźnić. Dlatego kalendarz jest pewniejszy.</p>
       </section>
     </main>`, {
     time: (_, el) => {
@@ -262,7 +262,7 @@ function viewReminders() {
     ics: () => {
       r.calendarAt = Date.now();
       save();
-      downloadFile(`szostka-plan-${dayKey()}.ics`, icsCalendar(plan), 'text/calendar');
+      downloadFile(`inkready-plan-${dayKey()}.ics`, icsCalendar(plan), 'text/calendar');
     },
     notifyOn: async () => {
       try {

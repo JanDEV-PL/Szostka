@@ -1,4 +1,4 @@
-// "Udostępnij → Szóstka": numbered parts shared from a chat land in the import going on,
+// "Udostępnij → Inkready": numbered parts shared from a chat land in the import going on,
 // without the clipboard and without asking where to put them.
 import fs from 'fs';
 import { chromium, phone, BASE } from './lib.mjs';

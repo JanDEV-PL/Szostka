@@ -175,7 +175,7 @@ function viewSync() {
       </section>
       <section class="card-box">
         <h2>Reguły bazy</h2>
-        <p class="muted small">Po aktualizacji Szóstki skopiuj reguły i wklej je w Firebase → Realtime Database → karta „Reguły” (zastąp wszystko), potem kliknij „Opublikuj”.</p>
+        <p class="muted small">Po aktualizacji Inkready skopiuj reguły i wklej je w Firebase → Realtime Database → karta „Reguły” (zastąp wszystko), potem kliknij „Opublikuj”.</p>
         <button class="btn btn-ghost btn-wide" data-act="rules">📋 Kopiuj reguły bazy</button>
       </section>
       <p class="center"><button class="btn btn-ghost btn-small" data-act="off">Wyłącz na tym urządzeniu</button></p>
@@ -199,7 +199,7 @@ function viewSync() {
       route();
     },
     copy: async () => toast((await copyText(url)) ? 'Link skopiowany! Otwórz go na drugim urządzeniu.' : 'Skopiuj link ręcznie.'),
-    share: () => navigator.share({ title: 'Szóstka: synchronizacja', url }).catch(() => {}),
+    share: () => navigator.share({ title: 'Inkready: synchronizacja', url }).catch(() => {}),
     off: async () => {
       if (!await ask('Wyłączyć synchronizację na tym urządzeniu? Dane zostaną na nim, ale przestaną się łączyć z drugim urządzeniem.', { title: 'Wyłączyć synchronizację?', yes: 'Wyłącz', danger: true })) return;
       state.sync = null;

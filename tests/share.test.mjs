@@ -1,4 +1,4 @@
-// "Share → Szóstka" (Android share target): a file shared to the installed app reaches the
+// "Share → Inkready" (Android share target): a file shared to the installed app reaches the
 // add-tasks page without any file picker. Plus: a file pick lost to Android closing the app
 // is explained, and the version shown in Settings matches the service worker's cache.
 import fs from 'fs';
@@ -92,7 +92,7 @@ check(!(await page.$('.parse-result .error')), 'no warning on a normal visit');
 await page.evaluate(() => sessionStorage.setItem('szostka.picking', JSON.stringify({ page: 'an-earlier-page', at: Date.now() })));
 await page.reload();
 await page.waitForSelector('.parse-result .error');
-check(/Android zamknął Szóstkę/.test(await page.textContent('.parse-result .error')), 'a file pick lost to a reload is explained');
+check(/Android zamknął Inkready/.test(await page.textContent('.parse-result .error')), 'a file pick lost to a reload is explained');
 await page.reload();
 await page.waitForSelector('textarea.paste');
 check(!(await page.$('.parse-result .error')), 'the explanation is shown only once');
