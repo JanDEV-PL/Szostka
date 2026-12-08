@@ -42,7 +42,7 @@ async function viewClass() {
       <details class="class-more">
         <summary>Więcej</summary>
         <p class="muted small">Kod klasy: <b>${esc(c.code)}</b></p>
-        ${c.owner ? '<button class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły bazy</button><p class="muted small">Po aktualizacji Szóstki wklej je w Firebase → Realtime Database → Reguły i kliknij „Opublikuj”.</p>' : ''}
+        ${c.owner ? '<button class="btn btn-ghost btn-wide" data-act="copyRules">📋 Kopiuj reguły bazy</button><p class="muted small">Po aktualizacji Inkready wklej je w Firebase → Realtime Database → Reguły i kliknij „Opublikuj”.</p>' : ''}
         <button class="btn btn-danger btn-wide" data-act="leave">Opuść klasę</button>
       </details>
     </main>
@@ -194,7 +194,7 @@ function showInvite() {
     </section>`;
   addActions({
     copyInvite: async () => toast((await copyText(url)) ? 'Link skopiowany! Wklej go na grupę klasy.' : 'Skopiuj link ręcznie.'),
-    shareInvite: () => navigator.share({ title: 'Szóstka: dołącz do klasy', text: `Dołącz do klasy „${state.classroom.name}” w Szóstce i ucz się na sprawdziany:`, url }).catch(() => {}),
+    shareInvite: () => navigator.share({ title: 'Inkready: dołącz do klasy', text: `Dołącz do klasy „${state.classroom.name}” w Inkready i ucz się na sprawdziany:`, url }).catch(() => {}),
   });
   box.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
@@ -217,7 +217,7 @@ function viewNoClass() {
       </section>
       <section class="card-box">
         <h2>Masz link od kogoś z klasy?</h2>
-        <p class="muted">Po prostu go otwórz, a Szóstka sama zapyta, czy dołączyć.</p>
+        <p class="muted">Po prostu go otwórz, a Inkready samo zapyta, czy dołączyć.</p>
       </section>
       <section class="card-box">
         <h2>Zakładasz klasę?</h2>
@@ -248,7 +248,7 @@ function viewSetup() {
         <h2>${builtIn ? 'Utwórz bazę' : '1. Utwórz bazę'}</h2>
         <ol>
           <li>Wejdź na <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">console.firebase.google.com</a> i zaloguj się kontem Google.</li>
-          <li>Kliknij <b>Utwórz projekt</b> (np. „szostka-klasa”). Google Analytics możesz wyłączyć.</li>
+          <li>Kliknij <b>Utwórz projekt</b> (np. „inkready-klasa”). Google Analytics możesz wyłączyć.</li>
           <li>Menu po lewej: <b>Kompilacja → Authentication → Rozpocznij</b>, potem karta <b>Metoda logowania</b>: włącz <b>Anonimowe</b> i zapisz.</li>
           <li>Menu: <b>Kompilacja → Realtime Database → Utwórz bazę danych</b>. Lokalizacja: Europa (europe-west1). Tryb: <b>zablokowany</b>.</li>
           <li>W bazie otwórz kartę <b>Reguły</b>, usuń wszystko, wklej reguły (przycisk niżej) i kliknij <b>Opublikuj</b>.</li>
@@ -258,18 +258,18 @@ function viewSetup() {
         <p class="muted small">Reguły sprawiają, że każdy telefon może zmieniać tylko swój wynik, XP rośnie najwyżej w tempie prawdziwej nauki, a ty jako założyciel możesz usunąć i zablokować oszusta.</p>
       </section>
       ${builtIn ? '' : '<form class="form card-box" data-form="create">'}
-        <h2>${builtIn ? 'Połącz Szóstkę z bazą' : '2. Połącz Szóstkę z bazą'}</h2>
+        <h2>${builtIn ? 'Połącz Inkready z bazą' : '2. Połącz Inkready z bazą'}</h2>
         <label>Najprościej: wklej cały kod z Firebase
           <textarea name="config" rows="3" data-change="pasteConfig" autocomplete="off" spellcheck="false" placeholder="const firebaseConfig = { apiKey: &quot;AIza…&quot;, … }"></textarea>
           <span class="muted small">Ustawienia projektu → Twoje aplikacje → przycisk &lt;/&gt; → skopiuj kod z „firebaseConfig” (ikona kopiowania). Adres i klucz uzupełnią się same.</span>
         </label>
         <label>Adres bazy (karta „Dane”, zaczyna się od https://)
-          <input name="db" ${req} inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://szostka-klasa-default-rtdb.europe-west1.firebasedatabase.app">
+          <input name="db" ${req} inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://inkready-klasa-default-rtdb.europe-west1.firebasedatabase.app">
         </label>
         <label>Klucz API (zaczyna się od AIza)
           <input name="key" ${req} autocomplete="off" spellcheck="false" placeholder="AIzaSy…">
         </label>
-        ${builtIn ? '<p class="muted small">Zostaw puste, żeby użyć wbudowanej bazy Szóstki.</p></details>' : `
+        ${builtIn ? '<p class="muted small">Zostaw puste, żeby użyć wbudowanej bazy Inkready.</p></details>' : `
         <label>Nazwa klasy<input name="name" required maxlength="40" placeholder="np. 7b"></label>
         ${state.profile.name ? '' : profileFields()}
         <div class="form-result" aria-live="polite"></div>

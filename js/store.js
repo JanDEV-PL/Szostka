@@ -277,7 +277,7 @@ export function exportBackup() {
 export function importBackup(text) {
   const data = JSON.parse(text);
   if (!['szostka-backup', 'kujon-backup'].includes(data.format) || !Array.isArray(data.courses)) {
-    throw new Error('To nie jest plik kopii zapasowej Szóstki.');
+    throw new Error('To nie jest plik kopii zapasowej Inkready.');
   }
   delete data.format;
   const next = migrate(data);

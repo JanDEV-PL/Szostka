@@ -13,7 +13,7 @@ const TOPICS = {
       ['Skopiuj polecenie', 'Stuknij <b>📋 Kopiuj polecenie</b>. Jest już dopasowane do tematu i oceny: czat wie, ile zadań napisać i jakich.', 'copy'],
       ['Wyślij je do czatu z notatkami', 'Stuknij <b>ChatGPT</b>, <b>Claude</b> albo <b>Gemini</b>. Wklej polecenie, a w miejscu <b>[WKLEJ TUTAJ…]</b> wpisz notatki albo dołącz zdjęcia zeszytu lub podręcznika (spinacz 📎). Wyślij.', 'chat'],
       ['Skopiuj część', 'Czat wyśle wszystko w kilku krótkich częściach, bo długa wiadomość nie mieści się w schowku. Pod częścią stuknij ikonę <b>kopiowania</b> 📋.', 'file'],
-      ['Wczytaj i poproś o dalej', 'W Szóstce stuknij <b>📋 Wklej odpowiedź czatu</b>. Szóstka pokaże „Część 1 z 6” i sama skopiuje „dalej”: wklej je w czacie, wyślij i powtarzaj do ostatniej części. Telefon może zapytać o dostęp do schowka: zezwól. Na Androidzie z zainstalowaną Szóstką możesz zamiast kopiować stuknąć <b>Udostępnij → Szóstka</b> pod odpowiedzią czatu.', 'load'],
+      ['Wczytaj i poproś o dalej', 'W Inkready stuknij <b>📋 Wklej odpowiedź czatu</b>. Inkready pokaże „Część 1 z 6” i sama skopiuje „dalej”: wklej je w czacie, wyślij i powtarzaj do ostatniej części. Telefon może zapytać o dostęp do schowka: zezwól. Na Androidzie z zainstalowanym Inkready możesz zamiast kopiować stuknąć <b>Udostępnij → Inkready</b> pod odpowiedzią czatu.', 'load'],
       ['Ucz się!', 'Zobaczysz <b>✅ Dodano … zadań</b>. Stuknij <b>Gotowe, przejdź do sprawdzianu</b>, a potem <b>▶ Ucz się</b>. Plan na każdy dzień ułoży się sam.', 'go'],
     ],
     tips: [
@@ -27,11 +27,11 @@ const TOPICS = {
     title: 'Czat przerwał albo coś nie działa',
     lead: 'Najczęstsze kłopoty i co zrobić.',
     faq: [
-      ['Czat napisał „Napisz DALEJ” albo urwał w połowie', 'Wczytaj to, co już jest (Szóstka weźmie wszystkie pełne zadania). Potem na stronie wklejania otwórz <b>Czat przerwał…?</b> → <b>📋 Kopiuj „dalej”</b>, wklej w tej samej rozmowie i wczytaj kolejną część.'],
+      ['Czat napisał „Napisz DALEJ” albo urwał w połowie', 'Wczytaj to, co już jest (Inkready weźmie wszystkie pełne zadania). Potem na stronie wklejania otwórz <b>Czat przerwał…?</b> → <b>📋 Kopiuj „dalej”</b>, wklej w tej samej rozmowie i wczytaj kolejną część.'],
       ['Zadań jest mniej, niż chciałem', 'Na stronie sprawdzianu stuknij <b>➕ Więcej zadań</b>. Nowe polecenie zawiera listę tego, co już masz, więc nie będzie powtórek.'],
       ['„Nic tu nie jest poprawne”', 'Skopiowany był zwykły tekst bez bloków kodu. Poproś czat: „wypisz to jeszcze raz jako bloki json” i skopiuj całą odpowiedź.'],
-      ['Plik się nie wczytuje na Androidzie', 'Android potrafi zamknąć aplikację przy wyborze pliku. Otwórz plik w <b>Pliki</b> (albo Pobrane) → <b>Udostępnij</b> → <b>Szóstka</b>.'],
-      ['Czat zrobił plik zamiast pisać w wiadomości', 'Poproś: „nie rób pliku, wypisz to w wiadomości”. Możesz też pobrać plik i w Szóstce otworzyć <b>Wczytaj z pliku</b>.'],
+      ['Plik się nie wczytuje na Androidzie', 'Android potrafi zamknąć aplikację przy wyborze pliku. Otwórz plik w <b>Pliki</b> (albo Pobrane) → <b>Udostępnij</b> → <b>Inkready</b>.'],
+      ['Czat zrobił plik zamiast pisać w wiadomości', 'Poproś: „nie rób pliku, wypisz to w wiadomości”. Możesz też pobrać plik i w Inkready otworzyć <b>Wczytaj z pliku</b>.'],
       ['W zadaniu jest błąd', 'Na stronie sprawdzianu stuknij <b>📝 Zadania</b>, znajdź zadanie i popraw je albo usuń.'],
     ],
   },
@@ -69,7 +69,7 @@ const TOPICS = {
     title: 'Klasa i liga znajomych',
     lead: 'Rywalizacja o XP w tygodniu. Zakładka <b>🏆 Liga</b>.',
     steps: [
-      ['Masz link?', 'Po prostu go otwórz: Szóstka sama zapyta, czy dołączyć do klasy albo dodać znajomego.', 'link'],
+      ['Masz link?', 'Po prostu go otwórz: Inkready samo zapyta, czy dołączyć do klasy albo dodać znajomego.', 'link'],
       ['Zakładasz pierwszy(-a)?', 'Potrzebna jest darmowa baza Firebase od Google. Instrukcja jest w aplikacji: <b>Liga → Klasa → Załóż klasę</b> albo <b>Liga → Znajomi → Połącz z bazą</b>. Pozostali tylko klikają twój link.', 'class'],
       ['Ligi', 'Co tydzień najlepsza trzecia część awansuje, najsłabsza spada. Pięć lig: od Brązowej do Mistrzowskiej.', 'go'],
     ],

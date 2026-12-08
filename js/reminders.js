@@ -10,7 +10,7 @@ import { dayKey, addDays, dayStart } from './util.js';
 const DATA_CACHE = 'szostka-data';
 const DATA_URL = './reminder.json';
 const SYNC_TAG = 'szostka-reminder';
-const APP_NAME = 'Szóstka';
+const APP_NAME = 'Inkready';
 
 export const appUrl = () => `${location.origin}${location.pathname}`;
 

@@ -113,8 +113,8 @@ function viewWelcome() {
     <main class="page welcome">
       <div class="welcome-hero">
         <img class="welcome-logo" src="icons/icon.svg" alt="" width="96" height="96">
-        <h1>Szóstka</h1>
-        <p>Ucz się na sprawdzian po kilka minut dziennie. Aplikacja pilnuje, żebyś w dniu testu pamiętał jak najwięcej.</p>
+        <h1>Inkready</h1>
+        <p>Ucz się na sprawdzian po kilka minut dziennie. Aplikacja pilnuje, żeby w dniu testu w głowie zostało jak najwięcej.</p>
       </div>
       <form class="form card-box" data-form="welcome">
         ${profileFields()}
@@ -453,7 +453,7 @@ const CONTINUE_PROMPT = 'Dalej. Wyślij następną część w tym samym formacie
 
 /**
  * The import going on right now, kept across leaving the app: parts shared from a chat
- * ("Udostępnij → Szóstka") land straight in it, and the part count survives the trip.
+ * ("Udostępnij → Inkready") land straight in it, and the part count survives the trip.
  */
 const IMPORT_KEY = 'szostka.importing';
 const IMPORT_TTL = 3 * 3600e3;
@@ -498,8 +498,8 @@ function viewAddTasks(id, kind) {
       </section>
       <section class="card-box step-card">
         <h2><span class="step">3</span> Wczytaj odpowiedź czatu</h2>
-        <p class="muted small">Czat wyśle wszystko w kilku krótkich częściach, żeby zmieściły się w schowku. Pod każdą stuknij ikonę <b>kopiowania</b> 📋, wróć tu i stuknij <b>Wklej odpowiedź czatu</b>. Szóstka od razu skopiuje „dalej”: wklej je w czacie i powtarzaj, aż wszystkie części będą wczytane.</p>
-        <p class="muted small share-tip">📲 Bez schowka (Android, zainstalowana Szóstka): przytrzymaj odpowiedź czatu albo stuknij <b>Udostępnij</b> pod nią i wybierz <b>Szóstka</b>. Część wczyta się tutaj sama.</p>
+        <p class="muted small">Czat wyśle wszystko w kilku krótkich częściach, żeby zmieściły się w schowku. Pod każdą stuknij ikonę <b>kopiowania</b> 📋, wróć tu i stuknij <b>Wklej odpowiedź czatu</b>. Inkready od razu skopiuje „dalej”: wklej je w czacie i powtarzaj, aż wszystkie części będą wczytane.</p>
+        <p class="muted small share-tip">📲 Bez schowka (Android, zainstalowane Inkready): przytrzymaj odpowiedź czatu albo stuknij <b>Udostępnij</b> pod nią i wybierz <b>Inkready</b>. Część wczyta się tutaj sama.</p>
         <button class="btn btn-primary btn-wide" data-act="clip">📋 Wklej odpowiedź czatu</button>
         <div class="parse-result" aria-live="polite"></div>
         <textarea class="paste" rows="4" placeholder='Albo wklej tutaj ręcznie (przytrzymaj pole → Wklej). Może być cała odpowiedź czatu albo jeden blok.' aria-label="Odpowiedź czatu"></textarea>
@@ -620,12 +620,12 @@ function viewAddTasks(id, kind) {
     pendingShared = null;
     load(text);
   } else if (filePickLost()) {
-    showError('Android zamknął Szóstkę w trakcie wybierania pliku, więc plik nie dotarł. Zrób tak: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij Udostępnij i wybierz Szóstkę. Możesz też kopiować i wklejać bloki z czatu po kolei.');
+    showError('Android zamknął Inkready w trakcie wybierania pliku, więc plik nie dotarł. Zrób tak: otwórz plik w aplikacji Pliki (albo Pobrane), stuknij Udostępnij i wybierz Inkready. Możesz też kopiować i wklejać bloki z czatu po kolei.');
   }
 }
 
 // ---------------------------------------------------------------------------
-// Files and text shared to the app ("Share → Szóstka", see sw.js)
+// Files and text shared to the app ("Share → Inkready", see sw.js)
 
 const SHARE_URL = './shared.json';
 let pendingShared = null; // { text, courseId } waiting for the add-tasks page of that course
@@ -1377,9 +1377,9 @@ function viewSettings() {
       <section class="card-box small">
         <p><b>Android (Chrome):</b> menu ⋮ → „Dodaj do ekranu głównego” albo „Zainstaluj aplikację”.</p>
         <p><b>iPhone (Safari):</b> przycisk Udostępnij → „Do ekranu początkowego”.</p>
-        <p class="muted">Po instalacji Szóstka działa też bez internetu (ranking klasy potrzebuje internetu).</p>
+        <p class="muted">Po instalacji Inkready działa też bez internetu (ranking klasy potrzebuje internetu).</p>
       </section>
-      <p class="muted small app-version">Szóstka · wersja ${VERSION}</p>
+      <p class="muted small app-version">Inkready · wersja ${VERSION}</p>
     </main>
     ${nav('settings')}`, {
     'submit-profile': (fd) => {
@@ -1401,7 +1401,7 @@ function viewSettings() {
       st.sound = el.checked;
       save();
     },
-    backup: () => downloadFile(`szostka-kopia-${dayKey()}.json`, exportBackup()),
+    backup: () => downloadFile(`inkready-kopia-${dayKey()}.json`, exportBackup()),
     restore: async () => {
       const file = await pickFile();
       if (!file) return;

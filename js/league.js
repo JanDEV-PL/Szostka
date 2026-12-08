@@ -79,7 +79,7 @@ async function viewFriends() {
       box.querySelector('input')?.focus();
     },
     copyLink: async () => toast((await copyText(inviteLink())) ? 'Link skopiowany! Wyślij go znajomym.' : 'Skopiuj link ręcznie.'),
-    shareLink: () => navigator.share({ title: 'Szóstka: liga znajomych', text: `Ucz się ze mną w Szóstce! Mój kod: ${formatCode(f.code)}`, url: inviteLink() }).catch(() => {}),
+    shareLink: () => navigator.share({ title: 'Inkready: liga znajomych', text: `Ucz się ze mną w Inkready! Mój kod: ${formatCode(f.code)}`, url: inviteLink() }).catch(() => {}),
     'submit-friend': async (fd, form) => {
       const btn = form.querySelector('button');
       const out = form.querySelector('.form-result');
@@ -269,7 +269,7 @@ function viewStart() {
       </section>
       <section class="card-box">
         <h2>Masz link od znajomego?</h2>
-        <p class="muted">Po prostu go otwórz, a Szóstka sama zapyta, czy dodać tę osobę.</p>
+        <p class="muted">Po prostu go otwórz, a Inkready samo zapyta, czy dodać tę osobę.</p>
       </section>
       <form class="form card-box" data-form="start">
         <h2>Zaczynasz pierwszy(-a)?</h2>
